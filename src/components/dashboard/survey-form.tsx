@@ -33,39 +33,44 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import type { SurveyPillar } from "@/lib/survey-questions";
+import type { SurveyPillar, SurveyQuestion } from "@/lib/survey-questions";
+import { demographicQuestions } from "@/lib/survey-questions";
 
 // A utility to generate a dynamic schema from the survey questions
-const generateSchema = (pillars: SurveyPillar[]) => {
+const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[]) => {
   const shape: { [key: string]: z.ZodTypeAny } = {};
-  pillars.forEach((pillar) => {
-    pillar.questions.forEach((q) => {
-      switch (q.type) {
-        case "scale":
-        case "radio":
-          shape[q.id] = z.string().min(1, { message: "Please select an option." });
+
+  const allQuestions = [
+    ...demographics,
+    ...pillars.flatMap(p => p.questions)
+  ];
+
+  allQuestions.forEach((q) => {
+    switch (q.type) {
+      case "scale":
+      case "radio":
+        shape[q.id] = z.string().min(1, { message: "Please select an option." });
+        break;
+      case "text":
+      case "textarea":
+        shape[q.id] = z.string().optional();
+        break;
+      case "checkbox":
+          shape[q.id] = z.array(z.string()).optional();
           break;
-        case "text":
-        case "textarea":
-          shape[q.id] = z.string().optional();
-          break;
-        case "checkbox":
-            shape[q.id] = z.array(z.string()).optional();
-            break;
-      }
-      if (q.subQuestions) {
-        q.subQuestions.forEach(sq => {
-            shape[sq.id] = z.string().optional();
-        })
-      }
-    });
+    }
+    if (q.subQuestions) {
+      q.subQuestions.forEach(sq => {
+          shape[sq.id] = z.string().optional();
+      })
+    }
   });
   return z.object(shape);
 };
 
 export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
   const { toast } = useToast();
-  const formSchema = React.useMemo(() => generateSchema(pillars), [pillars]);
+  const formSchema = React.useMemo(() => generateSchema(pillars, demographicQuestions), [pillars]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -80,10 +85,9 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
     });
   }
 
-  const renderQuestion = (question: SurveyPillar["questions"][0]) => {
+  const renderQuestion = (question: SurveyQuestion) => {
     switch (question.type) {
       case "scale":
-      case "radio":
         return (
           <RadioGroup
             className="flex flex-col space-y-1"
@@ -107,6 +111,19 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
             </div>
           </RadioGroup>
         );
+      case "radio":
+        return (
+            <RadioGroup className="flex flex-col space-y-1">
+                {question.options?.map(option => (
+                    <FormItem key={option.value} className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                            <RadioGroupItem value={option.value} />
+                        </FormControl>
+                        <FormLabel className="font-normal">{option.label}</FormLabel>
+                    </FormItem>
+                ))}
+            </RadioGroup>
+        )
       case "textarea":
         return <Textarea placeholder="Your response..." />;
        case "text":
@@ -182,10 +199,20 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6 md:grid-cols-2">
-            {/* Demographics fields would go here */}
-            <p className="text-sm text-muted-foreground md:col-span-2">
-                Demographic questions will be added in a future step.
-            </p>
+            {demographicQuestions.map(q => (
+                 <FormField
+                    control={form.control}
+                    key={q.id}
+                    name={q.id}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-base">{q.text}</FormLabel>
+                        <FormControl>{renderQuestion(q)}</FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+            ))}
           </CardContent>
         </Card>
         <Accordion type="multiple" className="w-full space-y-4">
