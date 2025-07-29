@@ -12,7 +12,7 @@ const analyzeActionSchema = z.object({
   prompt: z.string(),
 })
 
-export async function analyzeCommentsAction(formData: FormData) {
+export async function analyzeCommentsAction(prevState: any, formData: FormData) {
   const inputData = {
     comments: formData.get('comments'),
     prompt: formData.get('prompt'),

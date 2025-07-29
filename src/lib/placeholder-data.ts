@@ -61,4 +61,9 @@ export const chartConfig = {
     label: "Negative",
     color: "hsl(var(--destructive))",
   },
+  "Engineering": { label: "Engineering", color: "hsl(var(--chart-1))" },
+  "Sales": { label: "Sales", color: "hsl(var(--chart-2))" },
+  "Marketing": { label: "Marketing", color: "hsl(var(--chart-3))" },
+  "HR": { label: "HR", color: "hsl(var(--chart-4))" },
+  "Support": { label: "Support", color: "hsl(var(--chart-5))" },
 };
