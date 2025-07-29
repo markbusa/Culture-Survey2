@@ -8,12 +8,13 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { Icons } from "@/components/icons";
-import { LayoutGrid, Bot, FileDown, Settings, FileUp } from "lucide-react";
+import { LayoutGrid, Bot, FileDown, Settings, FileUp, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const menuItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
+  { href: "/dashboard/survey", label: "Survey", icon: ClipboardList },
   { href: "/dashboard/ai-analysis", label: "AI Analysis", icon: Bot },
   { href: "/dashboard/reports", label: "Reports", icon: FileDown },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
@@ -36,7 +37,7 @@ export function MainNav() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
+                isActive={pathname.startsWith(item.href)}
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
                 <Link href={item.href}>
