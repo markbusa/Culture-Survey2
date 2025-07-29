@@ -24,8 +24,16 @@ import { EngagementByDepartmentChart } from "@/components/dashboard/pie-chart-ca
 import { SatisfactionTrendChart } from "@/components/dashboard/trend-chart-card";
 import { ResponseRateChart } from "@/components/dashboard/bar-chart-card";
 import { SentimentOverTimeChart } from "@/components/dashboard/overview-chart";
+import { getEngagementByDepartment, getSurveyResponseRate, getSatisfactionTrends, getSentimentOverTime } from "@/lib/data";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+
+  const engagementByDepartmentData = await getEngagementByDepartment();
+  const responseRateData = await getSurveyResponseRate();
+  const satisfactionTrendsData = await getSatisfactionTrends();
+  const sentimentOverTimeData = await getSentimentOverTime();
+
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -103,15 +111,15 @@ export default function DashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <SentimentOverTimeChart />
+            <SentimentOverTimeChart data={sentimentOverTimeData}/>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <EngagementByDepartmentChart />
-        <ResponseRateChart />
-        <SatisfactionTrendChart />
+        <EngagementByDepartmentChart data={engagementByDepartmentData} />
+        <ResponseRateChart data={responseRateData} />
+        <SatisfactionTrendChart data={satisfactionTrendsData} />
       </div>
     </div>
   );

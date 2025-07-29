@@ -3,13 +3,14 @@
 import { Bar, BarChart, LabelList, RadialBar, RadialBarChart } from "recharts"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { ChartContainer } from "@/components/ui/chart"
-import { surveyResponseRate, chartConfig as rawChartConfig } from "@/lib/placeholder-data"
+import { chartConfig as rawChartConfig } from "@/lib/placeholder-data"
 
 const chartConfig = rawChartConfig as any;
 
-export function ResponseRateChart() {
-    const total = surveyResponseRate.reduce((acc, curr) => acc + curr.value, 0)
-    const percentage = total > 0 ? (surveyResponseRate[0].value / total) * 100 : 0;
+export function ResponseRateChart({ data }: { data: any[] }) {
+    const total = data.reduce((acc, curr) => acc + curr.value, 0)
+    const completed = data.find(item => item.name === 'Completed')?.value || 0;
+    const percentage = total > 0 ? (completed / total) * 100 : 0;
 
   return (
     <Card className="flex flex-col shadow-sm">
@@ -23,7 +24,7 @@ export function ResponseRateChart() {
           className="mx-auto aspect-square max-h-[250px]"
         >
           <RadialBarChart 
-            data={surveyResponseRate} 
+            data={data} 
             startAngle={-90} 
             endAngle={270}
             innerRadius="70%"

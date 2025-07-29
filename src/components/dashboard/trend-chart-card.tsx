@@ -9,11 +9,11 @@ import {
   ChartLegend,
   ChartLegendContent,
 } from "@/components/ui/chart"
-import { satisfactionTrends, chartConfig as rawChartConfig } from "@/lib/placeholder-data"
+import { chartConfig as rawChartConfig } from "@/lib/placeholder-data"
 
 const chartConfig = rawChartConfig as any;
 
-export function SatisfactionTrendChart() {
+export function SatisfactionTrendChart({ data }: { data: any[] }) {
   return (
     <Card className="shadow-sm">
       <CardHeader>
@@ -22,7 +22,7 @@ export function SatisfactionTrendChart() {
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-[200px] w-full">
-          <LineChart data={satisfactionTrends}>
+          <LineChart data={data}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="month"

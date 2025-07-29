@@ -8,21 +8,21 @@ import {
   ChartLegend,
   ChartLegendContent,
 } from "@/components/ui/chart"
-import { sentimentOverTime, chartConfig as rawChartConfig } from "@/lib/placeholder-data"
+import { chartConfig as rawChartConfig } from "@/lib/placeholder-data"
 
 const chartConfig = rawChartConfig as any;
 
-export function SentimentOverTimeChart() {
+export function SentimentOverTimeChart({ data }: { data: any[] }) {
   return (
     <ChartContainer config={chartConfig} className="h-[250px] w-full">
-      <AreaChart data={sentimentOverTime}>
+      <AreaChart data={data}>
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="date"
           tickLine={false}
           axisLine={false}
           tickMargin={8}
-          tickFormatter={(value) => value.slice(0, 3)}
+          tickFormatter={(value) => new Date(value).toLocaleDateString('en-US', { month: 'short' })}
         />
         <YAxis
           tickLine={false}

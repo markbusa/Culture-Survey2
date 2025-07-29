@@ -9,11 +9,11 @@ import {
   ChartLegend,
   ChartLegendContent,
 } from "@/components/ui/chart"
-import { engagementByDepartment, chartConfig as rawChartConfig } from "@/lib/placeholder-data"
+import { chartConfig as rawChartConfig } from "@/lib/placeholder-data"
 
 const chartConfig = rawChartConfig as any;
 
-export function EngagementByDepartmentChart() {
+export function EngagementByDepartmentChart({ data }: { data: any[] }) {
   return (
     <Card className="flex flex-col shadow-sm">
       <CardHeader>
@@ -29,7 +29,7 @@ export function EngagementByDepartmentChart() {
             <ChartTooltip
               content={<ChartTooltipContent nameKey="name" hideLabel />}
             />
-            <Pie data={engagementByDepartment} dataKey="value" nameKey="name" />
+            <Pie data={data} dataKey="value" nameKey="name" />
              <ChartLegend
               content={<ChartLegendContent nameKey="name" />}
               className="-translate-y-[2px] flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
