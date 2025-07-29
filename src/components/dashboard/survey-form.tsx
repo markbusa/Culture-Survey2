@@ -35,6 +35,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import type { SurveyPillar, SurveyQuestion } from "@/lib/survey-questions";
 import { demographicQuestions } from "@/lib/survey-questions";
+import { submitSurveyAction } from "@/lib/actions";
 
 // A utility to generate a dynamic schema from the survey questions
 const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[]) => {
@@ -49,7 +50,7 @@ const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[])
     switch (q.type) {
       case "scale":
       case "radio":
-        shape[q.id] = z.string().min(1, { message: "Please select an option." });
+        shape[q.id] = z.string({ required_error: "Please select an option." }).min(1, { message: "Please select an option." });
         break;
       case "text":
       case "textarea":
@@ -70,6 +71,7 @@ const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[])
 
 export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const formSchema = React.useMemo(() => generateSchema(pillars, demographicQuestions), [pillars]);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -77,12 +79,32 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
     defaultValues: {},
   });
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
-    console.log(data);
-    toast({
-      title: "Survey Submitted!",
-      description: "Thank you for your valuable feedback.",
-    });
+  async function onSubmit(data: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    try {
+      const result = await submitSurveyAction(data);
+      if (result.error) {
+        toast({
+          title: "Error",
+          description: result.error,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Survey Submitted!",
+          description: "Thank you for your valuable feedback.",
+        });
+        form.reset();
+      }
+    } catch (error) {
+       toast({
+          title: "Error",
+          description: "An unexpected error occurred.",
+          variant: "destructive",
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   const renderQuestion = (question: SurveyQuestion) => {
@@ -135,21 +157,21 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
                     <FormField
                         key={option.value}
                         control={form.control}
-                        name={question.id}
+                        name={question.id as any}
                         render={({ field }) => {
+                            const fieldValue = field.value as string[] | undefined || [];
                             return (
                                 <FormItem key={option.value} className="flex flex-row items-start space-x-3 space-y-0">
                                     <FormControl>
                                         <Checkbox
-                                            checked={field.value?.includes(option.value)}
+                                            checked={fieldValue.includes(option.value)}
                                             onCheckedChange={(checked) => {
-                                                return checked
-                                                    ? field.onChange([...(field.value || []), option.value])
-                                                    : field.onChange(
-                                                        field.value?.filter(
-                                                            (value) => value !== option.value
-                                                        )
-                                                    )
+                                                const newValues = checked
+                                                    ? [...fieldValue, option.value]
+                                                    : fieldValue.filter(
+                                                        (value) => value !== option.value
+                                                      );
+                                                field.onChange(newValues);
                                             }}
                                         />
                                     </FormControl>
@@ -167,13 +189,13 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
   };
 
   const renderSubQuestion = (subQuestion: SurveyPillar["questions"][0]['subQuestions'][0], parentId: string) => {
-    const parentValue = form.watch(parentId);
+    const parentValue = form.watch(parentId as any);
     if (!subQuestion.triggerValues?.includes(parentValue)) return null;
 
      return (
         <FormField
             control={form.control}
-            name={subQuestion.id}
+            name={subQuestion.id as any}
             key={subQuestion.id}
             render={({ field }) => (
                 <FormItem className="mt-4 rounded-md border bg-muted/50 p-4">
@@ -203,11 +225,19 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
                  <FormField
                     control={form.control}
                     key={q.id}
-                    name={q.id}
+                    name={q.id as any}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-base">{q.text}</FormLabel>
-                        <FormControl>{renderQuestion(q)}</FormControl>
+                        <FormControl>
+                            <RadioGroup
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                                className="flex flex-col space-y-1"
+                            >
+                                {renderQuestion(q)}
+                            </RadioGroup>
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -215,9 +245,9 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
             ))}
           </CardContent>
         </Card>
-        <Accordion type="multiple" className="w-full space-y-4">
-          {pillars.map((pillar, index) => (
-            <AccordionItem value={`item-${index}`} key={pillar.id} className="rounded-lg border bg-card px-4 shadow-sm">
+        <Accordion type="multiple" className="w-full space-y-4" defaultValue={pillars.map(p => `item-${p.id}`)}>
+          {pillars.map((pillar) => (
+            <AccordionItem value={`item-${pillar.id}`} key={pillar.id} className="rounded-lg border bg-card px-4 shadow-sm">
               <AccordionTrigger className="text-xl font-headline font-semibold">
                 {pillar.title}
               </AccordionTrigger>
@@ -226,11 +256,25 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
                    <FormField
                     control={form.control}
                     key={q.id}
-                    name={q.id}
+                    name={q.id as any}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="text-base">{q.text}</FormLabel>
-                        <FormControl>{renderQuestion(q)}</FormControl>
+                        <FormControl>
+                            {q.type === 'scale' || q.type === 'radio' ? (
+                                <RadioGroup
+                                    onValueChange={field.onChange}
+                                    defaultValue={field.value}
+                                    className="flex flex-col space-y-1"
+                                >
+                                    {renderQuestion(q)}
+                                </RadioGroup>
+                            ) : (
+                                <div className="p-1">
+                                    {React.cloneElement(renderQuestion(q) as React.ReactElement, { ...field })}
+                                </div>
+                            )}
+                        </FormControl>
                         <FormMessage />
                         {q.subQuestions?.map(sq => renderSubQuestion(sq, q.id))}
                       </FormItem>
@@ -243,8 +287,8 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
         </Accordion>
 
         <div className="flex justify-end">
-          <Button type="submit" variant="accent" size="lg">
-            Submit Survey
+          <Button type="submit" variant="accent" size="lg" disabled={isSubmitting}>
+            {isSubmitting ? 'Submitting...' : 'Submit Survey'}
           </Button>
         </div>
       </form>
