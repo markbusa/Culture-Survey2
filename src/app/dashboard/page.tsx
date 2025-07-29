@@ -1,0 +1,118 @@
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { FileDown, SlidersHorizontal } from "lucide-react";
+import { EngagementByDepartmentChart } from "@/components/dashboard/pie-chart-card";
+import { SatisfactionTrendChart } from "@/components/dashboard/trend-chart-card";
+import { ResponseRateChart } from "@/components/dashboard/bar-chart-card";
+import { SentimentOverTimeChart } from "@/components/dashboard/overview-chart";
+
+export default function DashboardPage() {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-headline text-3xl font-semibold tracking-tight">
+            Culture Dashboard
+          </h2>
+          <p className="text-muted-foreground">
+            An overview of your organization's health.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+           <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="w-full sm:w-auto">
+                <SlidersHorizontal className="mr-2 h-4 w-4" />
+                Filters
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-64 p-4" align="end">
+              <div className="space-y-4">
+                 <div>
+                    <label className="text-sm font-medium">Department</label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Departments" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Departments</SelectItem>
+                        <SelectItem value="engineering">Engineering</SelectItem>
+                        <SelectItem value="sales">Sales</SelectItem>
+                        <SelectItem value="marketing">Marketing</SelectItem>
+                      </SelectContent>
+                    </Select>
+                 </div>
+                 <div>
+                    <label className="text-sm font-medium">Location</label>
+                     <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Locations" />
+                      </SelectTrigger>
+                      <SelectContent>
+                         <SelectItem value="all">All Locations</SelectItem>
+                         <SelectItem value="sf">San Francisco</SelectItem>
+                         <SelectItem value="ny">New York</SelectItem>
+                         <SelectItem value="remote">Remote</SelectItem>
+                      </SelectContent>
+                    </Select>
+                 </div>
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button className="w-full sm:w-auto" variant="accent">
+                <FileDown className="mr-2 h-4 w-4" />
+                Download Report
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem>Export as DOCX</DropdownMenuItem>
+              <DropdownMenuItem>Export as PDF</DropdownMenuItem>
+              <DropdownMenuItem>Export as CSV</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card className="col-span-2 shadow-sm">
+          <CardHeader>
+            <CardTitle className="font-headline">Sentiment Overview</CardTitle>
+            <CardDescription>
+              Positive, neutral, and negative sentiment trends over the last 6 months.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SentimentOverTimeChart />
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <EngagementByDepartmentChart />
+        <ResponseRateChart />
+        <SatisfactionTrendChart />
+      </div>
+    </div>
+  );
+}
