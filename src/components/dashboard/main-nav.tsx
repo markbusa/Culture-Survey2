@@ -8,7 +8,7 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { Icons } from "@/components/icons";
-import { LayoutGrid, Bot, FileDown, Settings, FileUp, ClipboardList } from "lucide-react";
+import { LayoutGrid, Bot, FileDown, Settings, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
