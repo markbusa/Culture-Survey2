@@ -1,8 +1,11 @@
+
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
 import { z } from 'zod'
 import { surveyPillars, demographicQuestions, SurveyPillar, SurveyQuestion } from './survey-questions'
+import { db } from './firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const analyzeActionSchema = z.object({
   comments: z.string(),
@@ -79,10 +82,16 @@ export async function submitSurveyAction(data: any) {
         }
     }
 
-    // In a real application, you would save this data to a database.
-    console.log('Survey data received:', parsed.data);
-
-    // We can add logic here to calculate scores, etc.
-
-    return { success: 'Survey submitted successfully!' }
+    try {
+        await addDoc(collection(db, "surveys"), {
+            ...parsed.data,
+            submittedAt: serverTimestamp(),
+        });
+        return { success: 'Survey submitted successfully!' }
+    } catch (error) {
+        console.error("Error writing document: ", error);
+        return {
+            error: 'There was an error submitting your survey to the database.'
+        }
+    }
 }
