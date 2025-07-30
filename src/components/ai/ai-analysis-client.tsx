@@ -11,6 +11,7 @@ import type { AnalyzeCommentsOutput } from '@/ai/flows/analyze-comments'
 import { Bot, Cloud, Hash, Map, MessageSquareText } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Skeleton } from '../ui/skeleton'
+import { HeatmapChart } from './sentiment-heatmap-chart'
 
 const initialState: {
   data?: AnalyzeCommentsOutput
@@ -61,10 +62,10 @@ function AnalysisResults({ data }: { data: AnalyzeCommentsOutput }) {
       <Card>
         <CardHeader className="flex flex-row items-center gap-2">
             <Map className="h-6 w-6 text-primary" />
-            <CardTitle className="font-headline">Sentiment Heatmap Analysis</CardTitle>
+            <CardTitle className="font-headline">Sentiment Heatmap</CardTitle>
         </CardHeader>
         <CardContent>
-            <p className="text-muted-foreground">{data.sentimentHeatmap}</p>
+            <HeatmapChart data={data.sentimentHeatmap || []} />
         </CardContent>
       </Card>
     </div>
@@ -102,7 +103,7 @@ function LoadingSkeleton() {
             </div>
              <Card>
                 <CardHeader><Skeleton className="h-6 w-1/3" /></CardHeader>
-                <CardContent><Skeleton className="h-10 w-full" /></CardContent>
+                <CardContent><Skeleton className="h-24 w-full" /></CardContent>
             </Card>
         </div>
     )

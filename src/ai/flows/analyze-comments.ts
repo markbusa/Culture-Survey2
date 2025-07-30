@@ -30,10 +30,11 @@ const AnalyzeCommentsOutputSchema = z.object({
     .describe(
       'A comma-separated list of themes or topics that can be used as tags (e.g., "Work-Life Balance, Communication, Management").'
     ),
-  sentimentHeatmap: z
-    .string()
-    .describe(
-      'A narrative description for a sentiment heatmap analysis by group or filter.'
+  sentimentHeatmap: z.array(z.object({
+      group: z.string().describe("The group or theme being analyzed (e.g., 'Engineering', 'Work-Life Balance')."),
+      sentiment: z.number().min(0).max(100).describe("The overall sentiment score for the group, from 0 (very negative) to 100 (very positive).")
+    })).describe(
+      'A structured list of groups and their sentiment scores for a heatmap visualization.'
     ),
   narrativeSummary: z
     .string()
@@ -59,7 +60,7 @@ Analyze the provided comments based on the user's prompt and generate the follow
 
 - Word Cloud Terms: Identify the most frequent and significant recurring terms. Provide them as a comma-separated string.
 - Thematic Tags: Identify the core themes or topics. Provide them as a comma-separated string to be used as tags.
-- Sentiment Heatmap Analysis: Suggest how sentiment varies across different groups or themes, providing a short narrative for a potential heatmap visualization.
+- Sentiment Heatmap: Identify 3-5 key groups or themes from the comments. For each group, calculate an overall sentiment score from 0 (very negative) to 100 (very positive). Provide this as a structured list of objects.
 - Narrative Summary: Write a comprehensive summary of the key findings, insights, and actionable recommendations. Structure the narrative by the main themes discovered.
 
 Comments: {{{comments}}}
