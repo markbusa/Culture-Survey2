@@ -233,3 +233,25 @@ export async function getAllSurveySubmissions() {
         }
     });
 }
+
+
+export async function getSurveyTemplates() {
+    const templatesCollection = collection(db, 'survey_templates');
+    const q = query(templatesCollection, orderBy('createdAt', 'desc'));
+    const templateSnapshot = await getDocs(q);
+
+    if (templateSnapshot.empty) {
+        return [];
+    }
+
+    return templateSnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+            id: doc.id,
+            name: data.name,
+            createdAt: data.createdAt ? data.createdAt.toDate() : null,
+            pillarCount: data.pillars?.length || 0,
+            questionCount: data.pillars?.reduce((acc: number, p: any) => acc + p.questions.length, 0) || 0,
+        };
+    });
+}

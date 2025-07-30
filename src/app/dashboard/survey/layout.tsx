@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { ClipboardList, History } from 'lucide-react';
+import { ClipboardList, History, LayoutList } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function SurveyLayout({
@@ -18,6 +18,11 @@ export default function SurveyLayout({
       href: '/dashboard/survey/new',
       label: 'New Survey',
       icon: ClipboardList,
+    },
+     {
+      href: '/dashboard/survey/templates',
+      label: 'Templates',
+      icon: LayoutList,
     },
     {
       href: '/dashboard/survey/submissions',

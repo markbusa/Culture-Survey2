@@ -1,0 +1,118 @@
+"use client";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { MoreHorizontal, Play, Edit, Trash2 } from "lucide-react";
+import { format } from "date-fns";
+
+type Template = {
+  id: string;
+  name: string;
+  createdAt: Date | null;
+  pillarCount: number;
+  questionCount: number;
+};
+
+type SurveyTemplatesClientProps = {
+  templates: Template[];
+};
+
+export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Survey Templates</CardTitle>
+        <CardDescription>
+          Manage your saved survey templates. Launch a new audit or edit an existing template.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Template Name</TableHead>
+              <TableHead>Pillars</TableHead>
+              <TableHead>Questions</TableHead>
+              <TableHead>Date Created</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {templates.map((template) => (
+              <TableRow key={template.id}>
+                <TableCell className="font-medium">{template.name}</TableCell>
+                <TableCell>
+                  <Badge variant="outline">{template.pillarCount}</Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="outline">{template.questionCount}</Badge>
+                </TableCell>
+                <TableCell>
+                  {template.createdAt
+                    ? format(template.createdAt, "PPP")
+                    : "N/A"}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button variant="accent" size="sm" className="mr-2">
+                    <Play className="mr-2 h-4 w-4" />
+                    Take Survey
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreHorizontal className="h-4 w-4" />
+                        <span className="sr-only">More actions</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem>
+                        <Edit className="mr-2 h-4 w-4" />
+                        Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="text-destructive">
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+            {templates.length === 0 && (
+              <TableRow>
+                <TableCell
+                  colSpan={5}
+                  className="py-10 text-center text-muted-foreground"
+                >
+                  You haven't created any survey templates yet. <br/>
+                  Go to the "New Survey" tab to get started.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}
