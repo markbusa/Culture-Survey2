@@ -1,5 +1,5 @@
 
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { db } from './firebase';
 import { chartConfig } from './placeholder-data';
 import { surveyPillars } from './survey-questions';
@@ -127,7 +127,7 @@ export async function getSentimentOverTime() {
                 monthlySentiments[month] = { positive: 0, neutral: 0, negative: 0, count: 0 };
             }
 
-            const score = getSentimentScore(survey);
+            const score = getSentimentScore( survey );
             if (score !== null) {
                 if (score >= 4) {
                     monthlySentiments[month].positive++;
@@ -209,4 +209,25 @@ export async function getPillarScores() {
     });
 
     return pillarScores;
+}
+
+export async function getAllSurveySubmissions() {
+    const surveysCollection = collection(db, 'surveys');
+    const q = query(surveysCollection, orderBy('submittedAt', 'desc'));
+    const surveySnapshot = await getDocs(q);
+    
+    if (surveySnapshot.empty) {
+        return [];
+    }
+
+    return surveySnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+            id: doc.id,
+            intervieweeName: data.intervieweeName || 'N/A',
+            organisationName: data.organisationName || 'N/A',
+            role: data.role || 'N/A',
+            submittedAt: data.submittedAt ? data.submittedAt.toDate() : null,
+        }
+    });
 }
