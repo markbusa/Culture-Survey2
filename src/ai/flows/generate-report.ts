@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -28,7 +29,7 @@ const ReportDataSchema = z.object({
   // Add other data schemas as needed
 });
 
-export const GenerateReportInputSchema = z.object({
+const GenerateReportInputSchema = z.object({
   reportData: ReportDataSchema,
   format: z.enum(['docx', 'pdf']),
 });
@@ -36,7 +37,7 @@ export const GenerateReportInputSchema = z.object({
 export type GenerateReportInput = z.infer<typeof GenerateReportInputSchema>;
 
 // The output is a base64 encoded string of the file
-export const GenerateReportOutputSchema = z.string();
+const GenerateReportOutputSchema = z.string();
 export type GenerateReportOutput = z.infer<typeof GenerateReportOutputSchema>;
 
 export async function generateReport(
