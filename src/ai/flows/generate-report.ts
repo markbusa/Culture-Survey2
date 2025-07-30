@@ -6,19 +6,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import {
-  Document,
-  Packer,
-  Paragraph,
-  TextRun,
-  HeadingLevel,
-  Table,
-  TableRow,
-  TableCell,
-  WidthType,
-  AlignmentType,
-} from 'docx';
-import { Buffer } from 'buffer';
 
 const PillarScoreSchema = z.object({
   pillar: z.string(),
@@ -65,6 +52,22 @@ const generateReportFlow = ai.defineFlow(
     outputSchema: GenerateReportOutputSchema,
   },
   async ({ reportData, format }) => {
+    // Moved imports inside the flow to ensure they are only loaded on the server.
+    const {
+      Document,
+      Packer,
+      Paragraph,
+      TextRun,
+      HeadingLevel,
+      Table,
+      TableRow,
+      TableCell,
+      WidthType,
+      AlignmentType,
+    } = await import('docx');
+    const { Buffer } = await import('buffer');
+
+
     if (format === 'pdf') {
       throw new Error('PDF generation is not yet implemented.');
     }
