@@ -1,3 +1,6 @@
+
+'use client';
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -34,22 +37,88 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { useEffect, useState } from "react";
 
-export default async function DashboardPage() {
+type PillarScore = {
+  pillar: string;
+  score: number;
+  classification: {
+    label: string;
+    variant: string;
+  };
+};
 
-  const [
-    engagementByDepartmentData,
-    responseRateData,
-    satisfactionTrendsData,
-    sentimentOverTimeData,
-    pillarScores,
-  ] = await Promise.all([
-    getEngagementByDepartment(),
-    getSurveyResponseRate(),
-    getSatisfactionTrends(),
-    getSentimentOverTime(),
-    getPillarScores(),
-  ]);
+type EngagementData = {
+  name: string;
+  value: number;
+  fill: string;
+};
+
+
+export default function DashboardPage() {
+  const [engagementByDepartmentData, setEngagementByDepartmentData] = useState<any[]>([]);
+  const [responseRateData, setResponseRateData] = useState<any[]>([]);
+  const [satisfactionTrendsData, setSatisfactionTrendsData] = useState<any[]>([]);
+  const [sentimentOverTimeData, setSentimentOverTimeData] = useState<any[]>([]);
+  const [pillarScores, setPillarScores] = useState<PillarScore[]>([]);
+  
+  useEffect(() => {
+    const fetchData = async () => {
+        const [
+            engagementData,
+            responseRate,
+            satisfactionTrends,
+            sentimentOverTime,
+            pillars,
+        ] = await Promise.all([
+            getEngagementByDepartment(),
+            getSurveyResponseRate(),
+            getSatisfactionTrends(),
+            getSentimentOverTime(),
+            getPillarScores(),
+        ]);
+        setEngagementByDepartmentData(engagementData);
+        setResponseRateData(responseRate);
+        setSatisfactionTrendsData(satisfactionTrends);
+        setSentimentOverTimeData(sentimentOverTime);
+        setPillarScores(pillars as PillarScore[]);
+    }
+    fetchData();
+  }, []);
+
+  const handleDownloadCsv = () => {
+    const headers = [
+      "DataType",
+      "Name/Pillar",
+      "Score/Value",
+      "Classification/Fill"
+    ];
+
+    const pillarRows = pillarScores.map(p => 
+      ['Pillar Score', p.pillar, p.score.toFixed(2), p.classification.label]
+    );
+
+    const engagementRows = engagementByDepartmentData.map(d => 
+      ['Engagement by Department', d.name, d.value, '']
+    );
+
+    const allRows = [
+      headers,
+      ...pillarRows,
+      ...engagementRows
+    ];
+    
+    const csvContent = "data:text/csv;charset=utf-8," 
+      + allRows.map(e => e.join(",")).join("\n");
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "culture_compass_dashboard_report.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
 
   return (
@@ -173,9 +242,9 @@ export default async function DashboardPage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>Export as DOCX</DropdownMenuItem>
-              <DropdownMenuItem>Export as PDF</DropdownMenuItem>
-              <DropdownMenuItem>Export as CSV</DropdownMenuItem>
+              <DropdownMenuItem disabled>Export as DOCX</DropdownMenuItem>
+              <DropdownMenuItem disabled>Export as PDF</DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleDownloadCsv}>Export as CSV</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
