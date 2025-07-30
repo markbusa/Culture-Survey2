@@ -24,9 +24,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Play, Edit, Trash2 } from "lucide-react";
+import { MoreHorizontal, Play, Edit, Trash2, Plus } from "lucide-react";
 import { format } from "date-fns";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type Template = {
   id: string;
@@ -41,13 +42,21 @@ type SurveyTemplatesClientProps = {
 };
 
 export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps) {
+  const router = useRouter();
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Survey Templates</CardTitle>
-        <CardDescription>
-          Manage your saved survey templates. Launch a new audit or edit an existing template.
-        </CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+            <CardTitle>Survey Templates</CardTitle>
+            <CardDescription>
+            Manage your saved survey templates. Launch a new audit or edit an existing template.
+            </CardDescription>
+        </div>
+        <Button onClick={() => router.push('/dashboard/survey/new')}>
+            <Plus className="mr-2 h-4 w-4" />
+            Create New Template
+        </Button>
       </CardHeader>
       <CardContent>
         <Table>
@@ -110,7 +119,7 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
                   className="py-10 text-center text-muted-foreground"
                 >
                   You haven't created any survey templates yet. <br/>
-                  Go to the "New Survey" tab to get started.
+                  Click the button above to get started.
                 </TableCell>
               </TableRow>
             )}

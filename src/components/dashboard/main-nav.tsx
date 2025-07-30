@@ -14,7 +14,7 @@ import { usePathname } from "next/navigation";
 
 const menuItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
-  { href: "/dashboard/survey", label: "Survey", icon: ClipboardList },
+  { href: "/dashboard/survey/templates", label: "Survey", icon: ClipboardList },
   { href: "/dashboard/ai-analysis", label: "AI Analysis", icon: Bot },
   { href: "/dashboard/reports", label: "Reports", icon: FileDown },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
@@ -37,7 +37,7 @@ export function MainNav() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname.startsWith(item.href)}
+                isActive={pathname.startsWith('/dashboard/survey') && item.href.startsWith('/dashboard/survey') ? true : pathname === item.href}
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
                 <Link href={item.href}>

@@ -6,12 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Plus, GripVertical, Trash2, Edit, Check, X } from "lucide-react";
+import { Plus, GripVertical, Trash2, Edit, Check, X, BookPlus } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "../ui/textarea";
 import { saveSurveyTemplateAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { SurveyPillar as DefaultPillar, surveyPillars as defaultPillars, SurveyQuestion as DefaultQuestion } from "@/lib/survey-questions";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { ScrollArea } from "../ui/scroll-area";
+import { Checkbox } from "../ui/checkbox";
 
 
 // Types
@@ -70,14 +74,83 @@ const QuestionEditor = ({ question, onSave, onCancel }: { question: Question; on
     );
 };
 
+const QuestionBankDialog = ({ onAddQuestions }: { onAddQuestions: (questions: Question[]) => void }) => {
+    const [selectedQuestions, setSelectedQuestions] = useState<Question[]>([]);
+
+    const handleSelectQuestion = (question: DefaultQuestion, isSelected: boolean) => {
+        const questionToAdd: Question = {
+            id: question.id,
+            text: question.text,
+            type: question.type,
+        };
+        if (isSelected) {
+            setSelectedQuestions(prev => [...prev, questionToAdd]);
+        } else {
+            setSelectedQuestions(prev => prev.filter(q => q.id !== questionToAdd.id));
+        }
+    };
+
+    const handleAdd = () => {
+        onAddQuestions(selectedQuestions);
+        setSelectedQuestions([]);
+    };
+
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="outline">
+                    <BookPlus className="mr-2 h-4 w-4" /> Add from Question Bank
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl">
+                <DialogHeader>
+                    <DialogTitle>Select Questions from Bank</DialogTitle>
+                </DialogHeader>
+                <ScrollArea className="h-[60vh] pr-6">
+                    <div className="space-y-6">
+                        {defaultPillars.map(pillar => (
+                            <div key={pillar.id}>
+                                <h3 className="mb-2 font-semibold text-lg font-headline">{pillar.title}</h3>
+                                <div className="space-y-2">
+                                    {pillar.questions.map(question => (
+                                        <div key={question.id} className="flex items-center space-x-2 rounded-md border p-3">
+                                            <Checkbox
+                                                id={`cb-${question.id}`}
+                                                onCheckedChange={(checked) => handleSelectQuestion(question, checked as boolean)}
+                                                checked={selectedQuestions.some(q => q.id === question.id)}
+                                            />
+                                            <label htmlFor={`cb-${question.id}`} className="flex-1 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                                                {question.text}
+                                            </label>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </ScrollArea>
+                <div className="flex justify-end">
+                    <Button onClick={handleAdd} disabled={selectedQuestions.length === 0}>
+                        Add {selectedQuestions.length} Question{selectedQuestions.length !== 1 && 's'}
+                    </Button>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+};
+
 
 const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pillar; onUpdatePillar: (p: Pillar) => void; onRemovePillar: (id: string) => void; }) => {
     const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
 
-    const handleAddQuestion = () => {
+    const handleAddCustomQuestion = () => {
         const newQuestion: Question = { id: `q_${Date.now()}`, text: "", type: "text" };
         onUpdatePillar({ ...pillar, questions: [...pillar.questions, newQuestion] });
         setEditingQuestionId(newQuestion.id);
+    };
+
+    const handleAddFromBank = (questionsToAdd: Question[]) => {
+        onUpdatePillar({ ...pillar, questions: [...pillar.questions, ...questionsToAdd] });
     };
 
     const handleUpdateQuestion = (updatedQuestion: Question) => {
@@ -106,7 +179,7 @@ const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pill
                         className="text-xl font-headline font-semibold border-none shadow-none focus-visible:ring-0 p-0 h-auto"
                         placeholder="Pillar Title"
                     />
-                     <Button variant="ghost" size="icon" onClick={() => onRemovePillar(pillar.id)} className="mr-4 hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive"/></Button>
+                     <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); onRemovePillar(pillar.id); }} className="mr-4 hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive"/></Button>
                 </AccordionTrigger>
             </CardHeader>
             <AccordionContent className="space-y-4 p-4 pt-0">
@@ -132,9 +205,12 @@ const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pill
                        </div>
                     </div>
                 ))}
-                 <Button variant="outline" onClick={handleAddQuestion} className="mt-4">
-                    <Plus className="mr-2 h-4 w-4" /> Add Question
-                </Button>
+                 <div className="mt-4 flex gap-2">
+                    <Button variant="outline" onClick={handleAddCustomQuestion}>
+                        <Plus className="mr-2 h-4 w-4" /> Add Custom Question
+                    </Button>
+                    <QuestionBankDialog onAddQuestions={handleAddFromBank} />
+                 </div>
             </AccordionContent>
         </AccordionItem>
     );
@@ -171,23 +247,30 @@ export function SurveyBuilder() {
 
     const handleSaveSurvey = async () => {
         setIsSaving(true);
-        const result = await saveSurveyTemplateAction(survey);
-        setIsSaving(false);
+        try {
+            const result = await saveSurveyTemplateAction(survey);
 
-        if (result.error) {
-            toast({
+            if (result.error) {
+                toast({
+                    title: "Error",
+                    description: result.error,
+                    variant: "destructive",
+                });
+            } else {
+                toast({
+                    title: "Survey Saved!",
+                    description: `The survey "${survey.name}" has been saved successfully.`,
+                });
+                router.push('/dashboard/survey/templates');
+            }
+        } catch (e) {
+             toast({
                 title: "Error",
-                description: result.error,
+                description: "An unexpected error occurred.",
                 variant: "destructive",
             });
-        } else {
-            toast({
-                title: "Survey Saved!",
-                description: `The survey "${survey.name}" has been saved successfully.`,
-            });
-            // Optionally, redirect or clear the form
-             setSurvey({ name: "New Culture Audit", pillars: [] });
-             router.push('/dashboard/survey/submissions');
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -199,7 +282,7 @@ export function SurveyBuilder() {
         <div className="space-y-8">
             <Card>
                 <CardHeader>
-                    <CardTitle>Create a New Survey</CardTitle>
+                    <CardTitle>Create a New Survey Template</CardTitle>
                     <CardDescription>
                         Build a new culture audit by defining pillars and adding questions.
                     </CardDescription>
@@ -230,7 +313,7 @@ export function SurveyBuilder() {
                     <Plus className="mr-2 h-4 w-4" /> Add Pillar
                 </Button>
                 <Button variant="accent" size="lg" onClick={handleSaveSurvey} disabled={isSaving}>
-                    {isSaving ? 'Saving...' : 'Save Survey'}
+                    {isSaving ? 'Saving...' : 'Save Survey Template'}
                 </Button>
             </div>
         </div>

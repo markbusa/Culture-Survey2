@@ -8,7 +8,7 @@ export default function SurveyRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/dashboard/survey/new');
+    router.replace('/dashboard/survey/templates');
   }, [router]);
 
   return null;
