@@ -1,3 +1,6 @@
+
+"use client";
+
 import {
   Card,
   CardContent,
@@ -15,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useToast } from "@/hooks/use-toast";
 
 const generatedReports = [
   { id: 1, name: "Q2 2024 Culture Audit", date: "2024-07-15", type: "PDF" },
@@ -24,6 +28,15 @@ const generatedReports = [
 ];
 
 export default function ReportsPage() {
+  const { toast } = useToast();
+
+  const handleDownloadClick = (reportName: string) => {
+    toast({
+      title: "Download In Progress",
+      description: `Downloading "${reportName}"... (This is a placeholder, functionality to be fully implemented).`,
+    });
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -61,7 +74,7 @@ export default function ReportsPage() {
                   <TableCell>{report.date}</TableCell>
                   <TableCell>{report.type}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" onClick={() => handleDownloadClick(report.name)}>
                       <Download className="h-4 w-4" />
                        <span className="sr-only">Download</span>
                     </Button>
