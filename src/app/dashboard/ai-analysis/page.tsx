@@ -13,7 +13,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { analyzeCommentsAction } from '@/lib/actions';
-import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Bot } from 'lucide-react';
@@ -185,33 +184,17 @@ export default function AiAnalysisPage() {
                 </SelectContent>
               </Select>
             </div>
-            <p className="text-sm text-muted-foreground mb-4">
-                Analyzing {filteredSubmissions.length} of {submissions.length} total submissions.
-            </p>
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-2">
-                    <label htmlFor="submissions" className="font-medium">
-                        Filtered Submissions Data (JSON)
-                    </label>
-                    {isLoading ? (
-                      <Skeleton className="h-40 w-full" />
-                    ) : (
-                      <Textarea
-                          id="submissions"
-                          name="submissions"
-                          placeholder="Submissions from filtered results will be sent for analysis..."
-                          rows={10}
-                          value={JSON.stringify(filteredSubmissions, null, 2)}
-                          className="bg-background text-xs"
-                          readOnly
-                      />
-                    )}
-                </div>
-                <div className="space-y-2">
-                    <label htmlFor="prompt" className="font-medium">
-                        Analysis Prompt
-                    </label>
+                    <div className="flex justify-between items-center">
+                        <label htmlFor="prompt" className="font-medium">
+                            Analysis Prompt
+                        </label>
+                        <p className="text-sm text-muted-foreground">
+                            Analyzing {filteredSubmissions.length} of {submissions.length} total submissions.
+                        </p>
+                    </div>
                     <Input
                         id="prompt"
                         name="prompt"
