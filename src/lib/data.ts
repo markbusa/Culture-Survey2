@@ -2,7 +2,7 @@
 import { collection, getDocs, orderBy, query, doc, getDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { chartConfig } from './placeholder-data';
-import { surveyPillars as staticSurveyPillars } from './survey-questions';
+import { surveyPillars as staticSurveyPillars, SurveyQuestion, intervieweeInfoQuestions, demographicQuestions, interviewerCommentQuestion } from './survey-questions';
 
 
 // A mock function to stand in for a real user store
@@ -241,11 +241,20 @@ export async function getSurveyTemplates() {
     const q = query(templatesCollection, orderBy('createdAt', 'desc'));
     const templateSnapshot = await getDocs(q);
 
-    if (templateSnapshot.empty) {
-        return [];
+    // Add default template to the list
+    const defaultTemplate = {
+        id: 'default',
+        name: 'Default Culture Audit',
+        createdAt: new Date(),
+        pillarCount: staticSurveyPillars.length,
+        questionCount: staticSurveyPillars.reduce((acc, p) => acc + p.questions.length, 0),
     }
 
-    return templateSnapshot.docs.map(doc => {
+    if (templateSnapshot.empty) {
+        return [defaultTemplate];
+    }
+    
+    const dbTemplates = templateSnapshot.docs.map(doc => {
         const data = doc.data();
         return {
             id: doc.id,
@@ -255,6 +264,8 @@ export async function getSurveyTemplates() {
             questionCount: data.pillars?.reduce((acc: number, p: any) => acc + p.questions.length, 0) || 0,
         };
     });
+
+    return [defaultTemplate, ...dbTemplates];
 }
 
 export async function getSurveyTemplateById(id: string) {
@@ -278,4 +289,45 @@ export async function getSurveyTemplateById(id: string) {
         name: data.name,
         pillars: data.pillars || [],
     };
+}
+
+
+export async function getAllSurveyComments(): Promise<string> {
+    const surveysCollection = collection(db, 'surveys');
+    const surveySnapshot = await getDocs(surveysCollection);
+
+    if (surveySnapshot.empty) {
+        return "No comments found.";
+    }
+    
+    // Define which questions are open-ended
+    const allQuestions: SurveyQuestion[] = [
+        ...staticSurveyPillars.flatMap(p => p.questions),
+        ...intervieweeInfoQuestions,
+        ...demographicQuestions,
+        interviewerCommentQuestion
+    ];
+
+    const openEndedQuestionIds = allQuestions
+        .flatMap(q => [q, ...(q.subQuestions || [])])
+        .filter(q => q.type === 'text' || q.type === 'textarea')
+        .map(q => q.id);
+
+    let allComments: string[] = [];
+
+    surveySnapshot.docs.forEach(doc => {
+        const answers = doc.data().answers;
+        if (answers) {
+            for (const questionId in answers) {
+                if (openEndedQuestionIds.includes(questionId)) {
+                    const answer = answers[questionId];
+                    if (typeof answer === 'string' && answer.trim().length > 0) {
+                        allComments.push(answer.trim());
+                    }
+                }
+            }
+        }
+    });
+
+    return allComments.join('\n\n---\n\n');
 }

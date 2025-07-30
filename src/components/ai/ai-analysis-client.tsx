@@ -5,13 +5,13 @@ import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { placeholderComments } from '@/lib/placeholder-data'
 import { analyzeCommentsAction } from '@/lib/actions'
 import type { AnalyzeCommentsOutput } from '@/ai/flows/analyze-comments'
 import { Bot, Cloud, Hash, Map, MessageSquareText } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Skeleton } from '../ui/skeleton'
 import { HeatmapChart } from './sentiment-heatmap-chart'
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert'
 
 const initialState: {
   data?: AnalyzeCommentsOutput
@@ -110,7 +110,7 @@ function LoadingSkeleton() {
 }
 
 
-export default function AiAnalysisClient() {
+export default function AiAnalysisClient({ comments }: { comments: string }) {
   const [state, formAction] = useActionState(analyzeCommentsAction, initialState)
   const [pending, setPending] = useState(false);
 
@@ -130,17 +130,21 @@ export default function AiAnalysisClient() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
               <label htmlFor="comments" className="font-medium">
-                Comments
+                Survey Comments
               </label>
               <Textarea
                 id="comments"
                 name="comments"
                 placeholder="Paste comments here..."
                 rows={10}
-                defaultValue={placeholderComments}
+                defaultValue={comments}
                 className="bg-background"
                 required
+                readOnly
               />
+              <p className="text-sm text-muted-foreground">
+                Showing all open-ended comments from submitted surveys.
+              </p>
             </div>
             <div className="space-y-2">
               <label htmlFor="prompt" className="font-medium">
@@ -166,7 +170,12 @@ export default function AiAnalysisClient() {
 
       {pending && <LoadingSkeleton />}
 
-      {state?.error && <p className="text-destructive">{state.error}</p>}
+      {state?.error && (
+        <Alert variant="destructive">
+          <AlertTitle>Analysis Failed</AlertTitle>
+          <AlertDescription>{state.error}</AlertDescription>
+        </Alert>
+      )}
       
       {state?.data && !pending && <AnalysisResults data={state.data} />}
     </div>

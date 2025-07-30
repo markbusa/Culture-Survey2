@@ -1,6 +1,9 @@
 import AiAnalysisClient from "@/components/ai/ai-analysis-client";
+import { getAllSurveyComments } from "@/lib/data";
 
-export default function AiAnalysisPage() {
+export default async function AiAnalysisPage() {
+  const comments = await getAllSurveyComments();
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -8,10 +11,10 @@ export default function AiAnalysisPage() {
           AI Comment Analysis
         </h2>
         <p className="text-muted-foreground">
-          Use AI to uncover themes, sentiment, and insights from open-text feedback.
+          Use AI to uncover themes, sentiment, and insights from all submitted survey comments.
         </p>
       </div>
-      <AiAnalysisClient />
+      <AiAnalysisClient comments={comments} />
     </div>
   );
 }
