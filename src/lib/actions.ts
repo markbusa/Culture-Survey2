@@ -3,6 +3,7 @@
 
 
 
+
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
@@ -72,11 +73,12 @@ export async function submitSurveyAction(data: any) {
     }
 }
 
-
+// More robust schema for survey template validation
 const questionSchema = z.object({
   id: z.string(),
-  text: z.string(),
+  text: z.string().min(1, "Question text cannot be empty"),
   type: z.enum(["scale", "text", "textarea", "radio", "checkbox"]),
+  // Making these fields truly optional
   options: z.array(z.object({ value: z.string(), label: z.string() })).optional().nullable(),
   scale: z.object({ minLabel: z.string(), maxLabel: z.string() }).optional().nullable(),
   subQuestions: z.array(z.object({
@@ -85,27 +87,26 @@ const questionSchema = z.object({
     type: z.enum(['text', 'textarea']),
     triggerValues: z.array(z.string()).optional().nullable()
   })).optional().nullable()
-});
-
+}).passthrough(); // Use passthrough to allow other fields that might not be defined
 
 const pillarSchema = z.object({
   id: z.string(),
-  title: z.string(),
+  title: z.string().min(1, "Pillar title cannot be empty"),
   questions: z.array(questionSchema),
 });
 
 const surveyTemplateSchema = z.object({
   name: z.string().min(1, { message: "Survey name is required." }),
-  pillars: z.array(pillarSchema),
+  pillars: z.array(pillarSchema).min(1, "Survey must have at least one pillar."),
 });
 
 export async function saveSurveyTemplateAction(surveyData: any) {
   const parsed = surveyTemplateSchema.safeParse(surveyData);
 
   if (!parsed.success) {
-    console.error(parsed.error.flatten());
+    console.error("Survey template validation failed:", parsed.error.flatten());
     return {
-      error: "Invalid survey template data. Make sure all fields are filled correctly.",
+      error: "Invalid survey template data. " + parsed.error.flatten().formErrors.join('. '),
     };
   }
 
@@ -116,7 +117,7 @@ export async function saveSurveyTemplateAction(surveyData: any) {
     });
     return { success: true, id: docRef.id };
   } catch (error) {
-    console.error("Error writing document: ", error);
+    console.error("Error writing document to Firestore: ", error);
     return {
       error: "There was an error saving your survey template to the database.",
     };
