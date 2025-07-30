@@ -7,13 +7,13 @@ import { db } from './firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const analyzeActionSchema = z.object({
-  comments: z.string(),
+  submissions: z.string(),
   prompt: z.string(),
 })
 
 export async function analyzeCommentsAction(prevState: any, formData: FormData) {
   const inputData = {
-    comments: formData.get('comments'),
+    submissions: formData.get('submissions'),
     prompt: formData.get('prompt'),
   }
 
@@ -30,8 +30,9 @@ export async function analyzeCommentsAction(prevState: any, formData: FormData) 
     return { data: result }
   } catch (e) {
     console.error(e)
+    const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred during analysis.';
     return {
-      error: 'An error occurred during analysis.',
+      error: errorMessage,
     }
   }
 }

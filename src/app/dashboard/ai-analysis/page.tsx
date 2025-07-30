@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useMemo, useActionState } from 'react';
-import { getAllSurveySubmissions, getAllSurveyComments } from "@/lib/data";
+import { getAllSurveySubmissions } from "@/lib/data";
 import {
   Select,
   SelectContent,
@@ -51,7 +51,6 @@ export default function AiAnalysisPage() {
     location: "all",
     surveyName: "all",
   });
-  const [comments, setComments] = useState('');
   const [prompt, setPrompt] = useState('Summarize the key themes and overall sentiment.');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -89,13 +88,7 @@ export default function AiAnalysisPage() {
       return nameMatch && departmentMatch && locationMatch && surveyNameMatch;
     });
   }, [submissions, filters]);
-
-  React.useEffect(() => {
-    const newComments = getAllSurveyComments(filteredSubmissions);
-    setComments(newComments);
-  }, [filteredSubmissions]);
   
-
   const departments = useMemo(
     () => [...new Set(submissions.map((s) => s.department).filter(Boolean))],
     [submissions]
@@ -112,7 +105,7 @@ export default function AiAnalysisPage() {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    formData.set('comments', comments);
+    formData.set('submissions', JSON.stringify(filteredSubmissions));
     formAction(formData);
   };
 
@@ -120,10 +113,10 @@ export default function AiAnalysisPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="font-headline text-3xl font-semibold tracking-tight">
-          AI Comment Analysis
+          AI Submission Analysis
         </h2>
         <p className="text-muted-foreground">
-          Use AI to uncover themes, sentiment, and insights from submitted survey comments.
+          Use AI to uncover themes, sentiment, and insights from submitted survey data.
         </p>
       </div>
 
@@ -193,24 +186,24 @@ export default function AiAnalysisPage() {
               </Select>
             </div>
             <p className="text-sm text-muted-foreground mb-4">
-                Showing comments from {filteredSubmissions.length} of {submissions.length} total submissions.
+                Analyzing {filteredSubmissions.length} of {submissions.length} total submissions.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-2">
-                    <label htmlFor="comments" className="font-medium">
-                        Filtered Survey Comments
+                    <label htmlFor="submissions" className="font-medium">
+                        Filtered Submissions Data (JSON)
                     </label>
                     {isLoading ? (
                       <Skeleton className="h-40 w-full" />
                     ) : (
                       <Textarea
-                          id="comments"
-                          name="comments"
-                          placeholder="Comments from filtered submissions will appear here..."
+                          id="submissions"
+                          name="submissions"
+                          placeholder="Submissions from filtered results will be sent for analysis..."
                           rows={10}
-                          value={comments}
-                          className="bg-background"
+                          value={JSON.stringify(filteredSubmissions, null, 2)}
+                          className="bg-background text-xs"
                           readOnly
                       />
                     )}

@@ -1,9 +1,9 @@
 'use server';
 
 /**
- * @fileOverview An AI agent for analyzing comments based on a given prompt.
+ * @fileOverview An AI agent for analyzing survey submissions based on a given prompt.
  *
- * - analyzeComments - A function that analyzes comments using a provided prompt.
+ * - analyzeComments - A function that analyzes submissions using a provided prompt.
  * - AnalyzeCommentsInput - The input type for the analyzeComments function.
  * - AnalyzeCommentsOutput - The return type for the analyzeComments function.
  */
@@ -12,10 +12,10 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const AnalyzeCommentsInputSchema = z.object({
-  comments: z
+  submissions: z
     .string()
-    .describe('The comments to analyze, provided as a single string.'),
-  prompt: z.string().describe('The prompt to use for analyzing the comments.'),
+    .describe('A JSON string of all survey submissions to be analyzed.'),
+  prompt: z.string().describe('The prompt to use for analyzing the submissions.'),
 });
 export type AnalyzeCommentsInput = z.infer<typeof AnalyzeCommentsInputSchema>;
 
@@ -34,12 +34,12 @@ const AnalyzeCommentsOutputSchema = z.object({
       group: z.string().describe("The group or theme being analyzed (e.g., 'Engineering', 'Work-Life Balance')."),
       sentiment: z.number().min(0).max(100).describe("The overall sentiment score for the group, from 0 (very negative) to 100 (very positive).")
     })).describe(
-      'A structured list of groups and their sentiment scores for a heatmap visualization.'
+      'A structured list of groups and their sentiment scores for a heatmap visualization. The groups should be derived from the data based on the prompt.'
     ),
   narrativeSummary: z
     .string()
     .describe(
-      'A detailed narrative summary of the findings, organized by pillar, question, or theme.'
+      'A detailed narrative summary of the findings, organized by pillar, question, or theme. It should answer the prompt directly, providing themed groupings, direct quote samples, sentiment distributions, and supporting charts/tables if applicable.'
     ),
 });
 export type AnalyzeCommentsOutput = z.infer<typeof AnalyzeCommentsOutputSchema>;
@@ -54,18 +54,26 @@ const analyzeCommentsPrompt = ai.definePrompt({
   name: 'analyzeCommentsPrompt',
   input: {schema: AnalyzeCommentsInputSchema},
   output: {schema: AnalyzeCommentsOutputSchema},
-  prompt: `You are an expert AI assistant specializing in analyzing open-ended feedback and survey comments.
+  prompt: `You are an expert AI assistant specializing in analyzing full survey submissions, including quantitative (scale, radio) and qualitative (text) data.
 
-Analyze the provided comments based on the user's prompt and generate the following structured output:
+Your task is to analyze the provided survey submissions based on the user's prompt. You must provide answers tailored to the prompt.
 
-- Word Cloud Terms: Identify the most frequent and significant recurring terms. Provide them as a comma-separated string.
+The submissions are provided as a JSON string. Each object in the array is a single survey submission with interviewee details and an 'answers' object containing question IDs and their corresponding responses.
+
+Your analysis must be comprehensive and return the following structured output:
+
+- Word Cloud Terms: Identify the most frequent and significant recurring terms from the qualitative data. Provide them as a comma-separated string.
 - Thematic Tags: Identify the core themes or topics. Provide them as a comma-separated string to be used as tags.
-- Sentiment Heatmap: Identify 3-5 key groups or themes from the comments. For each group, calculate an overall sentiment score from 0 (very negative) to 100 (very positive). Provide this as a structured list of objects.
-- Narrative Summary: Write a comprehensive summary of the key findings, insights, and actionable recommendations. Structure the narrative by the main themes discovered.
+- Sentiment Heatmap: Based on the prompt, identify 3-5 key groups or themes from the data (e.g., by department, by sentiment on a specific question). For each group, calculate an overall sentiment score from 0 (very negative) to 100 (very positive).
+- Narrative Summary: Write a comprehensive summary of the key findings that directly answers the user's prompt. Structure the narrative logically. Include:
+    - Themed groupings of insights.
+    - Direct, anonymous quote samples to support your findings.
+    - An overview of sentiment distributions.
+    - Suggestions for charts or tables if the data supports it (e.g., "A bar chart showing satisfaction scores by department would be useful here.").
 
-Comments: {{{comments}}}
+Submissions Data: {{{submissions}}}
 
-Prompt: {{{prompt}}}`,
+User's Prompt: {{{prompt}}}`,
 });
 
 const analyzeCommentsFlow = ai.defineFlow(
