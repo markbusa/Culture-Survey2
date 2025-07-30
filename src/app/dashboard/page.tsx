@@ -37,11 +37,19 @@ import { Badge } from "@/components/ui/badge";
 
 export default async function DashboardPage() {
 
-  const engagementByDepartmentData = await getEngagementByDepartment();
-  const responseRateData = await getSurveyResponseRate();
-  const satisfactionTrendsData = await getSatisfactionTrends();
-  const sentimentOverTimeData = await getSentimentOverTime();
-  const pillarScores = await getPillarScores();
+  const [
+    engagementByDepartmentData,
+    responseRateData,
+    satisfactionTrendsData,
+    sentimentOverTimeData,
+    pillarScores,
+  ] = await Promise.all([
+    getEngagementByDepartment(),
+    getSurveyResponseRate(),
+    getSatisfactionTrends(),
+    getSentimentOverTime(),
+    getPillarScores(),
+  ]);
 
 
   return (
