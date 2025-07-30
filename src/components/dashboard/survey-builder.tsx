@@ -16,6 +16,7 @@ import { SurveyPillar as DefaultPillar, surveyPillars as defaultPillars, SurveyQ
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { ScrollArea } from "../ui/scroll-area";
 import { Checkbox } from "../ui/checkbox";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 
 
 // Types
@@ -170,21 +171,19 @@ const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pill
 
     return (
         <AccordionItem value={pillar.id} key={pillar.id} className="rounded-lg border bg-card shadow-sm overflow-hidden">
-            <CardHeader className="p-0 hover:bg-muted/50 transition-colors">
-                <div className="flex items-center gap-2 p-4">
-                     <AccordionTrigger className="flex items-center gap-2 text-xl font-headline font-semibold flex-1 hover:no-underline">
-                        <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
-                        <Input 
-                            value={pillar.title} 
-                            onClick={(e) => e.stopPropagation()}
-                            onChange={(e) => handlePillarTitleChange(e.target.value)}
-                            className="text-xl font-headline font-semibold border-none shadow-none focus-visible:ring-0 p-0 h-auto bg-transparent"
-                            placeholder="Pillar Title"
-                        />
-                    </AccordionTrigger>
-                    <Button variant="ghost" size="icon" onClick={() => onRemovePillar(pillar.id)} className="hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive"/></Button>
-                </div>
-            </CardHeader>
+            <div className="flex items-center gap-2 p-4 hover:bg-muted/50 transition-colors">
+                <AccordionTrigger className="flex items-center gap-2 text-xl font-headline font-semibold flex-1 p-0 hover:no-underline">
+                    <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
+                    <Input 
+                        value={pillar.title} 
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => handlePillarTitleChange(e.target.value)}
+                        className="text-xl font-headline font-semibold border-none shadow-none focus-visible:ring-0 p-0 h-auto bg-transparent"
+                        placeholder="Pillar Title"
+                    />
+                </AccordionTrigger>
+                <Button variant="ghost" size="icon" onClick={() => onRemovePillar(pillar.id)} className="hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive"/></Button>
+            </div>
             <AccordionContent className="space-y-4 p-4 pt-0">
                 {pillar.questions.map(q => (
                     <div key={q.id} className="flex items-center gap-2 group">
@@ -226,6 +225,7 @@ export function SurveyBuilder() {
         pillars: [],
     });
     const [isSaving, setIsSaving] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const { toast } = useToast();
     const router = useRouter();
 
@@ -250,13 +250,15 @@ export function SurveyBuilder() {
 
     const handleSaveSurvey = async () => {
         setIsSaving(true);
+        setError(null);
         try {
             const result = await saveSurveyTemplateAction(survey);
 
             if (result.error) {
+                setError(result.error);
                 toast({
-                    title: "Error",
-                    description: result.error,
+                    title: "Error Saving Survey",
+                    description: "Please check the errors and try again.",
                     variant: "destructive",
                 });
             } else {
@@ -267,9 +269,11 @@ export function SurveyBuilder() {
                 router.push('/dashboard/survey/templates');
             }
         } catch (e) {
+             const errorMessage = e instanceof Error ? e.message : "An unexpected error occurred.";
+             setError(errorMessage);
              toast({
                 title: "Error",
-                description: "An unexpected error occurred.",
+                description: errorMessage,
                 variant: "destructive",
             });
         } finally {
@@ -300,6 +304,13 @@ export function SurveyBuilder() {
                 </CardContent>
             </Card>
 
+            {error && (
+                <Alert variant="destructive">
+                    <AlertTitle>Save Failed</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+            )}
+
             <Accordion type="multiple" className="w-full space-y-4" defaultValue={defaultAccordionValue}>
                 {survey.pillars.map(p => (
                     <PillarEditor 
@@ -322,5 +333,3 @@ export function SurveyBuilder() {
         </div>
     );
 }
-
-    

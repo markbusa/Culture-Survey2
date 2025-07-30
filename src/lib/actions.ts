@@ -4,6 +4,7 @@
 
 
 
+
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
@@ -78,7 +79,6 @@ const questionSchema = z.object({
   id: z.string(),
   text: z.string().min(1, "Question text cannot be empty"),
   type: z.enum(["scale", "text", "textarea", "radio", "checkbox"]),
-  // Making these fields truly optional
   options: z.array(z.object({ value: z.string(), label: z.string() })).optional().nullable(),
   scale: z.object({ minLabel: z.string(), maxLabel: z.string() }).optional().nullable(),
   subQuestions: z.array(z.object({
@@ -104,9 +104,10 @@ export async function saveSurveyTemplateAction(surveyData: any) {
   const parsed = surveyTemplateSchema.safeParse(surveyData);
 
   if (!parsed.success) {
-    console.error("Survey template validation failed:", parsed.error.flatten());
+    const errorMessages = parsed.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ');
+    console.error("Survey template validation failed:", errorMessages);
     return {
-      error: "Invalid survey template data. " + parsed.error.flatten().formErrors.join('. '),
+      error: `Invalid survey data: ${errorMessages}`,
     };
   }
 
