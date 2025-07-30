@@ -211,7 +211,7 @@ export async function getPillarScores() {
     return pillarScores;
 }
 
-export async function getAllSurveySubmissions() {
+export async function getAllSurveySubmissions(includeAnswers = false) {
     const surveysCollection = collection(db, 'surveys');
     const q = query(surveysCollection, orderBy('submittedAt', 'desc'));
     const surveySnapshot = await getDocs(q);
@@ -222,7 +222,7 @@ export async function getAllSurveySubmissions() {
 
     return surveySnapshot.docs.map(doc => {
         const data = doc.data();
-        return {
+        const submission: any = {
             id: doc.id,
             intervieweeName: data.intervieweeName || 'N/A',
             organisationName: data.organisationName || 'N/A',
@@ -231,7 +231,11 @@ export async function getAllSurveySubmissions() {
             location: data.location || 'N/A',
             submittedAt: data.submittedAt ? data.submittedAt.toDate() : null,
             templateName: data.templateName || 'N/A',
+        };
+        if (includeAnswers) {
+            submission.answers = data.answers || {};
         }
+        return submission;
     });
 }
 
@@ -292,12 +296,9 @@ export async function getSurveyTemplateById(id: string) {
 }
 
 
-export async function getAllSurveyComments(): Promise<string> {
-    const surveysCollection = collection(db, 'surveys');
-    const surveySnapshot = await getDocs(surveysCollection);
-
-    if (surveySnapshot.empty) {
-        return "No comments found.";
+export function getAllSurveyComments(submissions: any[]): string {
+    if (!submissions || submissions.length === 0) {
+        return "No comments found for the selected filters.";
     }
     
     // Define which questions are open-ended
@@ -315,8 +316,8 @@ export async function getAllSurveyComments(): Promise<string> {
 
     let allComments: string[] = [];
 
-    surveySnapshot.docs.forEach(doc => {
-        const answers = doc.data().answers;
+    submissions.forEach(submission => {
+        const answers = submission.answers;
         if (answers) {
             for (const questionId in answers) {
                 if (openEndedQuestionIds.includes(questionId)) {
@@ -328,6 +329,10 @@ export async function getAllSurveyComments(): Promise<string> {
             }
         }
     });
+
+    if (allComments.length === 0) {
+        return "No open-ended comments found in the selected submissions.";
+    }
 
     return allComments.join('\n\n---\n\n');
 }
