@@ -26,7 +26,6 @@ const EngagementDataSchema = z.object({
 const ReportDataSchema = z.object({
   pillarScores: z.array(PillarScoreSchema),
   engagementByDepartmentData: z.array(EngagementDataSchema),
-  // Add other data schemas as needed
 });
 
 const GenerateReportInputSchema = z.object({
@@ -36,7 +35,6 @@ const GenerateReportInputSchema = z.object({
 
 export type GenerateReportInput = z.infer<typeof GenerateReportInputSchema>;
 
-// The output is a base64 encoded string of the file
 const GenerateReportOutputSchema = z.string();
 export type GenerateReportOutput = z.infer<typeof GenerateReportOutputSchema>;
 
@@ -53,7 +51,6 @@ const generateReportFlow = ai.defineFlow(
     outputSchema: GenerateReportOutputSchema,
   },
   async ({ reportData, format }) => {
-    // Moved imports inside the flow to ensure they are only loaded on the server.
     const {
       Document,
       Packer,
@@ -172,3 +169,5 @@ const generateReportFlow = ai.defineFlow(
     return buffer.toString('base64');
   }
 );
+
+    

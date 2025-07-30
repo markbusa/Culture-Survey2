@@ -134,9 +134,6 @@ export default function DashboardPage() {
         const reportData = {
             pillarScores,
             engagementByDepartmentData,
-            satisfactionTrendsData,
-            responseRateData,
-            sentimentOverTimeData
         }
 
         const result = await generateReportAction({ reportData, format });
@@ -311,7 +308,7 @@ export default function DashboardPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => handleDownloadReport("docx")} disabled={isPending}>Export as DOCX</DropdownMenuItem>
-              <DropdownMenuItem disabled>Export as PDF</DropdownMenuItem>
+              <DropdownMenuItem disabled>Export as PDF (not implemented)</DropdownMenuItem>
               <DropdownMenuItem onSelect={handleDownloadCsv} disabled={isPending}>Export as CSV</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -371,3 +368,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
