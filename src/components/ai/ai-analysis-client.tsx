@@ -1,7 +1,6 @@
 'use client'
 
-import { useState } from 'react'
-import { useFormState } from 'react-dom'
+import { useState, useActionState } from 'react'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -95,7 +94,7 @@ function LoadingSkeleton() {
 
 
 export default function AiAnalysisClient() {
-  const [state, formAction] = useFormState(analyzeCommentsAction, initialState)
+  const [state, formAction] = useActionState(analyzeCommentsAction, initialState)
   const [pending, setPending] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
