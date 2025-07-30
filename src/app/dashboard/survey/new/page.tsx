@@ -1,8 +1,7 @@
-import { SurveyForm } from "@/components/dashboard/survey-form";
-import { surveyPillars } from "@/lib/survey-questions";
+import { SurveyBuilder } from "@/components/dashboard/survey-builder";
 
 export default function NewSurveyPage() {
   return (
-      <SurveyForm pillars={surveyPillars} />
+      <SurveyBuilder />
   );
 }
