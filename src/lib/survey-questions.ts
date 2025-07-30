@@ -39,6 +39,31 @@ export const intervieweeInfoQuestions: SurveyQuestion[] = [
     text: 'Supervisor',
     type: 'text',
   },
+    {
+    id: 'department',
+    text: 'Department',
+    type: 'text',
+  },
+  {
+    id: 'cadre',
+    text: 'Cadre / job level',
+    type: 'text',
+  },
+  {
+    id: 'tenure',
+    text: 'Tenure',
+    type: 'text',
+  },
+  {
+    id: 'directReport',
+    text: 'Direct Report',
+    type: 'text',
+  },
+  {
+    id: 'location',
+    text: 'Location',
+    type: 'text',
+  },
 ];
 
 export const interviewerCommentQuestion: SurveyQuestion = {
@@ -427,19 +452,6 @@ export const surveyPillars: SurveyPillar[] = [
             subQuestions: [
                 { id: 'ownership_6b', text: 'Why do you say so?', type: 'textarea', triggerValues: ['1', '2', '3', '4', '5'] }
             ]
-        },
-        {
-            id: "ownership_7",
-            text: "Would you describe your teammates as curious individuals?",
-            type: "scale",
-            options: [
-                { value: "1", label: "1" },
-                { value: "2", label: "2" },
-                { value: "3", label: "3" },
-                { value: "4", label: "4" },
-                { value: "5", label: "5" },
-            ],
-            scale: { minLabel: "Not at all", maxLabel: "Most of us are curious" },
         },
         {
             id: "ownership_8",

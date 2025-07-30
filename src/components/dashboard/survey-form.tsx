@@ -222,7 +222,7 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
               This information is for tracking and reporting purposes.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-6 md:grid-cols-2">
+          <CardContent className="grid gap-6 md:grid-cols-3">
             {intervieweeInfoQuestions.map(q => (
                  <FormField
                     control={form.control}
