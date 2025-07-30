@@ -2,6 +2,7 @@
 
 
 
+
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
@@ -76,15 +77,14 @@ const questionSchema = z.object({
   id: z.string(),
   text: z.string(),
   type: z.enum(["scale", "text", "textarea", "radio", "checkbox"]),
-  // Optional fields for different question types
-  options: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
-  scale: z.object({ minLabel: z.string(), maxLabel: z.string() }).optional(),
+  options: z.array(z.object({ value: z.string(), label: z.string() })).optional().nullable(),
+  scale: z.object({ minLabel: z.string(), maxLabel: z.string() }).optional().nullable(),
   subQuestions: z.array(z.object({
     id: z.string(),
     text: z.string(),
     type: z.enum(['text', 'textarea']),
-    triggerValues: z.array(z.string())
-  })).optional()
+    triggerValues: z.array(z.string()).optional().nullable()
+  })).optional().nullable()
 });
 
 
@@ -96,7 +96,7 @@ const pillarSchema = z.object({
 
 const surveyTemplateSchema = z.object({
   name: z.string().min(1, { message: "Survey name is required." }),
-  pillars: z.array(pillarSchema).min(1, { message: "Survey must have at least one pillar." }),
+  pillars: z.array(pillarSchema),
 });
 
 export async function saveSurveyTemplateAction(surveyData: any) {
