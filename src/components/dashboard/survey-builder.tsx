@@ -172,17 +172,17 @@ const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pill
     return (
         <AccordionItem value={pillar.id} key={pillar.id} className="rounded-lg border bg-card shadow-sm overflow-hidden">
             <div className="flex items-center gap-2 p-4 hover:bg-muted/50 transition-colors">
-                 <AccordionTrigger className="flex items-center gap-2 text-xl font-headline font-semibold flex-1 p-0 hover:no-underline">
+                <AccordionTrigger className="flex items-center gap-2 text-xl font-headline font-semibold flex-1 p-0 hover:no-underline">
                     <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
-                    <Input 
-                        value={pillar.title} 
+                    <Input
+                        value={pillar.title}
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => handlePillarTitleChange(e.target.value)}
                         className="text-xl font-headline font-semibold border-none shadow-none focus-visible:ring-0 p-0 h-auto bg-transparent"
                         placeholder="Pillar Title"
                     />
                 </AccordionTrigger>
-                <Button variant="ghost" size="icon" onClick={() => onRemovePillar(pillar.id)} className="hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive"/></Button>
+                <Button variant="ghost" size="icon" onClick={() => onRemovePillar(pillar.id)} className="hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive" /></Button>
             </div>
             <AccordionContent className="space-y-4 p-4 pt-0">
                 {pillar.questions.map(q => (
@@ -333,3 +333,5 @@ export function SurveyBuilder() {
         </div>
     );
 }
+
+    
