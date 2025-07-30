@@ -56,12 +56,25 @@ type EngagementData = {
   fill: string;
 };
 
+type SentimentData = {
+    date: string;
+    positive: number;
+    neutral: number;
+    negative: number;
+}
+
+type SatisfactionData = {
+    month: string;
+    satisfaction: number;
+    engagement: number;
+}
+
 
 export default function DashboardPage() {
-  const [engagementByDepartmentData, setEngagementByDepartmentData] = useState<any[]>([]);
+  const [engagementByDepartmentData, setEngagementByDepartmentData] = useState<EngagementData[]>([]);
   const [responseRateData, setResponseRateData] = useState<any[]>([]);
-  const [satisfactionTrendsData, setSatisfactionTrendsData] = useState<any[]>([]);
-  const [sentimentOverTimeData, setSentimentOverTimeData] = useState<any[]>([]);
+  const [satisfactionTrendsData, setSatisfactionTrendsData] = useState<SatisfactionData[]>([]);
+  const [sentimentOverTimeData, setSentimentOverTimeData] = useState<SentimentData[]>([]);
   const [pillarScores, setPillarScores] = useState<PillarScore[]>([]);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
@@ -93,23 +106,34 @@ export default function DashboardPage() {
   const handleDownloadCsv = () => {
     const headers = [
       "DataType",
-      "Name/Pillar",
-      "Score/Value",
-      "Classification/Fill"
+      "Name/Pillar/Month",
+      "Score/Value/Positive",
+      "Classification/Fill/Neutral",
+      "Negative"
     ];
 
     const pillarRows = pillarScores.map(p => 
-      ['Pillar Score', p.pillar, p.score.toFixed(2), p.classification.label]
+      ['Pillar Score', p.pillar, p.score.toFixed(2), p.classification.label, '']
     );
 
     const engagementRows = engagementByDepartmentData.map(d => 
-      ['Engagement by Department', d.name, d.value, '']
+      ['Engagement by Department', d.name, d.value, '', '']
+    );
+    
+    const sentimentRows = sentimentOverTimeData.map(d =>
+        ['Sentiment Over Time', d.date, d.positive, d.neutral, d.negative]
+    );
+
+    const satisfactionRows = satisfactionTrendsData.map(d => 
+        ['Satisfaction Trend', d.month, d.satisfaction, d.engagement, '']
     );
 
     const allRows = [
       headers,
       ...pillarRows,
-      ...engagementRows
+      ...engagementRows,
+      ...sentimentRows,
+      ...satisfactionRows,
     ];
     
     const csvContent = "data:text/csv;charset=utf-8," 
@@ -134,6 +158,8 @@ export default function DashboardPage() {
         const reportData = {
             pillarScores,
             engagementByDepartmentData,
+            sentimentOverTimeData,
+            satisfactionTrendsData,
         }
 
         const result = await generateReportAction({ reportData, format });
@@ -308,7 +334,7 @@ export default function DashboardPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => handleDownloadReport("docx")} disabled={isPending}>Export as DOCX</DropdownMenuItem>
-              <DropdownMenuItem disabled>Export as PDF (not implemented)</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => handleDownloadReport("pdf")} disabled={true}>Export as PDF (not implemented)</DropdownMenuItem>
               <DropdownMenuItem onSelect={handleDownloadCsv} disabled={isPending}>Export as CSV</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -368,5 +394,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
