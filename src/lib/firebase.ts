@@ -1,6 +1,6 @@
 
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore, initializeFirestore, memoryLocalCache, Firestore } from "firebase/firestore";
+import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
+import { getFirestore, Firestore } from "firebase/firestore";
 
 const firebaseConfig = {
     projectId: "culture-compass-irixd",
@@ -12,25 +12,13 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-
-let db: Firestore;
-
-if (process.env.NODE_ENV === 'development') {
-    // In development mode, use a global variable so that the value
-    // is preserved across module reloads caused by HMR (Hot Module Replacement).
-    if (!(global as any)._firestore) {
-        (global as any)._firestore = initializeFirestore(app, {
-            localCache: memoryLocalCache(),
-        });
-    }
-    db = (global as any)._firestore;
+let app: FirebaseApp;
+if (getApps().length === 0) {
+  app = initializeApp(firebaseConfig);
 } else {
-    // In production mode, it's safe to use a global variable.
-    db = initializeFirestore(app, {
-        localCache: memoryLocalCache(),
-    });
+  app = getApp();
 }
 
+const db: Firestore = getFirestore(app);
 
 export { app, db };
