@@ -227,6 +227,8 @@ export async function getAllSurveySubmissions() {
             intervieweeName: data.intervieweeName || 'N/A',
             organisationName: data.organisationName || 'N/A',
             role: data.role || 'N/A',
+            department: data.department || 'N/A',
+            location: data.location || 'N/A',
             submittedAt: data.submittedAt ? data.submittedAt.toDate() : null,
         }
     });
