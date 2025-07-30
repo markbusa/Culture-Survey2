@@ -36,7 +36,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { submitSurveyAction } from "@/lib/actions";
-import { demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion, SurveyPillar, SurveyQuestion } from "@/lib/survey-questions";
+import { demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion, SurveyPillar, SurveyQuestion, surveyPillars } from "@/lib/survey-questions";
 
 type SurveyTemplate = {
     id: string;
@@ -59,7 +59,7 @@ const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[],
     switch (q.type) {
       case "scale":
       case "radio":
-        shape[q.id] = z.string({ required_error: "Please select an option." }).min(1, { message: "Please select an option." });
+        shape[q.id] = z.string().optional();
         break;
       case "text":
       case "textarea":
@@ -68,6 +68,9 @@ const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[],
       case "checkbox":
           shape[q.id] = z.array(z.string()).optional();
           break;
+    }
+    if(q.id === 'intervieweeName') {
+        shape[q.id] = z.string().min(1, { message: "Interviewee name is required." });
     }
     if (q.subQuestions) {
       q.subQuestions.forEach(sq => {
@@ -87,7 +90,14 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  const formSchema = React.useMemo(() => generateSchema(template.pillars, demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion), [template]);
+  const formSchema = React.useMemo(() => {
+    // The default template has required fields that the dynamic builder doesn't enforce yet.
+    // So we generate a more lenient schema for it.
+    if(template.id === 'default') {
+        return generateSchema(surveyPillars, demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion)
+    }
+    return generateSchema(template.pillars, demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion)
+  }, [template]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),

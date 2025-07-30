@@ -127,7 +127,7 @@ export async function getSentimentOverTime() {
                 monthlySentiments[month] = { positive: 0, neutral: 0, negative: 0, count: 0 };
             }
 
-            const score = getSentimentScore( survey );
+            const score = getSentimentScore( survey.answers );
             if (score !== null) {
                 if (score >= 4) {
                     monthlySentiments[month].positive++;
@@ -173,7 +173,7 @@ const getClassification = (score: number) => {
 export async function getPillarScores() {
     const surveysCollection = collection(db, 'surveys');
     const surveySnapshot = await getDocs(surveysCollection);
-    const surveys = surveySnapshot.docs.map(doc => doc.data());
+    const surveys = surveySnapshot.docs.map(doc => doc.data().answers);
 
     if (surveys.length === 0) {
         return staticSurveyPillars.map(p => ({
@@ -230,6 +230,7 @@ export async function getAllSurveySubmissions() {
             department: data.department || 'N/A',
             location: data.location || 'N/A',
             submittedAt: data.submittedAt ? data.submittedAt.toDate() : null,
+            templateName: data.templateName || 'N/A',
         }
     });
 }
@@ -257,6 +258,13 @@ export async function getSurveyTemplates() {
 }
 
 export async function getSurveyTemplateById(id: string) {
+    if (id === 'default') {
+        return {
+            id: 'default',
+            name: 'Default Culture Audit',
+            pillars: staticSurveyPillars,
+        }
+    }
     const templateDocRef = doc(db, 'survey_templates', id);
     const templateDoc = await getDoc(templateDocRef);
 

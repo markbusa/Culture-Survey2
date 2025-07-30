@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -42,6 +43,7 @@ type Submission = {
   department: string;
   location: string;
   submittedAt: Date | null;
+  templateName: string;
 };
 
 type SubmissionsClientProps = {
@@ -53,10 +55,11 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
     name: "",
     department: "all",
     location: "all",
+    surveyName: "all",
   });
 
   const handleFilterChange = (
-    type: "name" | "department" | "location",
+    type: "name" | "department" | "location" | "surveyName",
     value: string
   ) => {
     setFilters((prev) => ({ ...prev, [type]: value }));
@@ -72,7 +75,9 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
         submission.department === filters.department;
       const locationMatch =
         filters.location === "all" || submission.location === filters.location;
-      return nameMatch && departmentMatch && locationMatch;
+       const surveyNameMatch =
+        filters.surveyName === "all" || submission.templateName === filters.surveyName;
+      return nameMatch && departmentMatch && locationMatch && surveyNameMatch;
     });
   }, [submissions, filters]);
 
@@ -82,6 +87,10 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
   );
   const locations = useMemo(
     () => [...new Set(submissions.map((s) => s.location).filter(Boolean))],
+    [submissions]
+  );
+  const surveyNames = useMemo(
+    () => [...new Set(submissions.map((s) => s.templateName).filter(Boolean))],
     [submissions]
   );
 
@@ -94,8 +103,8 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center flex-wrap">
+          <div className="relative flex-1 min-w-[200px]">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Filter by name..."
@@ -104,6 +113,22 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
               onChange={(e) => handleFilterChange("name", e.target.value)}
             />
           </div>
+          <Select
+            onValueChange={(value) => handleFilterChange("surveyName", value)}
+            defaultValue="all"
+          >
+            <SelectTrigger className="w-full sm:w-[180px]">
+              <SelectValue placeholder="Survey Name" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Surveys</SelectItem>
+              {surveyNames.map((name) => (
+                <SelectItem key={name} value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Select
             onValueChange={(value) => handleFilterChange("department", value)}
             defaultValue="all"
@@ -153,6 +178,7 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
           <TableHeader>
             <TableRow>
               <TableHead>Interviewee Name</TableHead>
+              <TableHead>Survey</TableHead>
               <TableHead>Department</TableHead>
               <TableHead>Location</TableHead>
               <TableHead>Role</TableHead>
@@ -165,6 +191,7 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
                 <TableCell className="font-medium">
                   {submission.intervieweeName}
                 </TableCell>
+                <TableCell>{submission.templateName}</TableCell>
                 <TableCell>{submission.department || "N/A"}</TableCell>
                 <TableCell>{submission.location || "N/A"}</TableCell>
                 <TableCell>{submission.role}</TableCell>
@@ -178,8 +205,8 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
             {filteredSubmissions.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={5}
-                  className="text-center text-muted-foreground"
+                  colSpan={6}
+                  className="py-10 text-center text-muted-foreground"
                 >
                   No matching submissions found.
                 </TableCell>
