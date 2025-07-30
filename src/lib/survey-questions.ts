@@ -18,6 +18,36 @@ export type SurveyPillar = {
   questions: SurveyQuestion[];
 };
 
+export const intervieweeInfoQuestions: SurveyQuestion[] = [
+  {
+    id: 'intervieweeName',
+    text: 'Name of Interviewee',
+    type: 'text',
+  },
+  {
+    id: 'organisationName',
+    text: 'Organisation Name',
+    type: 'text',
+  },
+  {
+    id: 'role',
+    text: 'Role',
+    type: 'text',
+  },
+  {
+    id: 'supervisor',
+    text: 'Supervisor',
+    type: 'text',
+  },
+];
+
+export const interviewerCommentQuestion: SurveyQuestion = {
+    id: 'interviewerComment',
+    text: "Interviewer's Comment",
+    type: 'textarea',
+};
+
+
 export const demographicQuestions: SurveyQuestion[] = [
   {
     id: 'ageRange',
@@ -1253,7 +1283,7 @@ export const surveyPillars: SurveyPillar[] = [
                 { value: "4", label: "4" },
                 { value: "5", label: "5" },
             ],
-            scale: { minLabel: "Absolutely not", maxLabel: "Absolutely" },
+            scale: { minLabel: "absolutely not", maxLabel: "Absolutely" },
             subQuestions: [
                 { id: 'sl_2b', text: 'Please explain why', type: 'textarea', triggerValues: ['1', '2', '3'] }
             ]

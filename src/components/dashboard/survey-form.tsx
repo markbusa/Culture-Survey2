@@ -34,16 +34,18 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import type { SurveyPillar, SurveyQuestion } from "@/lib/survey-questions";
-import { demographicQuestions } from "@/lib/survey-questions";
+import { demographicQuestions, surveyPillars, intervieweeInfoQuestions, interviewerCommentQuestion } from "@/lib/survey-questions";
 import { submitSurveyAction } from "@/lib/actions";
 
 // A utility to generate a dynamic schema from the survey questions
-const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[]) => {
+const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[], intervieweeInfo: SurveyQuestion[], interviewerComment: SurveyQuestion) => {
   const shape: { [key: string]: z.ZodTypeAny } = {};
 
   const allQuestions = [
+    ...intervieweeInfo,
     ...demographics,
-    ...pillars.flatMap(p => p.questions)
+    ...pillars.flatMap(p => p.questions),
+    interviewerComment,
   ];
 
   allQuestions.forEach((q) => {
@@ -72,7 +74,7 @@ const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[])
 export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const formSchema = React.useMemo(() => generateSchema(pillars, demographicQuestions), [pillars]);
+  const formSchema = React.useMemo(() => generateSchema(pillars, demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion), [pillars]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -215,6 +217,33 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <Card>
           <CardHeader>
+            <CardTitle>Interviewee Information</CardTitle>
+            <CardDescription>
+              This information is for tracking and reporting purposes.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6 md:grid-cols-2">
+            {intervieweeInfoQuestions.map(q => (
+                 <FormField
+                    control={form.control}
+                    key={q.id}
+                    name={q.id as any}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-base">{q.text}</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Your response..." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
             <CardTitle>Demographics</CardTitle>
             <CardDescription>
               This information helps us analyze feedback across different groups.
@@ -285,6 +314,27 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
             </AccordionItem>
           ))}
         </Accordion>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Interviewer's Comment</CardTitle>
+          </CardHeader>
+          <CardContent>
+             <FormField
+                control={form.control}
+                name={interviewerCommentQuestion.id as any}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="sr-only">{interviewerCommentQuestion.text}</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Add any final comments here..." {...field} rows={5} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </CardContent>
+        </Card>
 
         <div className="flex justify-end">
           <Button type="submit" variant="accent" size="lg" disabled={isSubmitting}>

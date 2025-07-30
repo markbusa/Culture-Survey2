@@ -3,7 +3,7 @@
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
 import { z } from 'zod'
-import { surveyPillars, demographicQuestions, SurveyPillar, SurveyQuestion } from './survey-questions'
+import { surveyPillars, demographicQuestions, SurveyPillar, SurveyQuestion, intervieweeInfoQuestions, interviewerCommentQuestion } from './survey-questions'
 import { db } from './firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
@@ -38,12 +38,14 @@ export async function analyzeCommentsAction(prevState: any, formData: FormData) 
 }
 
 
-const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[]) => {
+const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[], intervieweeInfo: SurveyQuestion[], interviewerComment: SurveyQuestion) => {
   const shape: { [key: string]: z.ZodTypeAny } = {};
 
   const allQuestions = [
+    ...intervieweeInfo,
     ...demographics,
-    ...pillars.flatMap(p => p.questions)
+    ...pillars.flatMap(p => p.questions),
+    interviewerComment
   ];
 
   allQuestions.forEach((q) => {
@@ -71,7 +73,7 @@ const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[])
 
 
 export async function submitSurveyAction(data: any) {
-    const surveySchema = generateSchema(surveyPillars, demographicQuestions);
+    const surveySchema = generateSchema(surveyPillars, demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion);
 
     const parsed = surveySchema.safeParse(data);
 
