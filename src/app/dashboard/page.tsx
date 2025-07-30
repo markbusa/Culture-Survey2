@@ -72,7 +72,7 @@ export default async function DashboardPage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-64 p-4" align="end">
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4">
                  <div>
                     <label className="text-sm font-medium">Department</label>
                     <Select>
@@ -84,6 +84,67 @@ export default async function DashboardPage() {
                         <SelectItem value="engineering">Engineering</SelectItem>
                         <SelectItem value="sales">Sales</SelectItem>
                         <SelectItem value="marketing">Marketing</SelectItem>
+                        <SelectItem value="hr">HR</SelectItem>
+                        <SelectItem value="support">Support</SelectItem>
+                      </SelectContent>
+                    </Select>
+                 </div>
+                 <div>
+                    <label className="text-sm font-medium">Cadre / Job Level</label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Levels" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Levels</SelectItem>
+                        <SelectItem value="entry">Entry-Level</SelectItem>
+                        <SelectItem value="mid">Mid-Level</SelectItem>
+                        <SelectItem value="senior">Senior-Level</SelectItem>
+                        <SelectItem value="management">Management</SelectItem>
+                        <SelectItem value="executive">Executive</SelectItem>
+                      </SelectContent>
+                    </Select>
+                 </div>
+                  <div>
+                    <label className="text-sm font-medium">Tenure</label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Tenures" />
+                      </SelectTrigger>
+                      <SelectContent>
+                         <SelectItem value="all">All Tenures</SelectItem>
+                         <SelectItem value="<1">Less than 1 year</SelectItem>
+                         <SelectItem value="1-3">1-3 years</SelectItem>
+                         <SelectItem value="3-5">3-5 years</SelectItem>
+                         <SelectItem value="5+">5+ years</SelectItem>
+                      </SelectContent>
+                    </Select>
+                 </div>
+                  <div>
+                    <label className="text-sm font-medium">Age Group</label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Ages" />
+                      </SelectTrigger>
+                      <SelectContent>
+                         <SelectItem value="all">All Ages</SelectItem>
+                         <SelectItem value="18-25">18-25</SelectItem>
+                         <SelectItem value="26-35">26-35</SelectItem>
+                         <SelectItem value="36-45">36-45</SelectItem>
+                         <SelectItem value="46+">46+</SelectItem>
+                      </SelectContent>
+                    </Select>
+                 </div>
+                 <div>
+                    <label className="text-sm font-medium">Supervisor vs Direct Report</label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Roles" />
+                      </SelectTrigger>
+                      <SelectContent>
+                         <SelectItem value="all">All Roles</SelectItem>
+                         <SelectItem value="supervisor">Is Supervisor</SelectItem>
+                         <SelectItem value="direct-report">Is Direct Report</SelectItem>
                       </SelectContent>
                     </Select>
                  </div>
