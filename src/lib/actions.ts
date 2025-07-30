@@ -1,4 +1,5 @@
 
+
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
@@ -96,4 +97,46 @@ export async function submitSurveyAction(data: any) {
             error: 'There was an error submitting your survey to the database.'
         }
     }
+}
+
+
+const questionSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  type: z.enum(["scale", "text", "textarea", "radio", "checkbox"]),
+});
+
+const pillarSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  questions: z.array(questionSchema),
+});
+
+const surveyTemplateSchema = z.object({
+  name: z.string().min(1, { message: "Survey name is required." }),
+  pillars: z.array(pillarSchema).min(1, { message: "Survey must have at least one pillar." }),
+});
+
+export async function saveSurveyTemplateAction(surveyData: any) {
+  const parsed = surveyTemplateSchema.safeParse(surveyData);
+
+  if (!parsed.success) {
+    console.error(parsed.error.flatten());
+    return {
+      error: "Invalid survey template data. Make sure all fields are filled correctly.",
+    };
+  }
+
+  try {
+    const docRef = await addDoc(collection(db, "survey_templates"), {
+      ...parsed.data,
+      createdAt: serverTimestamp(),
+    });
+    return { success: true, id: docRef.id };
+  } catch (error) {
+    console.error("Error writing document: ", error);
+    return {
+      error: "There was an error saving your survey template to the database.",
+    };
+  }
 }

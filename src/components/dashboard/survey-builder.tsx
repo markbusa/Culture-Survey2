@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -8,6 +9,10 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Plus, GripVertical, Trash2, Edit, Check, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "../ui/textarea";
+import { saveSurveyTemplateAction } from "@/lib/actions";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
+
 
 // Types
 type QuestionType = "scale" | "text" | "textarea" | "radio" | "checkbox";
@@ -101,6 +106,7 @@ const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pill
                         className="text-xl font-headline font-semibold border-none shadow-none focus-visible:ring-0 p-0 h-auto"
                         placeholder="Pillar Title"
                     />
+                     <Button variant="ghost" size="icon" onClick={() => onRemovePillar(pillar.id)} className="mr-4 hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive"/></Button>
                 </AccordionTrigger>
             </CardHeader>
             <AccordionContent className="space-y-4 p-4 pt-0">
@@ -140,6 +146,9 @@ export function SurveyBuilder() {
         name: "New Culture Audit",
         pillars: [],
     });
+    const [isSaving, setIsSaving] = useState(false);
+    const { toast } = useToast();
+    const router = useRouter();
 
     const handleAddPillar = () => {
         const newPillar: Pillar = { id: `p_${Date.now()}`, title: "New Pillar", questions: [] };
@@ -160,6 +169,32 @@ export function SurveyBuilder() {
         }));
     };
 
+    const handleSaveSurvey = async () => {
+        setIsSaving(true);
+        const result = await saveSurveyTemplateAction(survey);
+        setIsSaving(false);
+
+        if (result.error) {
+            toast({
+                title: "Error",
+                description: result.error,
+                variant: "destructive",
+            });
+        } else {
+            toast({
+                title: "Survey Saved!",
+                description: `The survey "${survey.name}" has been saved successfully.`,
+            });
+            // Optionally, redirect or clear the form
+             setSurvey({ name: "New Culture Audit", pillars: [] });
+             router.push('/dashboard/survey/submissions');
+        }
+    };
+
+    // Open the first pillar by default if it exists
+    const defaultAccordionValue = survey.pillars.length > 0 ? [survey.pillars[0].id] : [];
+
+
     return (
         <div className="space-y-8">
             <Card>
@@ -179,7 +214,7 @@ export function SurveyBuilder() {
                 </CardContent>
             </Card>
 
-            <Accordion type="multiple" className="w-full space-y-4" defaultValue={survey.pillars.map(p => p.id)}>
+            <Accordion type="multiple" className="w-full space-y-4" defaultValue={defaultAccordionValue}>
                 {survey.pillars.map(p => (
                     <PillarEditor 
                         key={p.id} 
@@ -194,8 +229,11 @@ export function SurveyBuilder() {
                  <Button onClick={handleAddPillar} variant="outline">
                     <Plus className="mr-2 h-4 w-4" /> Add Pillar
                 </Button>
-                <Button variant="accent" size="lg">Save Survey</Button>
+                <Button variant="accent" size="lg" onClick={handleSaveSurvey} disabled={isSaving}>
+                    {isSaving ? 'Saving...' : 'Save Survey'}
+                </Button>
             </div>
         </div>
     );
 }
+
