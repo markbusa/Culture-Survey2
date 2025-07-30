@@ -100,13 +100,6 @@ export default function AiAnalysisPage() {
     () => [...new Set(submissions.map((s) => s.templateName).filter(Boolean))],
     [submissions]
   );
-  
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    formData.set('submissions', JSON.stringify(filteredSubmissions));
-    formAction(formData);
-  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -185,7 +178,8 @@ export default function AiAnalysisPage() {
               </Select>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form action={formAction} className="space-y-6">
+                <input type="hidden" name="submissions" value={JSON.stringify(filteredSubmissions)} />
                 <div className="space-y-2">
                     <div className="flex justify-between items-center">
                         <label htmlFor="prompt" className="font-medium">
