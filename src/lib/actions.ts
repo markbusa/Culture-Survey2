@@ -5,6 +5,7 @@
 
 
 
+
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
@@ -79,14 +80,6 @@ const questionSchema = z.object({
   id: z.string(),
   text: z.string().min(1, "Question text cannot be empty"),
   type: z.enum(["scale", "text", "textarea", "radio", "checkbox"]),
-  options: z.array(z.object({ value: z.string(), label: z.string() })).optional().nullable(),
-  scale: z.object({ minLabel: z.string(), maxLabel: z.string() }).optional().nullable(),
-  subQuestions: z.array(z.object({
-    id: z.string(),
-    text: z.string(),
-    type: z.enum(['text', 'textarea']),
-    triggerValues: z.array(z.string()).optional().nullable()
-  })).optional().nullable()
 }).passthrough(); // Use passthrough to allow other fields that might not be defined
 
 const pillarSchema = z.object({

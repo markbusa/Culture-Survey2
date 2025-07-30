@@ -172,7 +172,7 @@ const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pill
     return (
         <AccordionItem value={pillar.id} key={pillar.id} className="rounded-lg border bg-card shadow-sm overflow-hidden">
             <div className="flex items-center gap-2 p-4 hover:bg-muted/50 transition-colors">
-                <AccordionTrigger className="flex items-center gap-2 text-xl font-headline font-semibold flex-1 p-0 hover:no-underline">
+                 <AccordionTrigger className="flex items-center gap-2 text-xl font-headline font-semibold flex-1 p-0 hover:no-underline">
                     <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
                     <Input 
                         value={pillar.title} 
@@ -258,7 +258,7 @@ export function SurveyBuilder() {
                 setError(result.error);
                 toast({
                     title: "Error Saving Survey",
-                    description: "Please check the errors and try again.",
+                    description: result.error,
                     variant: "destructive",
                 });
             } else {
@@ -272,7 +272,7 @@ export function SurveyBuilder() {
              const errorMessage = e instanceof Error ? e.message : "An unexpected error occurred.";
              setError(errorMessage);
              toast({
-                title: "Error",
+                title: "Save Failed",
                 description: errorMessage,
                 variant: "destructive",
             });
