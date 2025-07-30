@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { placeholderComments } from '@/lib/placeholder-data'
 import { analyzeCommentsAction } from '@/lib/actions'
 import type { AnalyzeCommentsOutput } from '@/ai/flows/analyze-comments'
-import { Bot, Quote, Sparkles, TrendingUp } from 'lucide-react'
+import { Bot, Cloud, Hash, Map, MessageSquareText } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Skeleton } from '../ui/skeleton'
 
@@ -18,48 +18,53 @@ const initialState: {
 } = {}
 
 function AnalysisResults({ data }: { data: AnalyzeCommentsOutput }) {
-  const themes = data.themes?.split(',').map(theme => theme.trim());
+  const tags = data.tags?.split(',').map(tag => tag.trim());
+  const wordCloudTerms = data.wordCloud?.split(',').map(term => term.trim());
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="space-y-6">
       <Card>
         <CardHeader className="flex flex-row items-center gap-2">
-          <TrendingUp className="h-6 w-6 text-primary" />
-          <CardTitle className="font-headline">Themes</CardTitle>
+            <MessageSquareText className="h-6 w-6 text-primary" />
+            <CardTitle className="font-headline">Narrative Summary</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {themes?.map((theme, i) => <Badge key={i} variant="secondary">{theme}</Badge>)}
-          </div>
+            <p className="text-muted-foreground whitespace-pre-wrap">{data.narrativeSummary}</p>
         </CardContent>
       </Card>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+            <CardHeader className="flex flex-row items-center gap-2">
+            <Cloud className="h-6 w-6 text-primary" />
+            <CardTitle className="font-headline">Word Cloud Terms</CardTitle>
+            </CardHeader>
+            <CardContent>
+            <div className="flex flex-wrap gap-2">
+                {wordCloudTerms?.map((term, i) => <Badge key={i} variant="secondary">{term}</Badge>)}
+            </div>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center gap-2">
+            <Hash className="h-6 w-6 text-primary" />
+            <CardTitle className="font-headline">Thematic Tags</CardTitle>
+            </CardHeader>
+            <CardContent>
+             <div className="flex flex-wrap gap-2">
+                {tags?.map((tag, i) => <Badge key={i}>{tag}</Badge>)}
+            </div>
+            </CardContent>
+        </Card>
+      </div>
+
       <Card>
         <CardHeader className="flex flex-row items-center gap-2">
-          <Sparkles className="h-6 w-6 text-primary" />
-          <CardTitle className="font-headline">Sentiment</CardTitle>
+            <Map className="h-6 w-6 text-primary" />
+            <CardTitle className="font-headline">Sentiment Heatmap Analysis</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-lg font-semibold">{data.sentiment}</p>
-        </CardContent>
-      </Card>
-      <Card className="md:col-span-2">
-        <CardHeader className="flex flex-row items-center gap-2">
-          <Quote className="h-6 w-6 text-primary" />
-          <CardTitle className="font-headline">Significant Quotes</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground">
-            {data.significantQuotes}
-          </blockquote>
-        </CardContent>
-      </Card>
-       <Card className="md:col-span-2">
-        <CardHeader className="flex flex-row items-center gap-2">
-          <Bot className="h-6 w-6 text-primary" />
-          <CardTitle className="font-headline">Chart Suggestions</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p>{data.charts}</p>
+            <p className="text-muted-foreground">{data.sentimentHeatmap}</p>
         </CardContent>
       </Card>
     </div>
@@ -68,23 +73,34 @@ function AnalysisResults({ data }: { data: AnalyzeCommentsOutput }) {
 
 function LoadingSkeleton() {
     return (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-6">
             <Card>
-                <CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader>
-                <CardContent className="space-y-2">
-                    <Skeleton className="h-8 w-1/4" />
-                    <Skeleton className="h-8 w-1/3" />
-                </CardContent>
+                <CardHeader><Skeleton className="h-6 w-1/4" /></CardHeader>
+                <CardContent><Skeleton className="h-24 w-full" /></CardContent>
             </Card>
-            <Card>
-                <CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader>
-                <CardContent><Skeleton className="h-8 w-1/4" /></CardContent>
-            </Card>
-            <Card className="md:col-span-2">
-                <CardHeader><Skeleton className="h-6 w-1/3" /></CardHeader>
-                <CardContent><Skeleton className="h-16 w-full" /></CardContent>
-            </Card>
-             <Card className="md:col-span-2">
+             <div className="grid gap-6 md:grid-cols-2">
+                <Card>
+                    <CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader>
+                    <CardContent className="space-y-2">
+                        <div className="flex flex-wrap gap-2">
+                            <Skeleton className="h-8 w-1/4" />
+                            <Skeleton className="h-8 w-1/3" />
+                            <Skeleton className="h-8 w-1/4" />
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader><Skeleton className="h-6 w-1/2" /></CardHeader>
+                    <CardContent className="space-y-2">
+                       <div className="flex flex-wrap gap-2">
+                            <Skeleton className="h-8 w-1/3" />
+                            <Skeleton className="h-8 w-1/4" />
+                            <Skeleton className="h-8 w-1/3" />
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+             <Card>
                 <CardHeader><Skeleton className="h-6 w-1/3" /></CardHeader>
                 <CardContent><Skeleton className="h-10 w-full" /></CardContent>
             </Card>

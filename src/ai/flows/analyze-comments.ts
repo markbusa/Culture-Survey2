@@ -20,18 +20,26 @@ const AnalyzeCommentsInputSchema = z.object({
 export type AnalyzeCommentsInput = z.infer<typeof AnalyzeCommentsInputSchema>;
 
 const AnalyzeCommentsOutputSchema = z.object({
-  themes: z
+  wordCloud: z
     .string()
-    .describe('The themes identified in the comments based on the prompt.'),
-  sentiment: z
+    .describe(
+      'A comma-separated list of recurring terms for a word cloud (e.g., "work,life,balance,communication").'
+    ),
+  tags: z
     .string()
-    .describe('The overall sentiment of the comments based on the prompt.'),
-  significantQuotes: z
+    .describe(
+      'A comma-separated list of themes or topics that can be used as tags (e.g., "Work-Life Balance, Communication, Management").'
+    ),
+  sentimentHeatmap: z
     .string()
-    .describe('Significant quotes from the comments that are relevant to the prompt.'),
-  charts: z
+    .describe(
+      'A narrative description for a sentiment heatmap analysis by group or filter.'
+    ),
+  narrativeSummary: z
     .string()
-    .describe('Charts or visualizations that represent the analysis of the comments.'),
+    .describe(
+      'A detailed narrative summary of the findings, organized by pillar, question, or theme.'
+    ),
 });
 export type AnalyzeCommentsOutput = z.infer<typeof AnalyzeCommentsOutputSchema>;
 
@@ -45,14 +53,14 @@ const analyzeCommentsPrompt = ai.definePrompt({
   name: 'analyzeCommentsPrompt',
   input: {schema: AnalyzeCommentsInputSchema},
   output: {schema: AnalyzeCommentsOutputSchema},
-  prompt: `You are an AI assistant specializing in analyzing comments and extracting insights.
+  prompt: `You are an expert AI assistant specializing in analyzing open-ended feedback and survey comments.
 
-You will analyze the provided comments based on the user's prompt and provide the following information:
+Analyze the provided comments based on the user's prompt and generate the following structured output:
 
-- Themes: Identify the main themes present in the comments.
-- Sentiment: Determine the overall sentiment expressed in the comments.
-- Significant Quotes: Extract key quotes that exemplify the identified themes and sentiment.
-- Charts: Suggest appropriate charts or visualizations to represent the data.
+- Word Cloud Terms: Identify the most frequent and significant recurring terms. Provide them as a comma-separated string.
+- Thematic Tags: Identify the core themes or topics. Provide them as a comma-separated string to be used as tags.
+- Sentiment Heatmap Analysis: Suggest how sentiment varies across different groups or themes, providing a short narrative for a potential heatmap visualization.
+- Narrative Summary: Write a comprehensive summary of the key findings, insights, and actionable recommendations. Structure the narrative by the main themes discovered.
 
 Comments: {{{comments}}}
 
