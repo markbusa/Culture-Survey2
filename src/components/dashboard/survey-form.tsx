@@ -39,18 +39,20 @@ import { demographicQuestions, surveyPillars, intervieweeInfoQuestions, intervie
 import { submitSurveyAction } from "@/lib/actions";
 import { useRouter } from "next/navigation";
 
+const getAllQuestions = (pillars: SurveyPillar[], demographics: SurveyQuestion[], intervieweeInfo: SurveyQuestion[], interviewerComment: SurveyQuestion) => {
+    return [
+        ...intervieweeInfo,
+        ...demographics,
+        ...pillars.flatMap(p => p.questions),
+        interviewerComment,
+    ].flatMap(q => [q, ...(q.subQuestions || [])]) as SurveyQuestion[];
+};
+
 // A utility to generate a dynamic schema from the survey questions
-const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[], intervieweeInfo: SurveyQuestion[], interviewerComment: SurveyQuestion) => {
+const generateSchema = (questions: SurveyQuestion[]) => {
   const shape: { [key: string]: z.ZodTypeAny } = {};
 
-  const allQuestions = [
-    ...intervieweeInfo,
-    ...demographics,
-    ...pillars.flatMap(p => p.questions),
-    interviewerComment,
-  ];
-
-  allQuestions.forEach((q) => {
+  questions.forEach((q) => {
     switch (q.type) {
       case "scale":
       case "radio":
@@ -64,11 +66,6 @@ const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[],
           shape[q.id] = z.array(z.string()).optional();
           break;
     }
-    if (q.subQuestions) {
-      q.subQuestions.forEach(sq => {
-          shape[sq.id] = z.string().optional();
-      })
-    }
   });
 
   shape['templateName'] = z.string();
@@ -81,14 +78,27 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
   const { toast } = useToast();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const formSchema = React.useMemo(() => generateSchema(pillars, demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion), [pillars]);
+
+  const allQuestions = React.useMemo(() => {
+    return getAllQuestions(pillars, demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion);
+  }, [pillars]);
+
+  const formSchema = React.useMemo(() => generateSchema(allQuestions), [allQuestions]);
+
+  const defaultValues = React.useMemo(() => {
+    const values: Record<string, any> = {
+        templateName: "Default Survey",
+        templateId: "default",
+    };
+    allQuestions.forEach(q => {
+        values[q.id] = q.type === 'checkbox' ? [] : '';
+    });
+    return values;
+  }, [allQuestions]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      templateName: "Default Survey",
-      templateId: "default",
-    },
+    defaultValues: defaultValues,
   });
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
