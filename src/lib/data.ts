@@ -1,8 +1,8 @@
 
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { collection, getDocs, orderBy, query, doc, getDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { chartConfig } from './placeholder-data';
-import { surveyPillars } from './survey-questions';
+import { surveyPillars as staticSurveyPillars } from './survey-questions';
 
 
 // A mock function to stand in for a real user store
@@ -176,14 +176,14 @@ export async function getPillarScores() {
     const surveys = surveySnapshot.docs.map(doc => doc.data());
 
     if (surveys.length === 0) {
-        return surveyPillars.map(p => ({
+        return staticSurveyPillars.map(p => ({
             pillar: p.title,
             score: 0,
             classification: getClassification(0),
         }));
     }
 
-    const pillarScores = surveyPillars.map(pillar => {
+    const pillarScores = staticSurveyPillars.map(pillar => {
         let totalScore = 0;
         let questionCount = 0;
 
@@ -254,4 +254,20 @@ export async function getSurveyTemplates() {
             questionCount: data.pillars?.reduce((acc: number, p: any) => acc + p.questions.length, 0) || 0,
         };
     });
+}
+
+export async function getSurveyTemplateById(id: string) {
+    const templateDocRef = doc(db, 'survey_templates', id);
+    const templateDoc = await getDoc(templateDocRef);
+
+    if (!templateDoc.exists()) {
+        return null;
+    }
+
+    const data = templateDoc.data();
+    return {
+        id: templateDoc.id,
+        name: data.name,
+        pillars: data.pillars || [],
+    };
 }

@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -25,6 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Play, Edit, Trash2 } from "lucide-react";
 import { format } from "date-fns";
+import Link from "next/link";
 
 type Template = {
   id: string;
@@ -74,10 +76,12 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
                     : "N/A"}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button variant="accent" size="sm" className="mr-2">
-                    <Play className="mr-2 h-4 w-4" />
-                    Take Survey
-                  </Button>
+                    <Button variant="accent" size="sm" className="mr-2" asChild>
+                        <Link href={`/dashboard/survey/take/${template.id}`}>
+                            <Play className="mr-2 h-4 w-4" />
+                            Take Survey
+                        </Link>
+                    </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">

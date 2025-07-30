@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -36,6 +37,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { SurveyPillar, SurveyQuestion } from "@/lib/survey-questions";
 import { demographicQuestions, surveyPillars, intervieweeInfoQuestions, interviewerCommentQuestion } from "@/lib/survey-questions";
 import { submitSurveyAction } from "@/lib/actions";
+import { useRouter } from "next/navigation";
 
 // A utility to generate a dynamic schema from the survey questions
 const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[], intervieweeInfo: SurveyQuestion[], interviewerComment: SurveyQuestion) => {
@@ -68,17 +70,25 @@ const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[],
       })
     }
   });
+
+  shape['templateName'] = z.string();
+  shape['templateId'] = z.string();
+
   return z.object(shape);
 };
 
 export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
   const { toast } = useToast();
+  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const formSchema = React.useMemo(() => generateSchema(pillars, demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion), [pillars]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {},
+    defaultValues: {
+      templateName: "Default Survey",
+      templateId: "default",
+    },
   });
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
@@ -97,6 +107,7 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
           description: "Thank you for your valuable feedback.",
         });
         form.reset();
+        router.push("/dashboard/survey/submissions");
       }
     } catch (error) {
        toast({
@@ -190,7 +201,7 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
     }
   };
 
-  const renderSubQuestion = (subQuestion: SurveyPillar["questions"][0]['subQuestions'][0], parentId: string) => {
+  const renderSubQuestion = (subQuestion: SurveyQuestion, parentId: string) => {
     const parentValue = form.watch(parentId as any);
     if (!subQuestion.triggerValues?.includes(parentValue)) return null;
 
@@ -305,7 +316,7 @@ export function SurveyForm({ pillars }: { pillars: SurveyPillar[] }) {
                             )}
                         </FormControl>
                         <FormMessage />
-                        {q.subQuestions?.map(sq => renderSubQuestion(sq, q.id))}
+                        {q.subQuestions?.map(sq => renderSubQuestion(sq as SurveyQuestion, q.id))}
                       </FormItem>
                     )}
                   />

@@ -1,10 +1,10 @@
 
 
+
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
 import { z } from 'zod'
-import { surveyPillars, demographicQuestions, SurveyPillar, SurveyQuestion, intervieweeInfoQuestions, interviewerCommentQuestion } from './survey-questions'
 import { db } from './firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
@@ -38,57 +38,28 @@ export async function analyzeCommentsAction(prevState: any, formData: FormData) 
   }
 }
 
-
-const generateSchema = (pillars: SurveyPillar[], demographics: SurveyQuestion[], intervieweeInfo: SurveyQuestion[], interviewerComment: SurveyQuestion) => {
-  const shape: { [key: string]: z.ZodTypeAny } = {};
-
-  const allQuestions = [
-    ...intervieweeInfo,
-    ...demographics,
-    ...pillars.flatMap(p => p.questions),
-    interviewerComment
-  ];
-
-  allQuestions.forEach((q) => {
-    switch (q.type) {
-      case "scale":
-      case "radio":
-        shape[q.id] = z.string().min(1, { message: "Please select an option." }).optional().or(z.literal(''));
-        break;
-      case "text":
-      case "textarea":
-        shape[q.id] = z.string().optional();
-        break;
-      case "checkbox":
-          shape[q.id] = z.array(z.string()).optional();
-          break;
-    }
-    if (q.subQuestions) {
-      q.subQuestions.forEach(sq => {
-          shape[sq.id] = z.string().optional();
-      })
-    }
-  });
-  return z.object(shape);
-};
-
-
 export async function submitSurveyAction(data: any) {
-    const surveySchema = generateSchema(surveyPillars, demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion);
+    // The schema is now generated on the client, so we trust the shape of the data.
+    // In a production app, you might want more robust validation here,
+    // maybe fetching the template from the DB to validate against.
+    const { templateId, templateName, ...answers } = data;
 
-    const parsed = surveySchema.safeParse(data);
-
-    if (!parsed.success) {
-        console.error(parsed.error);
-        return {
-            error: 'Invalid survey data provided.'
-        }
+    if (!templateId || !templateName) {
+        return { error: 'Missing template information.' };
     }
 
     try {
         await addDoc(collection(db, "surveys"), {
-            ...parsed.data,
+            templateId,
+            templateName,
+            answers,
             submittedAt: serverTimestamp(),
+            // Also save some key info for easy filtering on the submissions page
+            intervieweeName: answers.intervieweeName || 'N/A',
+            organisationName: answers.organisationName || 'N/A',
+            role: answers.role || 'N/A',
+            department: answers.department || 'N/A',
+            location: answers.location || 'N/A',
         });
         return { success: 'Survey submitted successfully!' }
     } catch (error) {
@@ -104,7 +75,17 @@ const questionSchema = z.object({
   id: z.string(),
   text: z.string(),
   type: z.enum(["scale", "text", "textarea", "radio", "checkbox"]),
+  // Optional fields for different question types
+  options: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
+  scale: z.object({ minLabel: z.string(), maxLabel: z.string() }).optional(),
+  subQuestions: z.array(z.object({
+    id: z.string(),
+    text: z.string(),
+    type: z.enum(['text', 'textarea']),
+    triggerValues: z.array(z.string())
+  })).optional()
 });
+
 
 const pillarSchema = z.object({
   id: z.string(),

@@ -1,3 +1,4 @@
+
 export type SurveyQuestion = {
   id: string;
   text: string;
@@ -10,6 +11,7 @@ export type SurveyQuestion = {
       type: 'text' | 'textarea';
       triggerValues: string[];
   }[];
+  triggerValues?: string[]; // For sub-questions
 };
 
 export type SurveyPillar = {
