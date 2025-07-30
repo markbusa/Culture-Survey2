@@ -1,14 +1,7 @@
-
-
-
-
-
-
-
-
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
+import { generateReport, GenerateReportInput } from '@/ai/flows/generate-report'
 import { z } from 'zod'
 import { db } from './firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
@@ -80,18 +73,18 @@ const questionSchema = z.object({
   id: z.string(),
   text: z.string().min(1, "Question text cannot be empty"),
   type: z.enum(["scale", "text", "textarea", "radio", "checkbox"]),
-}).passthrough(); // Use passthrough to allow other fields that might not be defined
+}).passthrough(); 
 
 const pillarSchema = z.object({
   id: z.string(),
   title: z.string().min(1, "Pillar title cannot be empty"),
   questions: z.array(questionSchema),
-});
+}).passthrough();
 
 const surveyTemplateSchema = z.object({
   name: z.string().min(1, { message: "Survey name is required." }),
   pillars: z.array(pillarSchema).min(1, "Survey must have at least one pillar."),
-});
+}).passthrough();
 
 export async function saveSurveyTemplateAction(surveyData: any) {
   const parsed = surveyTemplateSchema.safeParse(surveyData);
@@ -115,5 +108,20 @@ export async function saveSurveyTemplateAction(surveyData: any) {
     return {
       error: "There was an error saving your survey template to the database.",
     };
+  }
+}
+
+
+export async function generateReportAction(
+  input: GenerateReportInput
+) {
+  try {
+    const reportBase64 = await generateReport(input);
+    return { data: reportBase64 };
+  } catch (error) {
+    console.error("Error generating report:", error);
+    const errorMessage =
+      error instanceof Error ? error.message : "An unknown error occurred";
+    return { error: `Failed to generate report: ${errorMessage}` };
   }
 }

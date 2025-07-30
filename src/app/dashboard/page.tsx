@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { FileDown, SlidersHorizontal } from "lucide-react";
+import { FileDown, SlidersHorizontal, Loader } from "lucide-react";
 import { EngagementByDepartmentChart } from "@/components/dashboard/pie-chart-card";
 import { SatisfactionTrendChart } from "@/components/dashboard/trend-chart-card";
 import { ResponseRateChart } from "@/components/dashboard/bar-chart-card";
@@ -37,7 +37,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { generateReportAction } from "@/lib/actions";
+import { useToast } from "@/hooks/use-toast";
 
 type PillarScore = {
   pillar: string;
@@ -61,6 +63,8 @@ export default function DashboardPage() {
   const [satisfactionTrendsData, setSatisfactionTrendsData] = useState<any[]>([]);
   const [sentimentOverTimeData, setSentimentOverTimeData] = useState<any[]>([]);
   const [pillarScores, setPillarScores] = useState<PillarScore[]>([]);
+  const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
   
   useEffect(() => {
     const fetchData = async () => {
@@ -118,6 +122,66 @@ export default function DashboardPage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+  
+  const handleDownloadReport = (format: "docx" | "pdf") => {
+    startTransition(async () => {
+        toast({
+            title: "Generating Report...",
+            description: `Your ${format.toUpperCase()} report is being created. This might take a moment.`,
+        });
+
+        const reportData = {
+            pillarScores,
+            engagementByDepartmentData,
+            satisfactionTrendsData,
+            responseRateData,
+            sentimentOverTimeData
+        }
+
+        const result = await generateReportAction({ reportData, format });
+        
+        if (result.error) {
+            toast({
+                title: "Report Generation Failed",
+                description: result.error,
+                variant: "destructive",
+            });
+        } else if (result.data) {
+             const mimeType = format === 'docx' 
+                ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' 
+                : 'application/pdf';
+            const b64toBlob = (b64Data: string, contentType='', sliceSize=512) => {
+                const byteCharacters = atob(b64Data);
+                const byteArrays = [];
+                for (let offset = 0; offset < byteCharacters.length; offset += sliceSize) {
+                    const slice = byteCharacters.slice(offset, offset + sliceSize);
+                    const byteNumbers = new Array(slice.length);
+                    for (let i = 0; i < slice.length; i++) {
+                        byteNumbers[i] = slice.charCodeAt(i);
+                    }
+                    const byteArray = new Uint8Array(byteNumbers);
+                    byteArrays.push(byteArray);
+                }
+                return new Blob(byteArrays, {type: contentType});
+            }
+
+            const blob = b64toBlob(result.data, mimeType);
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", `culture_compass_report.${format}`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+            
+            toast({
+                title: "Report Downloaded",
+                description: `Your ${format.toUpperCase()} report has been successfully downloaded.`,
+            });
+        }
+    });
   };
 
 
@@ -236,15 +300,19 @@ export default function DashboardPage() {
           </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button className="w-full sm:w-auto" variant="accent">
-                <FileDown className="mr-2 h-4 w-4" />
-                Download Report
+              <Button className="w-full sm:w-auto" variant="accent" disabled={isPending}>
+                {isPending ? (
+                  <Loader className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <FileDown className="mr-2 h-4 w-4" />
+                )}
+                {isPending ? "Generating..." : "Download Report"}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem disabled>Export as DOCX</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => handleDownloadReport("docx")} disabled={isPending}>Export as DOCX</DropdownMenuItem>
               <DropdownMenuItem disabled>Export as PDF</DropdownMenuItem>
-              <DropdownMenuItem onSelect={handleDownloadCsv}>Export as CSV</DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleDownloadCsv} disabled={isPending}>Export as CSV</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
