@@ -2,6 +2,7 @@
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase';
 import { chartConfig } from './placeholder-data';
+import { surveyPillars } from './survey-questions';
 
 
 // A mock function to stand in for a real user store
@@ -91,20 +92,29 @@ export async function getSatisfactionTrends() {
 export async function getSentimentOverTime() {
     const surveysCollection = collection(db, 'surveys');
     const surveySnapshot = await getDocs(surveysCollection);
+    if (surveySnapshot.empty) {
+        return [
+            { date: "2023-01-01", positive: 60, neutral: 30, negative: 10 },
+            { date: "2023-02-01", positive: 65, neutral: 25, negative: 10 },
+            { date: "2023-03-01", positive: 70, neutral: 20, negative: 10 },
+            { date: "2023-04-01", positive: 75, neutral: 15, negative: 10 },
+            { date: "2023-05-01", positive: 80, neutral: 15, negative: 5 },
+            { date: "2023-06-01", positive: 78, neutral: 17, negative: 5 },
+        ];
+    }
     const surveys = surveySnapshot.docs.map(doc => ({
         ...doc.data(),
-        // Make sure submittedAt is a Date object
         submittedAt: doc.data().submittedAt.toDate() 
     }));
 
     const sixMonthsAgo = new Date();
     sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
-    const monthlySentiments: { [key: string]: { positive: number[], neutral: number[], negative: number[], count: number } } = {};
+    const monthlySentiments: { [key: string]: { positive: number, neutral: number, negative: number, count: number } } = {};
 
     const getSentimentScore = (responses: any): number | null => {
         const sentimentQuestion = responses['perception_1'];
-        if (sentimentQuestion) {
+        if (sentimentQuestion && !isNaN(parseInt(sentimentQuestion, 10))) {
             return parseInt(sentimentQuestion, 10);
         }
         return null;
@@ -114,17 +124,17 @@ export async function getSentimentOverTime() {
         if (survey.submittedAt >= sixMonthsAgo) {
             const month = survey.submittedAt.toISOString().slice(0, 7); // YYYY-MM
             if (!monthlySentiments[month]) {
-                monthlySentiments[month] = { positive: [], neutral: [], negative: [], count: 0 };
+                monthlySentiments[month] = { positive: 0, neutral: 0, negative: 0, count: 0 };
             }
 
             const score = getSentimentScore(survey);
             if (score !== null) {
                 if (score >= 4) {
-                    monthlySentiments[month].positive.push(1);
+                    monthlySentiments[month].positive++;
                 } else if (score === 3) {
-                    monthlySentiments[month].neutral.push(1);
+                    monthlySentiments[month].neutral++;
                 } else {
-                    monthlySentiments[month].negative.push(1);
+                    monthlySentiments[month].negative++;
                 }
                 monthlySentiments[month].count++;
             }
@@ -136,24 +146,67 @@ export async function getSentimentOverTime() {
         const total = data.count;
         return {
             date: `${month}-01`, // Format as YYYY-MM-DD for the chart
-            positive: total > 0 ? (data.positive.length / total) * 100 : 0,
-            neutral: total > 0 ? (data.neutral.length / total) * 100 : 0,
-            negative: total > 0 ? (data.negative.length / total) * 100 : 0,
+            positive: total > 0 ? (data.positive / total) * 100 : 0,
+            neutral: total > 0 ? (data.neutral / total) * 100 : 0,
+            negative: total > 0 ? (data.negative / total) * 100 : 0,
         };
     }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
-    // If there's no data, return placeholder data
-    if (sentimentData.length === 0) {
-        return [
-            { date: "2023-01-01", positive: 60, neutral: 30, negative: 10 },
-            { date: "2023-02-01", positive: 65, neutral: 25, negative: 10 },
-            { date: "2023-03-01", positive: 70, neutral: 20, negative: 10 },
-            { date: "2023-04-01", positive: 75, neutral: 15, negative: 10 },
-            { date: "2023-05-01", positive: 80, neutral: 15, negative: 5 },
-            { date: "2023-06-01", positive: 78, neutral: 17, negative: 5 },
-        ];
-    }
     
-    return sentimentData;
+    return sentimentData.length > 0 ? sentimentData : [
+        { date: "2023-01-01", positive: 60, neutral: 30, negative: 10 },
+        { date: "2023-02-01", positive: 65, neutral: 25, negative: 10 },
+        { date: "2023-03-01", positive: 70, neutral: 20, negative: 10 },
+        { date: "2023-04-01", positive: 75, neutral: 15, negative: 10 },
+        { date: "2023-05-01", positive: 80, neutral: 15, negative: 5 },
+        { date: "2023-06-01", positive: 78, neutral: 17, negative: 5 },
+    ];
 }
 
+const getClassification = (score: number) => {
+    if (score >= 81) return { label: 'Functionally Optimal', variant: 'default' };
+    if (score >= 61) return { label: 'Functionally/Dysfunctionally Strong', variant: 'secondary' };
+    if (score >= 41) return { label: 'Dysfunctionally Mediocre', variant: 'outline' };
+    if (score >= 21) return { label: 'Dysfunctionally Weak', variant: 'destructive' };
+    return { label: 'Dysfunctionally Counter Productive', variant: 'destructive' };
+};
+
+export async function getPillarScores() {
+    const surveysCollection = collection(db, 'surveys');
+    const surveySnapshot = await getDocs(surveysCollection);
+    const surveys = surveySnapshot.docs.map(doc => doc.data());
+
+    if (surveys.length === 0) {
+        return surveyPillars.map(p => ({
+            pillar: p.title,
+            score: 0,
+            classification: getClassification(0),
+        }));
+    }
+
+    const pillarScores = surveyPillars.map(pillar => {
+        let totalScore = 0;
+        let questionCount = 0;
+
+        surveys.forEach(survey => {
+            pillar.questions.forEach(question => {
+                if (question.type === 'scale' && survey[question.id]) {
+                    const score = parseInt(survey[question.id], 10);
+                    if (!isNaN(score)) {
+                        totalScore += (score - 1) / 4; // Normalize to 0-1 scale
+                        questionCount++;
+                    }
+                }
+            });
+        });
+        
+        const averageScore = questionCount > 0 ? (totalScore / questionCount) * 100 : 0;
+
+        return {
+            pillar: pillar.title,
+            score: averageScore,
+            classification: getClassification(averageScore),
+        };
+    });
+
+    return pillarScores;
+}

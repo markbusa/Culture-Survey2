@@ -24,7 +24,16 @@ import { EngagementByDepartmentChart } from "@/components/dashboard/pie-chart-ca
 import { SatisfactionTrendChart } from "@/components/dashboard/trend-chart-card";
 import { ResponseRateChart } from "@/components/dashboard/bar-chart-card";
 import { SentimentOverTimeChart } from "@/components/dashboard/overview-chart";
-import { getEngagementByDepartment, getSurveyResponseRate, getSatisfactionTrends, getSentimentOverTime } from "@/lib/data";
+import { getEngagementByDepartment, getSurveyResponseRate, getSatisfactionTrends, getSentimentOverTime, getPillarScores } from "@/lib/data";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 
 export default async function DashboardPage() {
 
@@ -32,6 +41,7 @@ export default async function DashboardPage() {
   const responseRateData = await getSurveyResponseRate();
   const satisfactionTrendsData = await getSatisfactionTrends();
   const sentimentOverTimeData = await getSentimentOverTime();
+  const pillarScores = await getPillarScores();
 
 
   return (
@@ -121,6 +131,37 @@ export default async function DashboardPage() {
         <ResponseRateChart data={responseRateData} />
         <SatisfactionTrendChart data={satisfactionTrendsData} />
       </div>
+
+       <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">Pillar Functionality</CardTitle>
+          <CardDescription>
+            Average scores and functionality classification for each cultural pillar.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Pillar</TableHead>
+                <TableHead className="text-right">Average Score</TableHead>
+                <TableHead className="text-right">Classification</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {pillarScores.map((pillar) => (
+                <TableRow key={pillar.pillar}>
+                  <TableCell className="font-medium">{pillar.pillar}</TableCell>
+                  <TableCell className="text-right">{pillar.score.toFixed(2)}%</TableCell>
+                  <TableCell className="text-right">
+                    <Badge variant={pillar.classification.variant as any}>{pillar.classification.label}</Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }
