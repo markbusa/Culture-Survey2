@@ -1,8 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useActionState } from 'react';
-import AiAnalysisClient from "@/components/ai/ai-analysis-client";
+import React, { useState, useMemo, useActionState } from 'react';
 import { getAllSurveySubmissions, getAllSurveyComments } from "@/lib/data";
 import {
   Select,
