@@ -3,6 +3,9 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { auth } from '@/lib/firebase-admin';
 
+// This is the fix: Instruct Next.js to use the Node.js runtime for this middleware.
+export const runtime = 'nodejs';
+
 async function verifyToken(token: string) {
     try {
         await auth.verifyIdToken(token);
