@@ -5,14 +5,14 @@ import { getAuth, Auth } from "firebase/auth";
 
 
 const firebaseConfig = {
-    apiKey: "AIzaSyA4Yk8P6V-2yJ6R8zX1wBqJ_zX7vYcFtDo",
-    authDomain: "culture-compass-430200.firebaseapp.com",
-    projectId: "culture-compass-430200",
-    storageBucket: "culture-compass-430200.appspot.com",
-    messagingSenderId: "107129754346",
-    appId: "1:107129754346:web:a66bff9442a926f743555f",
-    measurementId: "G-9V4Y32GEB9"
+    apiKey: "AIzaSyBw4Qh4zL-n2_s4T9zY3wRk_xV7cIeLgHo",
+    authDomain: "prompt-lab-da25f.firebaseapp.com",
+    projectId: "prompt-lab-da25f",
+    storageBucket: "prompt-lab-da25f.appspot.com",
+    messagingSenderId: "991668833947",
+    appId: "1:991668833947:web:a62e316d337c7f3851505c"
 };
+
 
 // Initialize Firebase
 let app: FirebaseApp;
