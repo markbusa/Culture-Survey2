@@ -26,16 +26,8 @@ export const signUpWithEmail = async (email: string, password: string, displayNa
         
         return { user };
     } catch (error: any) {
-        switch (error.code) {
-            case 'auth/email-already-in-use':
-                return { error: 'This email address is already in use.' };
-            case 'auth/invalid-email':
-                return { error: 'Please enter a valid email address.' };
-            case 'auth/weak-password':
-                return { error: 'The password is too weak. Please use at least 6 characters.' };
-            default:
-                return { error: 'An unexpected error occurred. Please try again.' };
-        }
+        // Return a more specific error message from Firebase
+        return { error: error.message || 'An unexpected error occurred. Please try again.' };
     }
 };
 
@@ -53,7 +45,7 @@ export const signInWithEmail = async (email: string, password: string) => {
             case 'auth/invalid-email':
                 return { error: 'Please enter a valid email address.' };
             default:
-                return { error: 'An unexpected error occurred. Please try again.' };
+                return { error: error.message || 'An unexpected error occurred. Please try again.' };
         }
     }
 };
