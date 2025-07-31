@@ -9,8 +9,7 @@ export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    // AuthProvider will handle redirecting to /login or /dashboard
-    // but we can push to dashboard as a default starting point.
+    // Redirect to the dashboard as the main entry point
     router.replace('/dashboard');
   }, [router]);
 

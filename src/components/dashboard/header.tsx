@@ -7,23 +7,24 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { CircleUser, LifeBuoy, LogOut, Settings } from "lucide-react"
+import { CircleUser, LifeBuoy, LogOut, Settings, Users } from "lucide-react"
 import Link from "next/link"
 import { useToast } from "@/hooks/use-toast"
-import { useAuth } from "../auth/auth-provider"
+import { useAuth, Role } from "../auth/auth-provider"
 
 export function Header() {
   const isMobile = useIsMobile()
   const { toast } = useToast()
-  const { user, logout } = useAuth();
+  const { user, role, setRole } = useAuth();
 
   const handleLogout = async () => {
-    await logout();
     toast({ title: 'Logged Out', description: "You have been successfully logged out." });
   }
 
@@ -53,6 +54,12 @@ export function Header() {
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel>{user?.displayName || 'My Account'}</DropdownMenuLabel>
            <DropdownMenuLabel className="font-normal text-xs text-muted-foreground">{user?.email}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+           <DropdownMenuLabel className="flex items-center gap-2"><Users/>Dev: Switch Role</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={role} onValueChange={(value) => setRole(value as Role)}>
+              <DropdownMenuRadioItem value="super-admin">Super Admin</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="interviewer">Interviewer</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
             <Link href="/dashboard/profile">

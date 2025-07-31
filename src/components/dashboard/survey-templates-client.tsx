@@ -28,7 +28,6 @@ import { MoreHorizontal, Play, Edit, Trash2, Plus, Loader2 } from "lucide-react"
 import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useAuth } from "../auth/auth-provider";
 
 type Template = {
