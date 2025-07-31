@@ -6,8 +6,6 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
-  GoogleAuthProvider,
-  signInWithPopup,
   User,
 } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
@@ -62,32 +60,6 @@ export async function signInWithEmail(
   } catch (error: any) {
     console.error('Sign in error:', error);
     return { error: error.message || 'Failed to sign in.' };
-  }
-}
-
-export async function signInWithGoogle(): Promise<{ user: User; role: string } | { error: string }> {
-  const provider = new GoogleAuthProvider();
-  try {
-    const userCredential = await signInWithPopup(auth, provider);
-    const user = userCredential.user;
-    const role = await getUserRole(user.uid);
-
-    // Check if user exists in Firestore, if not, create them
-    const userDocRef = doc(db, 'users', user.uid);
-    const userDoc = await getDoc(userDocRef);
-    if (!userDoc.exists()) {
-      await setDoc(userDocRef, {
-        email: user.email,
-        displayName: user.displayName,
-        role: role, // will default to interviewer unless UID matches super-admin
-        createdAt: new Date(),
-      });
-    }
-
-    return { user, role };
-  } catch (error: any) {
-    console.error('Google sign in error:', error);
-    return { error: error.message || 'Failed to sign in with Google.' };
   }
 }
 
