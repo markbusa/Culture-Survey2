@@ -3,6 +3,7 @@ import { collection, getDocs, orderBy, query, doc, getDoc } from 'firebase/fires
 import { db } from './firebase';
 import { chartConfig } from './placeholder-data';
 import { surveyPillars as staticSurveyPillars, SurveyQuestion, intervieweeInfoQuestions, demographicQuestions, interviewerCommentQuestion } from './survey-questions';
+import { format } from "date-fns";
 
 
 // A mock function to stand in for a real user store
@@ -222,6 +223,7 @@ export async function getAllSurveySubmissions(includeAnswers = false) {
 
     return surveySnapshot.docs.map(doc => {
         const data = doc.data();
+        const submittedAtDate = data.submittedAt ? data.submittedAt.toDate() : null;
         const submission: any = {
             id: doc.id,
             intervieweeName: data.intervieweeName || 'N/A',
@@ -229,11 +231,12 @@ export async function getAllSurveySubmissions(includeAnswers = false) {
             role: data.role || 'N/A',
             department: data.department || 'N/A',
             location: data.location || 'N/A',
-            submittedAt: data.submittedAt ? data.submittedAt.toDate() : null,
+            submittedAt: submittedAtDate ? format(submittedAtDate, "PPP p") : null,
             templateName: data.templateName || 'N/A',
         };
         if (includeAnswers) {
             submission.answers = data.answers || {};
+            submission.rawSubmittedAt = submittedAtDate;
         }
         return submission;
     });

@@ -27,7 +27,8 @@ type Submission = {
   role: string;
   department: string;
   location: string;
-  submittedAt: Date | null;
+  submittedAt: string | null;
+  rawSubmittedAt: Date | null;
   templateName: string;
   answers: Record<string, any>;
 };

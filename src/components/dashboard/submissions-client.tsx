@@ -33,7 +33,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Download, Search } from "lucide-react";
-import { format } from "date-fns";
 
 type Submission = {
   id: string;
@@ -42,7 +41,7 @@ type Submission = {
   role: string;
   department: string;
   location: string;
-  submittedAt: Date | null;
+  submittedAt: string | null;
   templateName: string;
 };
 
@@ -196,9 +195,7 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
                 <TableCell>{submission.location || "N/A"}</TableCell>
                 <TableCell>{submission.role}</TableCell>
                 <TableCell className="text-right">
-                  {submission.submittedAt
-                    ? format(submission.submittedAt, "PPP p")
-                    : "N/A"}
+                  {submission.submittedAt || "N/A"}
                 </TableCell>
               </TableRow>
             ))}
