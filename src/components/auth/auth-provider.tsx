@@ -20,6 +20,7 @@ const AuthContext = createContext<AuthContextType>({
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [verified, setVerified] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -28,7 +29,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(user);
       setLoading(false);
     });
-
     return () => unsubscribe();
   }, []);
 
@@ -41,20 +41,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       router.push('/login');
     } else if (user && isAuthPage) {
       router.push('/dashboard');
+    } else {
+      setVerified(true);
     }
-  }, [user, loading, router, pathname]);
+  }, [user, loading, pathname, router]);
 
-  if (loading) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      </div>
-    );
-  }
-  
-  const isAuthPage = pathname === '/login';
-  if ((!user && !isAuthPage) || (user && isAuthPage)) {
-    // While redirecting, show a loader to prevent a flash of the wrong content
+  if (!verified) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -63,7 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading }}>
+    <AuthContext.Provider value={{ user, loading: false }}>
       {children}
     </AuthContext.Provider>
   );
