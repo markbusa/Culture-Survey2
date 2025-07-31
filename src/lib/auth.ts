@@ -1,13 +1,14 @@
 
 'use server';
 
-import { auth, db } from '@/lib/firebase';
+import { auth as clientAuth } from '@/lib/firebase';
+import { db } from '@/lib/firebase-admin';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
-  User,
 } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 
 // Hardcoded super-admin UID for demo purposes
@@ -31,7 +32,7 @@ export async function signUpWithEmail(
   password: string
 ): Promise<{ user: User; role: 'interviewer' } | { error: string }> {
   try {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const userCredential = await createUserWithEmailAndPassword(clientAuth, email, password);
     const user = userCredential.user;
 
     // Assign 'interviewer' role to new users
@@ -53,7 +54,7 @@ export async function signInWithEmail(
   password: string
 ): Promise<{ user: User; role: string } | { error: string }> {
   try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const userCredential = await signInWithEmailAndPassword(clientAuth, email, password);
     const user = userCredential.user;
     const role = await getUserRole(user.uid);
     return { user, role };
@@ -65,7 +66,7 @@ export async function signInWithEmail(
 
 export async function signOut() {
   try {
-    await firebaseSignOut(auth);
+    await firebaseSignOut(clientAuth);
     return { success: true };
   } catch (error: any) {
     console.error('Sign out error:', error);
