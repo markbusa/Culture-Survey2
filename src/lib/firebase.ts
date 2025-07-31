@@ -5,12 +5,13 @@ import { getAuth, Auth } from "firebase/auth";
 
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBw4Qh4zL-n2_s4T9zY3wRk_xV7cIeLgHo",
-    authDomain: "prompt-lab-da25f.firebaseapp.com",
-    projectId: "prompt-lab-da25f",
-    storageBucket: "prompt-lab-da25f.appspot.com",
-    messagingSenderId: "991668833947",
-    appId: "1:991668833947:web:a62e316d337c7f3851505c"
+  "projectId": "culture-compass-irixd",
+  "appId": "1:12313483986:web:3852630daeec2d52c16b0b",
+  "storageBucket": "culture-compass-irixd.firebasestorage.app",
+  "apiKey": "AIzaSyC9T5-yl2A7onAEoCTIpFPZTCzvkP3rjYg",
+  "authDomain": "culture-compass-irixd.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "12313483986"
 };
 
 
