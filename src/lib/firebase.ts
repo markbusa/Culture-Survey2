@@ -4,7 +4,7 @@ import { getFirestore, Firestore } from "firebase/firestore";
 import { getAuth, Auth } from "firebase/auth";
 
 
-const firebaseConfig = {
+export const firebaseConfig = {
   "projectId": "culture-compass-irixd",
   "appId": "1:12313483986:web:3852630daeec2d52c16b0b",
   "storageBucket": "culture-compass-irixd.firebasestorage.app",
