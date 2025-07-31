@@ -29,6 +29,7 @@ import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useAuth } from "../auth/auth-provider";
 
 type Template = {
   id: string;
@@ -44,9 +45,7 @@ type SurveyTemplatesClientProps = {
 
 export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps) {
   const router = useRouter();
-  // Defaulting to super-admin view since auth is removed
-  const role = 'super-admin';
-  const [loading] = useState(false);
+  const { role, loading } = useAuth();
 
   if (loading) {
     return (

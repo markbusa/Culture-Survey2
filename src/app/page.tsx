@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect } from 'react';
@@ -10,7 +9,8 @@ export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    // Redirect to the dashboard since authentication is removed.
+    // AuthProvider will handle redirecting to /login or /dashboard
+    // but we can push to dashboard as a default starting point.
     router.replace('/dashboard');
   }, [router]);
 

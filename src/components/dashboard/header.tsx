@@ -14,18 +14,22 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { CircleUser, LifeBuoy, LogOut, Settings } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "../auth/auth-provider"
 
 export function Header() {
   const isMobile = useIsMobile()
-  const router = useRouter()
   const { toast } = useToast()
+  const { user, logout } = useAuth();
 
   const handleLogout = async () => {
-    // Since auth is removed, just show a toast and redirect.
+    await logout();
     toast({ title: 'Logged Out', description: "You have been successfully logged out." });
-    router.push('/');
+  }
+
+  const getInitials = (name: string | null | undefined) => {
+    if (!name) return 'U';
+    return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   }
 
   return (
@@ -41,13 +45,14 @@ export function Header() {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="rounded-full">
             <Avatar>
-              <AvatarImage src="https://placehold.co/100x100.png" alt="User" />
-              <AvatarFallback>U</AvatarFallback>
+              <AvatarImage src={user?.photoURL || undefined} alt={user?.displayName || 'User'} />
+              <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuLabel>My Account</DropdownMenuLabel>
+          <DropdownMenuLabel>{user?.displayName || 'My Account'}</DropdownMenuLabel>
+           <DropdownMenuLabel className="font-normal text-xs text-muted-foreground">{user?.email}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
             <Link href="/dashboard/profile">

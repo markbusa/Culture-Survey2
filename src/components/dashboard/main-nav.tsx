@@ -12,11 +12,11 @@ import { Icons } from "@/components/icons";
 import { LayoutGrid, Bot, FileDown, Settings, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "../auth/auth-provider";
 
 export function MainNav() {
   const pathname = usePathname();
-  // Defaulting to super-admin view since auth is removed
-  const role = 'super-admin'; 
+  const { role } = useAuth();
 
   const surveyLink = role === 'super-admin' ? "/dashboard/survey/new" : "/dashboard/survey/templates";
 
