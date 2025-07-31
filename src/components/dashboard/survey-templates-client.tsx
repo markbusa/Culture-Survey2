@@ -51,7 +51,7 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
 
   useEffect(() => {
     if (user) {
-      getUserRole(user.uid).then(setRole);
+      getUserRole(user).then(setRole);
     }
   }, [user]);
 

@@ -11,22 +11,31 @@ import {
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 
-// Hardcoded super-admin UID for demo purposes
-const SUPER_ADMIN_UID = 'bX1x2y3z4a5b6c7d8e9f0g1h';
+// List of super admin emails
+const SUPER_ADMIN_EMAILS = ['admin@example.com'];
 
-export async function getUserRole(uid: string): Promise<'super-admin' | 'interviewer'> {
-    if (uid === SUPER_ADMIN_UID) {
+export async function getUserRole(user: User | null): Promise<'super-admin' | 'interviewer'> {
+    if (!user) {
+        return 'interviewer';
+    }
+
+    // Check if the user's email is in the super admin list
+    if (user.email && SUPER_ADMIN_EMAILS.includes(user.email)) {
         return 'super-admin';
     }
-    const userDocRef = doc(db, 'users', uid);
+    
+    // Fallback to checking Firestore for a role, though email check is primary for super-admin
+    const userDocRef = doc(db, 'users', user.uid);
     const userDoc = await getDoc(userDocRef);
 
     if (userDoc.exists() && userDoc.data()?.role) {
         return userDoc.data()?.role;
     }
+
     // Default to 'interviewer' if no specific role is found
     return 'interviewer';
 }
+
 
 export async function signUpWithEmail(
   email: string,
@@ -36,7 +45,8 @@ export async function signUpWithEmail(
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
 
-    // Assign 'interviewer' role to new users on the client side
+    // New users are always assigned the 'interviewer' role upon creation.
+    // Super admin status is determined by the email list, not on creation.
     await setDoc(doc(db, 'users', user.uid), {
         email: user.email,
         role: 'interviewer',
@@ -61,7 +71,7 @@ export async function signInWithEmail(
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
-    const role = await getUserRole(user.uid);
+    const role = await getUserRole(user);
     return { user, role };
   } catch (error: any) {
     console.error('Sign in error:', error);
