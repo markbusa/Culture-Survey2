@@ -34,14 +34,22 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { submitSurveyAction } from "@/lib/actions";
-import { demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion, SurveyPillar, SurveyQuestion, surveyPillars } from "@/lib/survey-questions";
+import { demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion, SurveyPillar, SurveyQuestion, surveyPillars, MetadataField } from "@/lib/survey-questions";
 
 type SurveyTemplate = {
     id: string;
     name: string;
     pillars: SurveyPillar[];
+    metadataFields: MetadataField[];
 }
 
 const getAllQuestions = (pillars: SurveyPillar[], demographics: SurveyQuestion[], intervieweeInfo: SurveyQuestion[], interviewerComment: SurveyQuestion) => {
@@ -254,6 +262,43 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
     )
   }
 
+  const renderInfoField = (question: SurveyQuestion) => {
+      const metadataField = template.metadataFields.find(mf => mf.id === question.id);
+      const hasOptions = metadataField && metadataField.options.length > 0;
+
+      return (
+        <FormField
+            control={form.control}
+            key={question.id}
+            name={question.id as any}
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel className="text-base">{question.text}</FormLabel>
+                {hasOptions ? (
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder={`Select ${question.text}...`} />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {metadataField.options.map(option => (
+                                <SelectItem key={option} value={option}>{option}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                ) : (
+                    <FormControl>
+                        <Input placeholder="Your response..." {...field} />
+                    </FormControl>
+                )}
+                <FormMessage />
+                </FormItem>
+            )}
+        />
+      )
+  }
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -265,22 +310,7 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6 md:grid-cols-3">
-            {intervieweeInfoQuestions.map(q => (
-                 <FormField
-                    control={form.control}
-                    key={q.id}
-                    name={q.id as any}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-base">{q.text}</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Your response..." {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-            ))}
+            {intervieweeInfoQuestions.map(q => renderInfoField(q))}
           </CardContent>
         </Card>
 

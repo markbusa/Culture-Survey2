@@ -20,6 +20,19 @@ export type SurveyPillar = {
   questions: SurveyQuestion[];
 };
 
+export type MetadataField = {
+  id: string;
+  label: string;
+  options: string[];
+};
+
+export const defaultMetadataFields: MetadataField[] = [
+    { id: 'organisationName', label: 'Organisation Name', options: [] },
+    { id: 'role', label: 'Role', options: [] },
+    { id: 'department', label: 'Department', options: [] },
+    { id: 'cadre', label: 'Cadre / job level', options: [] },
+]
+
 export const intervieweeInfoQuestions: SurveyQuestion[] = [
   {
     id: 'intervieweeName',

@@ -2,7 +2,7 @@
 import { collection, getDocs, orderBy, query, doc, getDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { chartConfig } from './placeholder-data';
-import { surveyPillars as staticSurveyPillars, SurveyQuestion, intervieweeInfoQuestions, demographicQuestions, interviewerCommentQuestion } from './survey-questions';
+import { surveyPillars as staticSurveyPillars, SurveyQuestion, intervieweeInfoQuestions, demographicQuestions, interviewerCommentQuestion, MetadataField } from './survey-questions';
 import { format } from "date-fns";
 
 
@@ -60,7 +60,7 @@ export async function getEngagementByDepartment() {
         if(surveys.length > 0) {
             // In a real scenario, you'd filter by department.
             // Here, we just average all surveys for each department for demo purposes.
-            totalEngagement = surveys.reduce((acc, survey) => acc + calculateEngagement(survey), 0) / surveys.length;
+            totalEngagement = surveys.reduce((acc, survey) => acc + calculateEngagement(survey.answers), 0) / surveys.length;
         }
 
 
@@ -232,6 +232,7 @@ export async function getAllSurveySubmissions(includeAnswers = false) {
             department: data.department || 'N/A',
             location: data.location || 'N/A',
             submittedAt: submittedAtDate ? format(submittedAtDate, "PPP p") : null,
+            rawSubmittedAt: submittedAtDate,
             templateName: data.templateName || 'N/A',
         };
         if (includeAnswers) {
@@ -281,6 +282,12 @@ export async function getSurveyTemplateById(id: string) {
             id: 'default',
             name: 'Default Culture Audit',
             pillars: staticSurveyPillars,
+            metadataFields: [
+                { id: 'organisationName', label: 'Organisation Name', options: [] },
+                { id: 'role', label: 'Role', options: [] },
+                { id: 'department', label: 'Department', options: [] },
+                { id: 'cadre', label: 'Cadre / job level', options: [] },
+            ]
         }
     }
     const templateDocRef = doc(db, 'survey_templates', id);
@@ -295,6 +302,12 @@ export async function getSurveyTemplateById(id: string) {
         id: templateDoc.id,
         name: data.name,
         pillars: data.pillars || [],
+        metadataFields: data.metadataFields || [
+             { id: 'organisationName', label: 'Organisation Name', options: [] },
+             { id: 'role', label: 'Role', options: [] },
+             { id: 'department', label: 'Department', options: [] },
+             { id: 'cadre', label: 'Cadre / job level', options: [] },
+        ]
     };
 }
 

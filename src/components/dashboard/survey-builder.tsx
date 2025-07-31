@@ -6,17 +6,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Plus, GripVertical, Trash2, Edit, Check, X, BookPlus } from "lucide-react";
+import { Plus, GripVertical, Trash2, Edit, Check, X, BookPlus, Tags, UserRoundCog } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "../ui/textarea";
 import { saveSurveyTemplateAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { SurveyPillar as DefaultPillar, surveyPillars as defaultPillars, SurveyQuestion as DefaultQuestion } from "@/lib/survey-questions";
+import { 
+    SurveyPillar as DefaultPillar, 
+    surveyPillars as defaultPillars, 
+    SurveyQuestion as DefaultQuestion,
+    MetadataField,
+    defaultMetadataFields
+} from "@/lib/survey-questions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { ScrollArea } from "../ui/scroll-area";
 import { Checkbox } from "../ui/checkbox";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { Badge } from "../ui/badge";
 
 
 // Types
@@ -37,6 +44,7 @@ interface Pillar {
 interface Survey {
   name: string;
   pillars: Pillar[];
+  metadataFields: MetadataField[];
 }
 
 const QuestionEditor = ({ question, onSave, onCancel }: { question: Question; onSave: (q: Question) => void; onCancel: () => void }) => {
@@ -140,7 +148,6 @@ const QuestionBankDialog = ({ onAddQuestions }: { onAddQuestions: (questions: Qu
     );
 };
 
-
 const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pillar; onUpdatePillar: (p: Pillar) => void; onRemovePillar: (id: string) => void; }) => {
     const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
 
@@ -218,11 +225,79 @@ const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pill
     );
 };
 
+const MetadataEditor = ({ metadataFields, onUpdate }: { metadataFields: MetadataField[], onUpdate: (fields: MetadataField[]) => void }) => {
+    const [inputValue, setInputValue] = useState<Record<string, string>>({});
+
+    const handleAddOption = (fieldId: string) => {
+        const value = inputValue[fieldId]?.trim();
+        if (!value) return;
+
+        const updatedFields = metadataFields.map(field => {
+            if (field.id === fieldId) {
+                if (!field.options.includes(value)) {
+                    return { ...field, options: [...field.options, value] };
+                }
+            }
+            return field;
+        });
+        onUpdate(updatedFields);
+        setInputValue(prev => ({ ...prev, [fieldId]: '' }));
+    };
+
+    const handleRemoveOption = (fieldId: string, optionToRemove: string) => {
+        const updatedFields = metadataFields.map(field => {
+            if (field.id === fieldId) {
+                return { ...field, options: field.options.filter(opt => opt !== optionToRemove) };
+            }
+            return field;
+        });
+        onUpdate(updatedFields);
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><UserRoundCog /> Survey Metadata</CardTitle>
+                <CardDescription>
+                    Define selectable options for key interviewee information. These will appear as dropdowns in the survey.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-6 md:grid-cols-2">
+                {metadataFields.map(field => (
+                    <div key={field.id} className="space-y-2">
+                        <label className="font-medium">{field.label}</label>
+                        <div className="flex gap-2">
+                            <Input
+                                placeholder={`Add an option for ${field.label}...`}
+                                value={inputValue[field.id] || ''}
+                                onChange={e => setInputValue(prev => ({ ...prev, [field.id]: e.target.value }))}
+                                onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleAddOption(field.id))}
+                            />
+                            <Button onClick={() => handleAddOption(field.id)}>Add</Button>
+                        </div>
+                        <div className="flex flex-wrap gap-2 pt-2">
+                            {field.options.map(option => (
+                                <Badge key={option} variant="secondary">
+                                    {option}
+                                    <button onClick={() => handleRemoveOption(field.id, option)} className="ml-2 rounded-full p-0.5 hover:bg-background/50">
+                                        <X className="h-3 w-3"/>
+                                    </button>
+                                </Badge>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+    );
+};
+
 
 export function SurveyBuilder() {
     const [survey, setSurvey] = useState<Survey>({
         name: "New Culture Audit",
         pillars: [],
+        metadataFields: JSON.parse(JSON.stringify(defaultMetadataFields)), // Deep copy
     });
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -247,6 +322,11 @@ export function SurveyBuilder() {
             pillars: prev.pillars.filter(p => p.id !== pillarId)
         }));
     };
+
+    const handleUpdateMetadata = (fields: MetadataField[]) => {
+        setSurvey(prev => ({ ...prev, metadataFields: fields }));
+    };
+
 
     const handleSaveSurvey = async () => {
         setIsSaving(true);
@@ -291,7 +371,7 @@ export function SurveyBuilder() {
                 <CardHeader>
                     <CardTitle>Create a New Survey Template</CardTitle>
                     <CardDescription>
-                        Build a new culture audit by defining pillars and adding questions.
+                        Build a new culture audit by defining metadata, pillars, and questions.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -303,6 +383,8 @@ export function SurveyBuilder() {
                     />
                 </CardContent>
             </Card>
+
+            <MetadataEditor metadataFields={survey.metadataFields} onUpdate={handleUpdateMetadata} />
 
             {error && (
                 <Alert variant="destructive">
@@ -333,5 +415,3 @@ export function SurveyBuilder() {
         </div>
     );
 }
-
-    

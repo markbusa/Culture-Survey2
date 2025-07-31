@@ -82,9 +82,16 @@ const pillarSchema = z.object({
   questions: z.array(questionSchema),
 }).passthrough();
 
+const metadataFieldSchema = z.object({
+    id: z.string(),
+    label: z.string(),
+    options: z.array(z.string()),
+});
+
 const surveyTemplateSchema = z.object({
   name: z.string().min(1, { message: "Survey name is required." }),
   pillars: z.array(pillarSchema).min(1, "Survey must have at least one pillar."),
+  metadataFields: z.array(metadataFieldSchema).optional(),
 }).passthrough();
 
 export async function saveSurveyTemplateAction(surveyData: any) {
