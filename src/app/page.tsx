@@ -1,21 +1,28 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useAuth } from '@/components/auth/auth-provider';
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 
 export default function HomePage() {
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    // Redirect to the dashboard as the main entry point
-    router.replace('/dashboard');
-  }, [router]);
+    if (!loading) {
+      if (user) {
+        router.replace('/dashboard');
+      } else {
+        router.replace('/login');
+      }
+    }
+  }, [user, loading, router]);
 
   return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <Loader2 className="h-12 w-12 animate-spin" />
-      </div>
+    <div className="flex h-screen w-full items-center justify-center">
+      <Loader2 className="h-12 w-12 animate-spin text-primary" />
+    </div>
   );
 }

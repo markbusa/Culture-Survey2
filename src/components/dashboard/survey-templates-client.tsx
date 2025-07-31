@@ -29,6 +29,8 @@ import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../auth/auth-provider";
+import { useEffect, useState } from "react";
+import { getUserRole } from "@/lib/auth";
 
 type Template = {
   id: string;
@@ -44,9 +46,16 @@ type SurveyTemplatesClientProps = {
 
 export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps) {
   const router = useRouter();
-  const { role, loading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const [role, setRole] = useState<'super-admin' | 'interviewer' | null>(null);
 
-  if (loading) {
+  useEffect(() => {
+    if (user) {
+      getUserRole(user.uid).then(setRole);
+    }
+  }, [user]);
+
+  if (authLoading) {
     return (
         <div className="flex items-center justify-center p-8">
             <Loader2 className="h-8 w-8 animate-spin" />

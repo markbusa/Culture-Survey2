@@ -13,10 +13,19 @@ import { LayoutGrid, Bot, FileDown, Settings, ClipboardList } from "lucide-react
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "../auth/auth-provider";
+import { getUserRole } from "@/lib/auth";
+import { useEffect, useState } from "react";
 
 export function MainNav() {
   const pathname = usePathname();
-  const { role } = useAuth();
+  const { user } = useAuth();
+  const [role, setRole] = useState<'super-admin' | 'interviewer'>('interviewer');
+
+  useEffect(() => {
+    if (user) {
+      getUserRole(user.uid).then(setRole);
+    }
+  }, [user]);
 
   const surveyLink = role === 'super-admin' ? "/dashboard/survey/new" : "/dashboard/survey/templates";
 

@@ -1,50 +1,48 @@
 
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect, useState, createContext, useContext, useCallback } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState, createContext, useContext } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
 
-export type Role = 'super-admin' | 'interviewer';
-
 interface AuthContextType {
-  role: Role;
+  user: User | null;
   loading: boolean;
-  setRole: (role: Role) => void;
-  user: { displayName: string, email: string, photoURL?: string } | null;
 }
-
-const mockUsers = {
-    'super-admin': {
-        displayName: 'Super Admin',
-        email: 'admin@example.com',
-        photoURL: `https://placehold.co/100x100.png`
-    },
-    'interviewer': {
-        displayName: 'Interviewer',
-        email: 'interviewer@example.com',
-        photoURL: `https://placehold.co/100x100.png`
-    }
-}
-
 
 const AuthContext = createContext<AuthContextType>({
-  role: 'interviewer',
-  loading: true,
-  setRole: () => {},
   user: null,
+  loading: true,
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [role, setRole] = useState<Role>('interviewer');
-  const [user, setUser] = useState(mockUsers.interviewer);
-  const [loading, setLoading] = useState(false); // No real loading needed for mock
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+  const pathname = usePathname();
 
-  const handleSetRole = useCallback((newRole: Role) => {
-    setRole(newRole);
-    setUser(mockUsers[newRole]);
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUser(user);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (loading) return;
+
+    const isAuthPage = pathname === '/login';
+
+    if (!user && !isAuthPage) {
+      router.push('/login');
+    } else if (user && isAuthPage) {
+      router.push('/dashboard');
+    }
+  }, [user, loading, router, pathname]);
 
   if (loading) {
     return (
@@ -53,9 +51,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
+  
+  const isAuthPage = pathname === '/login';
+  if (!user && !isAuthPage) {
+      return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+      )
+  }
+  
+   if (user && isAuthPage) {
+      return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+      )
+  }
 
   return (
-    <AuthContext.Provider value={{ user, role, loading, setRole: handleSetRole }}>
+    <AuthContext.Provider value={{ user, loading }}>
       {children}
     </AuthContext.Provider>
   );
