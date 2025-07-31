@@ -7,7 +7,7 @@ import {
   signOut,
 } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
-import { auth, db } from './firebase';
+import { auth as clientAuth, db } from './firebase';
 
 // Hardcoded super admin UID for demonstration purposes
 const SUPER_ADMIN_UID = 'b6BUnA3emQWPsV5aK8aW3x3TJow1';
@@ -17,7 +17,7 @@ const SUPER_ADMIN_UID = 'b6BUnA3emQWPsV5aK8aW3x3TJow1';
  */
 export async function signUpWithEmail(email: string, password: string): Promise<{ error?: string }> {
   try {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const userCredential = await createUserWithEmailAndPassword(clientAuth, email, password);
     const user = userCredential.user;
 
     // Create a document in Firestore to store user role
@@ -42,6 +42,9 @@ export async function signUpWithEmail(email: string, password: string): Promise<
         case 'auth/weak-password':
             errorMessage = 'The password is too weak.';
             break;
+        default:
+             errorMessage = error.message;
+             break;
     }
     console.error("Sign up error:", error.code, error.message);
     return { error: `Sign Up Failed: ${errorMessage}` };
@@ -53,7 +56,7 @@ export async function signUpWithEmail(email: string, password: string): Promise<
  */
 export async function signInWithEmail(email: string, password: string): Promise<{ error?: string }> {
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+    await signInWithEmailAndPassword(clientAuth, email, password);
     return {};
   } catch (error: any) {
     let errorMessage = "An unexpected error occurred during sign in.";
@@ -70,6 +73,9 @@ export async function signInWithEmail(email: string, password: string): Promise<
         case 'auth/wrong-password':
             errorMessage = 'Incorrect password. Please try again.';
             break;
+        default:
+             errorMessage = error.message;
+             break;
     }
     console.error("Sign in error:", error.code, error.message);
     return { error: `Sign In Failed: ${errorMessage}` };
@@ -81,7 +87,7 @@ export async function signInWithEmail(email: string, password: string): Promise<
  */
 export async function signOutUser(): Promise<{ error?: string }> {
   try {
-    await signOut(auth);
+    await signOut(clientAuth);
     return {};
   } catch (error: any) {
     console.error("Sign out error:", error.message);

@@ -13,7 +13,7 @@ import { LayoutGrid, Bot, FileDown, Settings, ClipboardList } from "lucide-react
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { auth } from "@/lib/firebase";
+import { auth as clientAuth } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { getUserRole } from "@/lib/auth";
 
@@ -24,7 +24,7 @@ export function MainNav() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const unsubscribe = onAuthStateChanged(clientAuth, async (user) => {
       if (user) {
         const userRole = await getUserRole(user.uid);
         setRole(userRole);

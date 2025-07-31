@@ -30,7 +30,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth as clientAuth } from "@/lib/firebase";
 import { getUserRole } from "@/lib/auth";
 
 type Template = {
@@ -51,7 +51,7 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const unsubscribe = onAuthStateChanged(clientAuth, async (user) => {
       if (user) {
         const userRole = await getUserRole(user.uid);
         setRole(userRole);

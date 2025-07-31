@@ -1,22 +1,50 @@
 
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { auth } from '@/lib/firebase-admin';
 
-export function middleware(request: NextRequest) {
+async function verifyToken(token: string) {
+    try {
+        await auth.verifyIdToken(token);
+        return true;
+    } catch (error) {
+        console.error("Token verification failed:", error);
+        return false;
+    }
+}
+
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
-  const userToken = request.cookies.get('firebase-auth-token')
+  const userTokenCookie = request.cookies.get('firebase-auth-token')
 
   // Define public routes that don't require authentication
-  const publicRoutes = ['/login']
+  const publicRoutes = ['/login'];
 
-  // If the user is trying to access a protected route without a token, redirect to login
-  if (!userToken && !publicRoutes.includes(pathname)) {
-    return NextResponse.redirect(new URL('/login', request.url))
+  const isPublicRoute = publicRoutes.includes(pathname);
+
+  if (!userTokenCookie && !isPublicRoute) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/login'
+    return NextResponse.redirect(url)
   }
+  
+  if (userTokenCookie) {
+    const isValidToken = await verifyToken(userTokenCookie.value);
 
-  // If the user is authenticated and tries to visit the login page, redirect to dashboard
-  if (userToken && pathname === '/login') {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+    if (!isValidToken && !isPublicRoute) {
+        const url = request.nextUrl.clone()
+        url.pathname = '/login'
+        const response = NextResponse.redirect(url);
+        // Clear the invalid cookie
+        response.cookies.delete('firebase-auth-token');
+        return response;
+    }
+
+    if (isValidToken && isPublicRoute) {
+        const url = request.nextUrl.clone()
+        url.pathname = '/dashboard'
+        return NextResponse.redirect(url);
+    }
   }
   
   return NextResponse.next()

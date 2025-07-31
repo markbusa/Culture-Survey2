@@ -1,19 +1,37 @@
 
-'use client';
-
 import { SurveyBuilder } from "@/components/dashboard/survey-builder";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
+import { cookies } from 'next/headers';
+import { auth } from '@/lib/firebase-admin';
+import { getUserRole } from "@/lib/auth";
+
 
 // In a real app, this would come from an authentication context
-const useUserRole = () => {
-    return 'super-admin'; // or 'super-admin'
+async function getServerSideUserRole() {
+    const cookieStore = cookies();
+    const token = cookieStore.get('firebase-auth-token')?.value;
+
+    if (!token) {
+        return 'interviewer'; // Default to restrictive role
+    }
+
+    try {
+        // We don't need to verify the token here because the middleware already did it.
+        // We just need to decode it to get the UID.
+        const decodedToken = await auth.verifyIdToken(token, true);
+        return await getUserRole(decodedToken.uid);
+    } catch (error) {
+        console.error("Error verifying token in survey page:", error);
+        return 'interviewer';
+    }
 }
 
-export default function NewSurveyPage() {
-    const role = useUserRole();
+
+export default async function NewSurveyPage() {
+    const role = await getServerSideUserRole();
 
     if (role !== 'super-admin') {
         return (
