@@ -24,10 +24,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Play, Edit, Trash2, Plus } from "lucide-react";
+import { MoreHorizontal, Play, Edit, Trash2, Plus, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { getUserRole } from "@/lib/auth";
 
 type Template = {
   id: string;
@@ -41,15 +45,31 @@ type SurveyTemplatesClientProps = {
   templates: Template[];
 };
 
-// In a real app, this would come from an authentication context
-const useUserRole = () => {
-    return 'super-admin'; // or 'super-admin'
-}
-
-
 export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps) {
   const router = useRouter();
-  const role = useUserRole();
+  const [role, setRole] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const userRole = await getUserRole(user.uid);
+        setRole(userRole);
+      } else {
+        setRole('interviewer'); // default to restrictive
+      }
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  if (loading) {
+    return (
+        <div className="flex items-center justify-center p-8">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    )
+  }
 
   return (
     <Card>

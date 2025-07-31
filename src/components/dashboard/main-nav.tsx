@@ -12,15 +12,31 @@ import { Icons } from "@/components/icons";
 import { LayoutGrid, Bot, FileDown, Settings, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState, useEffect } from "react";
+import { auth } from "@/lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import { getUserRole } from "@/lib/auth";
 
-// In a real app, this would come from an authentication context
-const useUserRole = () => {
-    return 'super-admin'; // or 'super-admin'
-}
 
 export function MainNav() {
   const pathname = usePathname();
-  const role = useUserRole();
+  const [role, setRole] = useState('interviewer'); // Default to the most restrictive role
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const userRole = await getUserRole(user.uid);
+        setRole(userRole);
+      } else {
+        // Handle case where there is no user, maybe redirect to login
+        setRole('interviewer'); 
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const surveyLink = role === 'super-admin' ? "/dashboard/survey/new" : "/dashboard/survey/templates";
 
@@ -31,6 +47,10 @@ export function MainNav() {
     { href: "/dashboard/reports", label: "Reports", icon: FileDown },
     { href: "/dashboard/settings", label: "Settings", icon: Settings },
   ];
+
+  if (loading) {
+    return null; // Or a loading skeleton
+  }
 
   return (
     <>

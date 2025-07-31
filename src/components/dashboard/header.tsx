@@ -1,3 +1,4 @@
+
 'use client'
 import {
   DropdownMenu,
@@ -13,9 +14,24 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { CircleUser, LifeBuoy, LogOut, Settings } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { signOutUser } from "@/lib/auth"
+import { useToast } from "@/hooks/use-toast"
 
 export function Header() {
   const isMobile = useIsMobile()
+  const router = useRouter()
+  const { toast } = useToast()
+
+  const handleLogout = async () => {
+    const { error } = await signOutUser();
+    if (error) {
+        toast({ title: 'Logout Failed', description: error, variant: 'destructive' });
+    } else {
+        toast({ title: 'Logged Out', description: "You have been successfully logged out." });
+        router.push('/login');
+    }
+  }
 
   return (
     <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:px-6 sticky top-0 z-30">
@@ -55,11 +71,9 @@ export function Header() {
             <span>Support</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link href="/">
+          <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2" />
               <span>Log out</span>
-            </Link>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
