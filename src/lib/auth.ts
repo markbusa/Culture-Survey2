@@ -1,15 +1,15 @@
 
-'use server';
+'use client';
 
-import { auth as clientAuth } from '@/lib/firebase';
-import { db, auth as adminAuth } from '@/lib/firebase-admin';
+import { auth, db } from '@/lib/firebase';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
+  type User,
 } from 'firebase/auth';
-import type { User } from 'firebase/auth';
-import { getFirestore } from 'firebase-admin/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+
 
 // Hardcoded super-admin UID for demo purposes
 const SUPER_ADMIN_UID = 'bX1x2y3z4a5b6c7d8e9f0g1h';
@@ -18,9 +18,10 @@ export async function getUserRole(uid: string): Promise<'super-admin' | 'intervi
     if (uid === SUPER_ADMIN_UID) {
         return 'super-admin';
     }
-    const userDocRef = db.collection('users').doc(uid);
-    const userDoc = await userDocRef.get();
-    if (userDoc.exists && userDoc.data()?.role) {
+    const userDocRef = doc(db, 'users', uid);
+    const userDoc = await getDoc(userDocRef);
+
+    if (userDoc.exists() && userDoc.data()?.role) {
         return userDoc.data()?.role;
     }
     // Default to 'interviewer' if no specific role is found
@@ -32,14 +33,14 @@ export async function signUpWithEmail(
   password: string
 ): Promise<{ user: User; role: 'interviewer' } | { error: string }> {
   try {
-    const userCredential = await createUserWithEmailAndPassword(clientAuth, email, password);
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
 
-    // Assign 'interviewer' role to new users
-    await db.collection('users').doc(user.uid).set({
+    // Assign 'interviewer' role to new users on the client side
+    await setDoc(doc(db, 'users', user.uid), {
         email: user.email,
         role: 'interviewer',
-        createdAt: getFirestore().FieldValue.serverTimestamp(),
+        createdAt: serverTimestamp(),
     });
     
     return { user, role: 'interviewer' };
@@ -55,10 +56,10 @@ export async function signUpWithEmail(
 
 export async function signInWithEmail(
   email: string,
-  password: string
+  password:string
 ): Promise<{ user: User; role: string } | { error: string }> {
   try {
-    const userCredential = await signInWithEmailAndPassword(clientAuth, email, password);
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     const role = await getUserRole(user.uid);
     return { user, role };
@@ -74,7 +75,7 @@ export async function signInWithEmail(
 
 export async function signOut() {
   try {
-    await firebaseSignOut(clientAuth);
+    await firebaseSignOut(auth);
     return { success: true };
   } catch (error: any) {
     console.error('Sign out error:', error);
