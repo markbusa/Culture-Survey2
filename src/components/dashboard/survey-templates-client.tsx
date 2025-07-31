@@ -28,10 +28,7 @@ import { MoreHorizontal, Play, Edit, Trash2, Plus, Loader2 } from "lucide-react"
 import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth as clientAuth } from "@/lib/firebase";
-import { getUserRole } from "@/lib/auth";
+import { useState } from "react";
 
 type Template = {
   id: string;
@@ -47,21 +44,9 @@ type SurveyTemplatesClientProps = {
 
 export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps) {
   const router = useRouter();
-  const [role, setRole] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(clientAuth, async (user) => {
-      if (user) {
-        const userRole = await getUserRole(user.uid);
-        setRole(userRole);
-      } else {
-        setRole('interviewer'); // default to restrictive
-      }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+  // Defaulting to super-admin view since auth is removed
+  const role = 'super-admin';
+  const [loading] = useState(false);
 
   if (loading) {
     return (

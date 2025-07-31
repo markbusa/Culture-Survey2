@@ -4,16 +4,13 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import { Loader2 } from 'lucide-react';
 
 export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    // This is a temporary solution to redirect to the dashboard.
-    // In a real app with authentication, you would check for a user session here.
+    // Redirect to the dashboard since authentication is removed.
     router.replace('/dashboard');
   }, [router]);
 

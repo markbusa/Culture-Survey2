@@ -15,7 +15,6 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { CircleUser, LifeBuoy, LogOut, Settings } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { signOutUser } from "@/lib/auth"
 import { useToast } from "@/hooks/use-toast"
 
 export function Header() {
@@ -24,13 +23,9 @@ export function Header() {
   const { toast } = useToast()
 
   const handleLogout = async () => {
-    const { error } = await signOutUser();
-    if (error) {
-        toast({ title: 'Logout Failed', description: error, variant: 'destructive' });
-    } else {
-        toast({ title: 'Logged Out', description: "You have been successfully logged out." });
-        router.push('/login');
-    }
+    // Since auth is removed, just show a toast and redirect.
+    toast({ title: 'Logged Out', description: "You have been successfully logged out." });
+    router.push('/');
   }
 
   return (
