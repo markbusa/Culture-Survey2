@@ -1,6 +1,8 @@
 
 import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
 import { getFirestore, Firestore } from "firebase/firestore";
+import { getAuth, Auth } from "firebase/auth";
+
 
 const firebaseConfig = {
     projectId: "culture-compass-irixd",
@@ -20,5 +22,6 @@ if (getApps().length === 0) {
 }
 
 const db: Firestore = getFirestore(app);
+const auth: Auth = getAuth(app);
 
-export { app, db };
+export { app, db, auth };

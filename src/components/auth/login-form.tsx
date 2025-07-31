@@ -1,3 +1,4 @@
+
 'use client'
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -17,6 +18,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
 import React from "react"
+import { signInWithEmail } from "@/lib/auth"
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert"
 
 const formSchema = z.object({
   email: z.string().email({
@@ -31,6 +34,7 @@ export function LoginForm() {
   const router = useRouter()
   const { toast } = useToast()
   const [isLoading, setIsLoading] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -40,23 +44,34 @@ export function LoginForm() {
     },
   })
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true)
-    console.log(values)
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
-      toast({
-        title: "Login Successful",
-        description: "Welcome back!",
-      })
-      router.push("/dashboard")
-    }, 1000)
+    setError(null)
+    
+    const result = await signInWithEmail(values.email, values.password);
+
+    if (result.error) {
+        setError(result.error);
+    } else {
+        toast({
+            title: "Login Successful",
+            description: "Welcome back!",
+        })
+        router.push("/dashboard")
+    }
+
+    setIsLoading(false)
   }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+         {error && (
+            <Alert variant="destructive">
+                <AlertTitle>Login Failed</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+            </Alert>
+        )}
         <FormField
           control={form.control}
           name="email"
