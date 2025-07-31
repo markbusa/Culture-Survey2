@@ -53,20 +53,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
   
   const isAuthPage = pathname === '/login';
-  if (!user && !isAuthPage) {
-      return (
-        <div className="flex h-screen w-full items-center justify-center">
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        </div>
-      )
-  }
-  
-   if (user && isAuthPage) {
-      return (
-        <div className="flex h-screen w-full items-center justify-center">
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        </div>
-      )
+  if ((!user && !isAuthPage) || (user && isAuthPage)) {
+    // While redirecting, show a loader to prevent a flash of the wrong content
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
   }
 
   return (
