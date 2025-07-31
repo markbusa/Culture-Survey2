@@ -43,7 +43,7 @@ type SurveyTemplatesClientProps = {
 
 // In a real app, this would come from an authentication context
 const useUserRole = () => {
-    return 'interviewer'; // or 'super-admin'
+    return 'super-admin'; // or 'super-admin'
 }
 
 
