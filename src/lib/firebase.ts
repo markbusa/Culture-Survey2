@@ -6,10 +6,11 @@ import { getAuth, Auth } from "firebase/auth";
 
 const firebaseConfig = {
   "projectId": "culture-compass-irixd",
-  "appId": "1:12313483986:web:b042b87f4c9c193c16b0b3",
-  "storageBucket": "culture-compass-irixd.appspot.com",
-  "apiKey": "AIzaSyAz_-_y0Z_nKGVoWq4U7I43S9YKq-J3MQA",
+  "appId": "1:12313483986:web:3852630daeec2d52c16b0b",
+  "storageBucket": "culture-compass-irixd.firebasestorage.app",
+  "apiKey": "AIzaSyC9T5-yl2A7onAEoCTIpFPZTCzvkP3rjYg",
   "authDomain": "culture-compass-irixd.firebaseapp.com",
+  "measurementId": "",
   "messagingSenderId": "12313483986"
 };
 
