@@ -5,21 +5,17 @@ import { getAuth, Auth } from "firebase/auth";
 
 
 const firebaseConfig = {
-    projectId: "culture-compass-irixd",
-    appId: "1:12313483986:web:3852630daeec2d52c16b0b",
-    storageBucket: "culture-compass-irixd.appspot.com",
-    apiKey: "AIzaSyC9T5-yl2A7onAEoCTIpFPZTCzvkP3rjYg",
-    authDomain: "culture-compass-irixd.firebaseapp.com",
-    messagingSenderId: "12313483986",
+    apiKey: "AIzaSyA4Yk8P6V-2yJ6R8zX1wBqJ_zX7vYcFtDo",
+    authDomain: "culture-compass-430200.firebaseapp.com",
+    projectId: "culture-compass-430200",
+    storageBucket: "culture-compass-430200.appspot.com",
+    messagingSenderId: "107129754346",
+    appId: "1:107129754346:web:a66bff9442a926f743555f",
+    measurementId: "G-9V4Y32GEB9"
 };
 
 // Initialize Firebase
-let app: FirebaseApp;
-if (getApps().length === 0) {
-  app = initializeApp(firebaseConfig);
-} else {
-  app = getApp();
-}
+const app: FirebaseApp = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
 const db: Firestore = getFirestore(app);
 const auth: Auth = getAuth(app);

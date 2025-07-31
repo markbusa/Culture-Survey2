@@ -26,7 +26,16 @@ export const signUpWithEmail = async (email: string, password: string, displayNa
         
         return { user };
     } catch (error: any) {
-        return { error: error.message };
+        switch (error.code) {
+            case 'auth/email-already-in-use':
+                return { error: 'This email address is already in use.' };
+            case 'auth/invalid-email':
+                return { error: 'Please enter a valid email address.' };
+            case 'auth/weak-password':
+                return { error: 'The password is too weak. Please use at least 6 characters.' };
+            default:
+                return { error: 'An unexpected error occurred. Please try again.' };
+        }
     }
 };
 
