@@ -1,16 +1,25 @@
 
+
 'use client';
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { Loader2 } from 'lucide-react';
 
-// This component now simply redirects to the login page.
-export default function RedirectToLogin() {
+export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/login');
+    // This is a temporary solution to redirect to the dashboard.
+    // In a real app with authentication, you would check for a user session here.
+    router.replace('/dashboard');
   }, [router]);
 
-  return null; 
+  return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+  );
 }
