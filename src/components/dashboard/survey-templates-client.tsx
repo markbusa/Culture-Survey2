@@ -41,8 +41,15 @@ type SurveyTemplatesClientProps = {
   templates: Template[];
 };
 
+// In a real app, this would come from an authentication context
+const useUserRole = () => {
+    return 'interviewer'; // or 'super-admin'
+}
+
+
 export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps) {
   const router = useRouter();
+  const role = useUserRole();
 
   return (
     <Card>
@@ -53,10 +60,12 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
             Manage your saved survey templates. Launch a new audit or edit an existing template.
             </CardDescription>
         </div>
-        <Button onClick={() => router.push('/dashboard/survey/new')}>
-            <Plus className="mr-2 h-4 w-4" />
-            Create New Template
-        </Button>
+        {role === 'super-admin' && (
+            <Button onClick={() => router.push('/dashboard/survey/new')}>
+                <Plus className="mr-2 h-4 w-4" />
+                Create New Template
+            </Button>
+        )}
       </CardHeader>
       <CardContent>
         <Table>
@@ -91,6 +100,7 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
                             Take Survey
                         </Link>
                     </Button>
+                  {role === 'super-admin' && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">
@@ -109,6 +119,7 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  )}
                 </TableCell>
               </TableRow>
             ))}
@@ -119,7 +130,7 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
                   className="py-10 text-center text-muted-foreground"
                 >
                   You haven't created any survey templates yet. <br/>
-                  Click the button above to get started.
+                  {role === 'super-admin' && "Click the button above to get started."}
                 </TableCell>
               </TableRow>
             )}

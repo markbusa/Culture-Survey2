@@ -1,3 +1,4 @@
+
 'use client'
 
 import {
@@ -12,17 +13,25 @@ import { LayoutGrid, Bot, FileDown, Settings, ClipboardList } from "lucide-react
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const menuItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
-  { href: "/dashboard/survey/templates", label: "Survey", icon: ClipboardList },
-  { href: "/dashboard/ai-analysis", label: "AI Analysis", icon: Bot },
-  { href: "/dashboard/reports", label: "Reports", icon: FileDown },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings },
-];
+// In a real app, this would come from an authentication context
+const useUserRole = () => {
+    return 'interviewer'; // or 'super-admin'
+}
 
 export function MainNav() {
   const pathname = usePathname();
-  
+  const role = useUserRole();
+
+  const surveyLink = role === 'super-admin' ? "/dashboard/survey/new" : "/dashboard/survey/templates";
+
+  const menuItems = [
+    { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
+    { href: surveyLink, label: "Survey", icon: ClipboardList },
+    { href: "/dashboard/ai-analysis", label: "AI Analysis", icon: Bot },
+    { href: "/dashboard/reports", label: "Reports", icon: FileDown },
+    { href: "/dashboard/settings", label: "Settings", icon: Settings },
+  ];
+
   return (
     <>
       <SidebarHeader className="border-b">
@@ -37,7 +46,7 @@ export function MainNav() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname.startsWith('/dashboard/survey') && item.href.startsWith('/dashboard/survey') ? true : pathname === item.href}
+                isActive={pathname.startsWith('/dashboard/survey') && item.label === 'Survey' ? true : pathname === item.href}
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
                 <Link href={item.href}>
