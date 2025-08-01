@@ -24,10 +24,21 @@ if (getApps().length === 0) {
 }
 
 const db: Firestore = getFirestore(app);
-// Explicitly initialize Auth with browser-local persistence to avoid CSP issues.
-const auth: Auth = initializeAuth(app, {
-  persistence: browserLocalPersistence
-});
+
+// In a client-side environment, auth should be initialized only once.
+let auth: Auth;
+if (typeof window !== 'undefined') {
+    if (!getApps().length) {
+        auth = initializeAuth(app, {
+            persistence: browserLocalPersistence
+        });
+    } else {
+        auth = getAuth(app);
+    }
+} else {
+    // For server-side rendering, we can just use getAuth
+    auth = getAuth(app);
+}
 
 
 export { app, db, auth };
