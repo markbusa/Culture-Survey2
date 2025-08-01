@@ -16,6 +16,11 @@ import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 const SUPER_ADMIN_UIDS = ['ADMIN_USER_ID_PLACEHOLDER'];
 
 export async function getUserRole(user: User): Promise<'super-admin' | 'interviewer'> {
+    // Add a guard clause to handle cases where user or user.uid might be null/undefined
+    if (!user || !user.uid) {
+        return 'interviewer';
+    }
+    
     if (SUPER_ADMIN_UIDS.includes(user.uid)) {
         return 'super-admin';
     }
@@ -69,7 +74,8 @@ export async function signInWithEmail(
     const user = userCredential.user;
     const role = await getUserRole(user);
     return { user, role };
-  } catch (error: any) {
+  } catch (error: any)
+{
     console.error('Sign in error:', error);
     let errorMessage = error.message || 'Failed to sign in.';
     if(error.code === 'auth/invalid-credential') {
