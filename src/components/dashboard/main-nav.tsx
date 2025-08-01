@@ -51,7 +51,7 @@ export function MainNav() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname.startsWith('/dashboard/survey') && item.label === 'Survey' ? true : pathname === item.href}
+                isActive={pathname.startsWith('/dashboard/survey') ? item.href.startsWith('/dashboard/survey') : pathname === item.href}
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
                 <Link href={item.href}>

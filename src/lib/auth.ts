@@ -13,15 +13,16 @@ import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 // A placeholder for super admin UIDs.
 // In a real app, this might come from a secure config or a 'roles' collection in Firestore.
-const SUPER_ADMIN_UIDS = ['ADMIN_USER_ID_PLACEHOLDER'];
+const SUPER_ADMIN_EMAILS = ['admin@example.com', 'admin2@example.com', 'admin3@example.com'];
 
-export async function getUserRole(user: User): Promise<'super-admin' | 'interviewer'> {
+
+export async function getUserRole(user: User | null): Promise<'super-admin' | 'interviewer'> {
     // Add a guard clause to handle cases where user or user.uid might be null/undefined
-    if (!user || !user.uid) {
+    if (!user || !user.email) {
         return 'interviewer';
     }
     
-    if (SUPER_ADMIN_UIDS.includes(user.uid)) {
+    if (SUPER_ADMIN_EMAILS.includes(user.email)) {
         return 'super-admin';
     }
     
