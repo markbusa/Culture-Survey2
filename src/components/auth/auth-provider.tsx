@@ -33,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading) return; // Don't do anything until auth state is confirmed
 
     const isAuthPage = pathname === '/login';
 
@@ -44,18 +44,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [user, loading, pathname, router]);
 
-  const isAuthPage = pathname === '/login';
-  const shouldShowLoader = loading || (!user && !isAuthPage) || (user && isAuthPage);
-
-  if (shouldShowLoader) {
+  if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
     );
   }
+  
+  const isAuthPage = pathname === '/login';
+  // If we are on an auth page with no user, or a regular page with a user, render the children
+  if ((isAuthPage && !user) || (!isAuthPage && user)) {
+     return <AuthContext.Provider value={{ user, loading }}>{children}</AuthContext.Provider>;
+  }
 
-  return <AuthContext.Provider value={{ user, loading }}>{children}</AuthContext.Provider>;
+  // Otherwise, we are waiting for the redirect useEffect to kick in, so show a loader.
+  return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
 }
 
 export const useAuth = () => {
