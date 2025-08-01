@@ -1,7 +1,7 @@
 
 import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
 import { getFirestore, Firestore } from "firebase/firestore";
-import { getAuth, Auth } from "firebase/auth";
+import { getAuth, Auth, initializeAuth, browserLocalPersistence } from "firebase/auth";
 
 
 export const firebaseConfig = {
@@ -24,6 +24,10 @@ if (getApps().length === 0) {
 }
 
 const db: Firestore = getFirestore(app);
-const auth: Auth = getAuth(app);
+// Explicitly initialize Auth with browser-local persistence to avoid CSP issues.
+const auth: Auth = initializeAuth(app, {
+  persistence: browserLocalPersistence
+});
+
 
 export { app, db, auth };
