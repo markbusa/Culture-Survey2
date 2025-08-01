@@ -19,7 +19,7 @@ import { useEffect, useState } from "react";
 export function MainNav() {
   const pathname = usePathname();
   const { user } = useAuth();
-  const [role, setRole] = useState<'super-admin' | 'interviewer'>('interviewer');
+  const [role, setRole] = useState<'super-admin' | 'interviewer' | null>(null);
 
   useEffect(() => {
     if (user) {

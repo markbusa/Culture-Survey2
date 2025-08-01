@@ -19,7 +19,7 @@ export default function NewSurveyPage() {
     useEffect(() => {
         if (!authLoading) {
             if (user) {
-                getUserRole(user.uid).then(userRole => {
+                getUserRole(user).then(userRole => {
                     setRole(userRole);
                     setLoading(false);
                 });
