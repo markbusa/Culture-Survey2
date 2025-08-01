@@ -24,12 +24,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
+    // Set a timeout to handle cases where Firebase auth takes too long or fails silently.
+    const authTimeout = setTimeout(() => {
+        if (loading) {
+            console.warn("Auth state check timed out. Forcing loading to finish.");
+            setLoading(false);
+        }
+    }, 5000); // 5-second timeout
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      clearTimeout(authTimeout); // Clear the timeout if auth responds in time
       setUser(currentUser);
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+        unsubscribe();
+        clearTimeout(authTimeout);
+    }
   }, []);
 
   useEffect(() => {
