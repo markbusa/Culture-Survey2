@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -6,8 +7,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileUp, ListChecks } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { ListChecks, UploadCloud } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function SettingsPage() {
   return (
@@ -28,26 +29,21 @@ export default function SettingsPage() {
             Question Banks
           </CardTitle>
           <CardDescription>
-            Import and manage the questions for your culture audits. You can
-            upload DOCX, CSV, or other supported formats.
+            Manage the questions for your culture audits. You can import custom
+            questions from a CSV file to create new survey templates.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="space-y-4 rounded-lg border border-dashed p-6">
-            <div className="text-center">
-              <FileUp className="mx-auto h-12 w-12 text-muted-foreground" />
-              <h3 className="mt-4 text-lg font-semibold">
-                Import a new question bank
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Drag & drop a file here or click to select a file.
-              </p>
+            <Alert>
+                <UploadCloud className="h-4 w-4" />
+                <AlertTitle>Import Custom Questions</AlertTitle>
+                <AlertDescription>
+                    To add a new question bank, prepare a CSV file with columns for 'pillar', 'question_id', 'question_text', and 'question_type'. Then, use the import functionality.
+                </AlertDescription>
+            </Alert>
+            <div className="flex justify-end">
+                <Button variant="accent" disabled>Import from CSV (Coming Soon)</Button>
             </div>
-            <Input type="file" className="bg-background" />
-          </div>
-          <div className="flex justify-end">
-            <Button variant="accent">Upload File</Button>
-          </div>
         </CardContent>
       </Card>
 
@@ -55,12 +51,12 @@ export default function SettingsPage() {
         <CardHeader>
           <CardTitle>Default Question Set</CardTitle>
           <CardDescription>
-            This is the default question set that comes with Culture Compass.
+            This is the default question set that comes pre-loaded with Culture Compass. It is used for the "Default Culture Audit" survey template.
           </CardDescription>
         </CardHeader>
         <CardContent>
             <p className="text-sm text-muted-foreground">
-                The default question set is pre-loaded. You can view or replace it by uploading a new file above.
+                You can view the default questions when creating a new survey from a template or by examining the code in <code className="bg-muted px-1 py-0.5 rounded-sm">src/lib/survey-questions.ts</code>.
             </p>
         </CardContent>
       </Card>
