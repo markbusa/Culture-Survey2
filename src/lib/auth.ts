@@ -18,11 +18,11 @@ const SUPER_ADMIN_EMAILS = ['admin@example.com', 'admin2@example.com', 'admin3@e
 
 export async function getUserRole(user: User | null): Promise<'super-admin' | 'interviewer'> {
     // Add a guard clause to handle cases where user or user.uid might be null/undefined
-    if (!user || !user.email) {
+    if (!user || !user.uid) {
         return 'interviewer';
     }
     
-    if (SUPER_ADMIN_EMAILS.includes(user.email)) {
+    if (user && user.email && SUPER_ADMIN_EMAILS.includes(user.email)) {
         return 'super-admin';
     }
     
