@@ -11,20 +11,16 @@ import {
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 
-// List of super admin emails
-const SUPER_ADMIN_EMAILS = ['admin@example.com'];
+// A placeholder for super admin UIDs.
+// In a real app, this might come from a secure config or a 'roles' collection in Firestore.
+const SUPER_ADMIN_UIDS = ['ADMIN_USER_ID_PLACEHOLDER'];
 
-export async function getUserRole(user: User | null): Promise<'super-admin' | 'interviewer'> {
-    if (!user) {
-        return 'interviewer';
-    }
-
-    // Check if the user's email is in the super admin list
-    if (user.email && SUPER_ADMIN_EMAILS.includes(user.email)) {
+export async function getUserRole(user: User): Promise<'super-admin' | 'interviewer'> {
+    if (SUPER_ADMIN_UIDS.includes(user.uid)) {
         return 'super-admin';
     }
     
-    // Fallback to checking Firestore for a role, though email check is primary for super-admin
+    // Fallback to checking Firestore for a role
     const userDocRef = doc(db, 'users', user.uid);
     const userDoc = await getDoc(userDocRef);
 
@@ -46,7 +42,7 @@ export async function signUpWithEmail(
     const user = userCredential.user;
 
     // New users are always assigned the 'interviewer' role upon creation.
-    // Super admin status is determined by the email list, not on creation.
+    // Super admin status would need to be granted separately.
     await setDoc(doc(db, 'users', user.uid), {
         email: user.email,
         role: 'interviewer',
