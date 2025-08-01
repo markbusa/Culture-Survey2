@@ -23,10 +23,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FileDown, SlidersHorizontal, Loader } from "lucide-react";
-import { EngagementByDepartmentChart } from "@/components/dashboard/pie-chart-card";
-import { SatisfactionTrendChart } from "@/components/dashboard/trend-chart-card";
-import { ResponseRateChart } from "@/components/dashboard/bar-chart-card";
-import { SentimentOverTimeChart } from "@/components/dashboard/overview-chart";
 import {
   Table,
   TableBody,
@@ -36,9 +32,47 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { useState, useTransition } from "react";
+import { useState, useTransition, Suspense } from "react";
 import { generateReportAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
+
+
+const ChartSkeleton = () => <Skeleton className="h-[250px] w-full" />;
+
+const EngagementByDepartmentChart = dynamic(
+  () => import("@/components/dashboard/pie-chart-card").then(mod => mod.EngagementByDepartmentChart),
+  {
+    ssr: false,
+    loading: () => <Card><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><ChartSkeleton /></CardContent></Card>,
+  }
+);
+
+const SatisfactionTrendChart = dynamic(
+  () => import("@/components/dashboard/trend-chart-card").then(mod => mod.SatisfactionTrendChart),
+  {
+    ssr: false,
+    loading: () => <Card><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><ChartSkeleton /></CardContent></Card>,
+  }
+);
+
+const ResponseRateChart = dynamic(
+  () => import("@/components/dashboard/bar-chart-card").then(mod => mod.ResponseRateChart),
+  {
+    ssr: false,
+    loading: () => <Card><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><ChartSkeleton /></CardContent></Card>,
+  }
+);
+
+const SentimentOverTimeChart = dynamic(
+  () => import("@/components/dashboard/overview-chart").then(mod => mod.SentimentOverTimeChart),
+  {
+    ssr: false,
+    loading: () => <ChartSkeleton />,
+  }
+);
+
 
 type PillarScore = {
   pillar: string;
@@ -333,15 +367,23 @@ export function DashboardClient({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <SentimentOverTimeChart data={sentimentOverTimeData}/>
+            <Suspense fallback={<ChartSkeleton />}>
+              <SentimentOverTimeChart data={sentimentOverTimeData}/>
+            </Suspense>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <EngagementByDepartmentChart data={engagementByDepartmentData} />
-        <ResponseRateChart data={responseRateData} />
-        <SatisfactionTrendChart data={satisfactionTrendsData} />
+        <Suspense fallback={<Card><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><ChartSkeleton /></CardContent></Card>}>
+          <EngagementByDepartmentChart data={engagementByDepartmentData} />
+        </Suspense>
+        <Suspense fallback={<Card><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><ChartSkeleton /></CardContent></Card>}>
+          <ResponseRateChart data={responseRateData} />
+        </Suspense>
+        <Suspense fallback={<Card><CardHeader><Skeleton className="h-6 w-3/4" /></CardHeader><CardContent><ChartSkeleton /></CardContent></Card>}>
+          <SatisfactionTrendChart data={satisfactionTrendsData} />
+        </Suspense>
       </div>
 
        <Card>
