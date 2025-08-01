@@ -1,10 +1,11 @@
+
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
 import { generateReport, GenerateReportInput } from '@/ai/flows/generate-report'
 import { z } from 'zod'
 import { db } from './firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, setDoc, doc } from 'firebase/firestore';
 
 const analyzeActionSchema = z.object({
   submissions: z.string(),
@@ -131,5 +132,33 @@ export async function generateReportAction(
     const errorMessage =
       error instanceof Error ? error.message : "An unknown error occurred";
     return { error: `Failed to generate report: ${errorMessage}` };
+  }
+}
+
+const addAdminSchema = z.object({
+  email: z.string().email({ message: 'Please enter a valid email address.' }),
+});
+
+export async function addSuperAdminAction(prevState: any, formData: FormData) {
+  const email = formData.get('email');
+  const parsed = addAdminSchema.safeParse({ email });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+  
+  const validatedEmail = parsed.data.email.toLowerCase();
+
+  try {
+    // We use the email as the document ID for easy lookup.
+    await setDoc(doc(db, 'admins', validatedEmail), {
+      email: validatedEmail,
+      role: 'super-admin',
+      addedAt: serverTimestamp(),
+    });
+    return { success: `Successfully added ${validatedEmail} as a super admin.` };
+  } catch (error) {
+    console.error('Error adding super admin:', error);
+    return { error: 'An unexpected error occurred while adding the admin.' };
   }
 }

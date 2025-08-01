@@ -8,7 +8,7 @@ import {
   signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp, collection, query, where } from 'firebase/firestore';
 
 
 // A placeholder for super admin UIDs.
@@ -18,20 +18,21 @@ const SUPER_ADMIN_EMAILS = ['admin@example.com', 'admin2@example.com', 'admin3@e
 
 export async function getUserRole(user: User | null): Promise<'super-admin' | 'interviewer'> {
     // Add a guard clause to handle cases where user or user.uid might be null/undefined
-    if (!user || !user.uid) {
+    if (!user || !user.email) {
         return 'interviewer';
     }
     
-    if (user && user.email && SUPER_ADMIN_EMAILS.includes(user.email)) {
+    // Check the hardcoded list first
+    if (SUPER_ADMIN_EMAILS.includes(user.email)) {
         return 'super-admin';
     }
     
-    // Fallback to checking Firestore for a role
-    const userDocRef = doc(db, 'users', user.uid);
-    const userDoc = await getDoc(userDocRef);
+    // Fallback to checking the 'admins' collection in Firestore
+    const adminDocRef = doc(db, 'admins', user.email);
+    const adminDoc = await getDoc(adminDocRef);
 
-    if (userDoc.exists() && userDoc.data()?.role) {
-        return userDoc.data()?.role;
+    if (adminDoc.exists() && adminDoc.data()?.role === 'super-admin') {
+        return 'super-admin';
     }
 
     // Default to 'interviewer' if no specific role is found
