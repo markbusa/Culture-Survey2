@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn("font-body antialiased", "min-h-screen bg-background font-sans", ptSans.variable, spaceGrotesk.variable)}>
+      <body className={cn("font-body antialiased", "min-h-screen bg-background font-sans", ptSans.variable, spaceGrotesk.variable)} suppressHydrationWarning>
         <AuthProvider>
             {children}
             <Toaster />
