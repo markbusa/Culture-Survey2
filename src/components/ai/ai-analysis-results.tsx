@@ -2,60 +2,131 @@
 'use client';
 
 import type { AnalyzeCommentsOutput } from '@/ai/flows/analyze-comments';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '../ui/badge';
-import { HeatmapChart } from './sentiment-heatmap-chart';
-import { Bot, Cloud, Hash, Map, MessageSquareText } from 'lucide-react';
+import { Bot, Lightbulb, ThumbsUp, TrafficCone, Users, FileText } from 'lucide-react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 
 
 export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput }) {
-  const tags = data.tags?.split(',').map(tag => tag.trim());
-  const wordCloudTerms = data.wordCloud?.split(',').map(term => term.trim());
-
+  
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader className="flex flex-row items-center gap-2">
-            <MessageSquareText className="h-6 w-6 text-primary" />
-            <CardTitle className="font-headline">Narrative Summary</CardTitle>
+            <FileText className="h-6 w-6 text-primary" />
+            <CardTitle className="font-headline">Executive Summary</CardTitle>
         </CardHeader>
         <CardContent>
-            <p className="text-muted-foreground whitespace-pre-wrap">{data.narrativeSummary}</p>
+            <p className="text-muted-foreground whitespace-pre-wrap">{data.executiveSummary}</p>
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader className="flex flex-row items-center gap-2">
+            <ThumbsUp className="h-6 w-6 text-primary" />
+            <CardTitle className="font-headline">Key Areas of Dysfunction</CardTitle>
+        </CardHeader>
+        <CardContent>
+            <Accordion type="multiple" className="w-full space-y-4">
+                {data.keyAreasOfDysfunction?.map((item, index) => (
+                    <AccordionItem value={`item-${index}`} key={index} className="rounded-lg border bg-muted/20 px-4">
+                        <AccordionTrigger className="text-lg font-semibold hover:no-underline">
+                            <div className='flex items-center gap-4'>
+                                <Badge variant="destructive">{item.keyStatistic}</Badge>
+                                <span>{item.title}</span>
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="space-y-4 pt-2">
+                            <p className="text-muted-foreground">{item.summaryParagraph}</p>
+                            <div>
+                                <h4 className="font-semibold mb-2">Transformation Recommendations:</h4>
+                                <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+                                    {item.transformationRecommendations.map((rec, i) => <li key={i}>{rec}</li>)}
+                                </ul>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                ))}
+            </Accordion>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader className="flex flex-row items-center gap-2">
+            <Users className="h-6 w-6 text-primary" />
+            <CardTitle className="font-headline">Department-Specific Analysis</CardTitle>
+        </CardHeader>
+        <CardContent>
+             <Accordion type="multiple" className="w-full space-y-4">
+                {data.departmentSpecificAnalysis?.map((item, index) => (
+                    <AccordionItem value={`dept-${index}`} key={index} className="rounded-lg border bg-muted/20 px-4">
+                        <AccordionTrigger className="text-lg font-semibold hover:no-underline">{item.departmentName}</AccordionTrigger>
+                        <AccordionContent className="space-y-4 pt-2">
+                            <p className="text-muted-foreground">{item.summaryOfFindings}</p>
+                            <div>
+                                <h4 className="font-semibold mb-2">Transformation Recommendations:</h4>
+                                <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+                                    {item.transformationRecommendations.map((rec, i) => <li key={i}>{rec}</li>)}
+                                </ul>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                ))}
+            </Accordion>
+        </CardContent>
+      </Card>
+      
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
             <CardHeader className="flex flex-row items-center gap-2">
-            <Cloud className="h-6 w-6 text-primary" />
-            <CardTitle className="font-headline">Word Cloud Terms</CardTitle>
+                <Lightbulb className="h-6 w-6 text-primary" />
+                <CardTitle className="font-headline">Positive Findings (Bright Spots)</CardTitle>
             </CardHeader>
             <CardContent>
-            <div className="flex flex-wrap gap-2">
-                {wordCloudTerms?.map((term, i) => <Badge key={i} variant="secondary">{term}</Badge>)}
-            </div>
+                <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+                    {data.positiveFindings?.map((item, i) => <li key={i}>{item}</li>)}
+                </ul>
             </CardContent>
         </Card>
         <Card>
             <CardHeader className="flex flex-row items-center gap-2">
-            <Hash className="h-6 w-6 text-primary" />
-            <CardTitle className="font-headline">Thematic Tags</CardTitle>
+                <TrafficCone className="h-6 w-6 text-primary" />
+                <CardTitle className="font-headline">Transformation Roadblocks</CardTitle>
             </CardHeader>
             <CardContent>
-             <div className="flex flex-wrap gap-2">
-                {tags?.map((tag, i) => <Badge key={i}>{tag}</Badge>)}
-            </div>
+                 <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+                    {data.transformationRoadblocks?.map((item, i) => <li key={i}>{item}</li>)}
+                </ul>
             </CardContent>
         </Card>
       </div>
 
-      <Card>
+       <Card>
         <CardHeader className="flex flex-row items-center gap-2">
-            <Map className="h-6 w-6 text-primary" />
-            <CardTitle className="font-headline">Sentiment Heatmap</CardTitle>
+            <Bot className="h-6 w-6 text-primary" />
+            <CardTitle className="font-headline">Summary of Employee Wishes</CardTitle>
         </CardHeader>
         <CardContent>
-            <HeatmapChart data={data.sentimentHeatmap || []} />
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Category</TableHead>
+                        <TableHead>Frequency</TableHead>
+                        <TableHead>Feedback / Suggestions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {data.summaryOfEmployeeWishes?.map((item, index) => (
+                        <TableRow key={index}>
+                            <TableCell className="font-medium">{item.category}</TableCell>
+                            <TableCell><Badge variant="secondary">{item.frequency}</Badge></TableCell>
+                            <TableCell>{item.feedbackAndSuggestions}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
         </CardContent>
       </Card>
     </div>
