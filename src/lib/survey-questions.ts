@@ -1388,6 +1388,18 @@ export const surveyPillars: SurveyPillar[] = [
                 { value: "5", "label": "5" },
             ],
             scale: { minLabel: "Absolutely not", maxLabel: "Absolutely, everything is documented and the handover process is robust" },
+        },
+        {
+            id: "sl_8",
+            text: "Would you like to be part of a committee that drives culture change?",
+            type: "radio",
+            options: [
+                { value: "1", label: "Not at all, I don’t have time" },
+                { value: "2", label: "Not really" },
+                { value: "3", label: "Maybe, it depends" },
+                { value: "4", label: "Yes" },
+                { value: "5", label: "I am very interested" },
+            ],
         }
     ]
   }
