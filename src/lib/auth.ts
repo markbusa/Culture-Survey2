@@ -11,14 +11,19 @@ import {
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 
-// Hardcoded list is removed to rely solely on the database.
+const SUPER_ADMIN_EMAILS = ['admin@example.com', 'markbusaosowo@gmail.com'];
 
 export async function getUserRole(user: User | null): Promise<'super-admin' | 'interviewer'> {
     if (!user || !user.email) {
         return 'interviewer';
     }
     
-    // Check the 'admins' collection in Firestore
+    // Check the hardcoded list first
+    if (SUPER_ADMIN_EMAILS.includes(user.email)) {
+        return 'super-admin';
+    }
+
+    // Then check the 'admins' collection in Firestore
     const adminDocRef = doc(db, 'admins', user.email);
     const adminDoc = await getDoc(adminDocRef);
 
@@ -34,29 +39,30 @@ export async function getUserRole(user: User | null): Promise<'super-admin' | 'i
 export async function signUpWithEmail(
   email: string,
   password: string
-): Promise<{ user: User; role: 'interviewer' } | { error: string }> {
+): Promise<{ user: User; role: 'interviewer' | 'super-admin' } | { error: string }> {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
 
-    // New users are always assigned the 'interviewer' role upon creation.
-    // Super admin status would need to be granted separately.
+    const role = await getUserRole(user);
+
+    // Create a user document in the 'users' collection
     await setDoc(doc(db, 'users', user.uid), {
         email: user.email,
-        role: 'interviewer',
+        role: role,
         createdAt: serverTimestamp(),
     });
     
-    // If the new user is a pre-designated admin, add them to the admins collection
-    if (email === 'markbusaosowo@gmail.com' || email === 'admin@example.com') {
+    // If the new user is a super admin based on the hardcoded list, ensure they are in the admins collection too
+    if (role === 'super-admin') {
          await setDoc(doc(db, 'admins', email), {
             email: email,
             role: 'super-admin',
             addedAt: serverTimestamp(),
-        });
+        }, { merge: true });
     }
 
-    return { user, role: 'interviewer' };
+    return { user, role };
   } catch (error: any) {
     console.error('Sign up error:', error);
     let errorMessage = error.message || 'Failed to create account.';
