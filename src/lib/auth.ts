@@ -13,7 +13,7 @@ import { doc, getDoc, setDoc, serverTimestamp, collection, query, where } from '
 
 // A placeholder for super admin UIDs.
 // In a real app, this might come from a secure config or a 'roles' collection in Firestore.
-const SUPER_ADMIN_EMAILS = ['admin@example.com', 'admin2@example.com', 'admin3@example.com'];
+const SUPER_ADMIN_EMAILS = ['admin@example.com', 'admin2@example.com', 'admin3@example.com', 'markbusaosowo@gmail.com'];
 
 
 export async function getUserRole(user: User | null): Promise<'super-admin' | 'interviewer'> {
