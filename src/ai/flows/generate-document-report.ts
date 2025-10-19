@@ -55,11 +55,11 @@ const generateDocumentReportFlow = ai.defineFlow(
     const addHeading = (text: string, level: HeadingLevel = HeadingLevel.HEADING_1) => {
         docChildren.push(new Paragraph({ text, heading: level }));
     }
-    const addParagraph = (text: string | (TextRun | string)[]) => {
+    const addParagraph = (text: string | (TextRun | string)[], style?: { bullet?: { level: number }}) => {
         if (typeof text === 'string') {
-            docChildren.push(new Paragraph({ text }));
+            docChildren.push(new Paragraph({ text, ...style }));
         } else {
-            docChildren.push(new Paragraph({ children: text.map(t => typeof t === 'string' ? new TextRun(t) : t) }));
+            docChildren.push(new Paragraph({ children: text.map(t => typeof t === 'string' ? new TextRun(t) : t), ...style }));
         }
     }
     const addSpacer = () => docChildren.push(new Paragraph(""));
@@ -77,7 +77,7 @@ const generateDocumentReportFlow = ai.defineFlow(
     addSpacer();
 
     addHeading("2. Executive Summary", HeadingLevel.HEADING_2);
-    (data.executiveSummary || "").split('\n').forEach(p => addParagraph(p));
+    (data.executiveSummary || "").split('\n').filter(p => p.trim() !== '').forEach(p => addParagraph(p));
     addSpacer();
 
     // Part II
@@ -89,19 +89,19 @@ const generateDocumentReportFlow = ai.defineFlow(
             new TextRun({ text: item.title, bold: true, size: 28 }), // 14pt
             new TextRun({ text: ` (${item.keyStatistic})`, color: "E53935", bold: true, size: 28 })
         ]);
-        (item.summaryParagraph || "").split('\n').forEach(p => addParagraph(p));
-        addParagraph(new TextRun({ text: "Transformation Recommendations:", bold: true }));
-        item.transformationRecommendations.forEach(rec => addParagraph(new Paragraph({ text: rec, bullet: { level: 0 } })));
+        (item.summaryParagraph || "").split('\n').filter(p => p.trim() !== '').forEach(p => addParagraph(p));
+        addParagraph([new TextRun({ text: "Transformation Recommendations:", bold: true })]);
+        item.transformationRecommendations.forEach(rec => addParagraph(rec, { bullet: { level: 0 } }));
         addSpacer();
     });
 
     addHeading("4. Areas of Dysfunction by Department", HeadingLevel.HEADING_2);
     data.areasOfDysfunctionByDepartment?.forEach(item => {
         addHeading(item.departmentName, HeadingLevel.HEADING_3);
-        addParagraph(new TextRun({ text: "Summary of Findings:", bold: true }));
-        (item.summaryOfFindings || "").split('\n').forEach(p => addParagraph(p));
-        addParagraph(new TextRun({ text: "Transformation Recommendations:", bold: true }));
-        item.transformationRecommendations.forEach(rec => addParagraph(new Paragraph({ text: rec, bullet: { level: 0 } })));
+        addParagraph([new TextRun({ text: "Summary of Findings:", bold: true })]);
+        (item.summaryOfFindings || "").split('\n').filter(p => p.trim() !== '').forEach(p => addParagraph(p));
+        addParagraph([new TextRun({ text: "Transformation Recommendations:", bold: true })]);
+        item.transformationRecommendations.forEach(rec => addParagraph(rec, { bullet: { level: 0 } }));
         addSpacer();
     });
 
@@ -109,10 +109,10 @@ const generateDocumentReportFlow = ai.defineFlow(
     data.detailedPillarBasedAnalysis?.forEach(pillar => {
         addHeading(pillar.pillarTitle, HeadingLevel.HEADING_3);
         addParagraph([new TextRun({ text: "Key Question & Data: ", bold: true }), new TextRun(pillar.keyQuestionAndData)]);
-        addParagraph(new TextRun({ text: "Employee Comments Summary:", bold: true }));
-        (pillar.employeeCommentsSummary || "").split('\n').forEach(p => addParagraph(p));
-        addParagraph(new TextRun({ text: "Data Analysis:", bold: true }));
-        (pillar.dataAnalysis || "").split('\n').forEach(p => addParagraph(p));
+        addParagraph([new TextRun({ text: "Employee Comments Summary:", bold: true })]);
+        (pillar.employeeCommentsSummary || "").split('\n').filter(p => p.trim() !== '').forEach(p => addParagraph(p));
+        addParagraph([new TextRun({ text: "Data Analysis:", bold: true })]);
+        (pillar.dataAnalysis || "").split('\n').filter(p => p.trim() !== '').forEach(p => addParagraph(p));
         
         const table = new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
@@ -131,9 +131,9 @@ const generateDocumentReportFlow = ai.defineFlow(
 
     addHeading("6. Tracing the Roots of Dysfunction", HeadingLevel.HEADING_2);
     addHeading("Historical Context", HeadingLevel.HEADING_3);
-    (data.tracingTheRootsOfDysfunction?.historicalContext || "").split('\n').forEach(p => addParagraph(p));
+    (data.tracingTheRootsOfDysfunction?.historicalContext || "").split('\n').filter(p => p.trim() !== '').forEach(p => addParagraph(p));
     addHeading("Leadership Context", HeadingLevel.HEADING_3);
-    (data.tracingTheRootsOfDysfunction?.leadershipContext || "").split('\n').forEach(p => addParagraph(p));
+    (data.tracingTheRootsOfDysfunction?.leadershipContext || "").split('\n').filter(p => p.trim() !== '').forEach(p => addParagraph(p));
     addSpacer();
 
     addHeading("7. Comparative Analysis", HeadingLevel.HEADING_2);
@@ -163,11 +163,11 @@ const generateDocumentReportFlow = ai.defineFlow(
     addSpacer();
 
     addHeading("8. Cultural Bright Spots & Transformation Roadblocks", HeadingLevel.HEADING_2);
-    addParagraph(new TextRun({ text: "Bright Spots", bold: true}));
-    (data.culturalBrightSpotsAndRoadblocks?.brightSpots || []).forEach(bs => addParagraph(new Paragraph({ text: bs, bullet: { level: 0 } })));
+    addParagraph([new TextRun({ text: "Bright Spots", bold: true})]);
+    (data.culturalBrightSpotsAndRoadblocks?.brightSpots || []).forEach(bs => addParagraph(bs, { bullet: { level: 0 } }));
     addSpacer();
-    addParagraph(new TextRun({ text: "Roadblocks", bold: true}));
-    (data.culturalBrightSpotsAndRoadblocks?.roadblocks || []).forEach(rb => addParagraph(new Paragraph({ text: rb, bullet: { level: 0 } })));
+    addParagraph([new TextRun({ text: "Roadblocks", bold: true})]);
+    (data.culturalBrightSpotsAndRoadblocks?.roadblocks || []).forEach(rb => addParagraph(rb, { bullet: { level: 0 } }));
     addSpacer();
 
     addHeading("9. Implementation Plan & Next Steps", HeadingLevel.HEADING_2);
@@ -197,7 +197,7 @@ const generateDocumentReportFlow = ai.defineFlow(
     addSpacer();
 
     addHeading("Key Influencers", HeadingLevel.HEADING_3);
-    (data.keyInfluencers || []).forEach(ki => addParagraph(new Paragraph({ text: ki, bullet: { level: 0 } })));
+    (data.keyInfluencers || []).forEach(ki => addParagraph(ki, { bullet: { level: 0 } }));
     addSpacer();
 
 
