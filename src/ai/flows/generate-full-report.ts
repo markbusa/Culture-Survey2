@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { googleAI } from '@genkit-ai/googleai';
 
 const GenerateFullReportInputSchema = z.object({
   submissions: z
@@ -104,6 +105,7 @@ export async function generateFullReport(
 
 const generateFullReportPrompt = ai.definePrompt({
   name: 'generateFullReportPrompt',
+  model: googleAI.model('gemini-pro'),
   input: {schema: GenerateFullReportInputSchema},
   output: {schema: GenerateFullReportOutputSchema},
   prompt: `Objective:

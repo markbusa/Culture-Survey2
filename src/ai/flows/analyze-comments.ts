@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { googleAI } from '@genkit-ai/googleai';
 
 const AnalyzeCommentsInputSchema = z.object({
   submissions: z
@@ -70,6 +71,7 @@ export async function analyzeComments(
 
 const analyzeCommentsPrompt = ai.definePrompt({
   name: 'analyzeCommentsPrompt',
+  model: googleAI.model('gemini-pro'),
   input: {schema: AnalyzeCommentsInputSchema},
   output: {schema: AnalyzeCommentsOutputSchema},
   prompt: `Objective:
