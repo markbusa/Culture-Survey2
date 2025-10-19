@@ -215,7 +215,7 @@ export default function AiAnalysisPage() {
         </Alert>
       )}
       
-      {state?.data && !isPending && <AnalysisResults data={state.data} rawSubmissions={JSON.stringify(filteredSubmissions)} prompt={prompt}/>}
+      {state?.data && !isPending && <AnalysisResults data={state.data} rawSubmissions={JSON.stringify(filteredSubmissions)} prompt={prompt} filters={filters}/>}
     </div>
   );
 }

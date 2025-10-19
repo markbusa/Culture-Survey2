@@ -13,8 +13,20 @@ import { generateFullReportAction } from '@/lib/actions';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { FullReportDisplay } from './full-report-display';
 
+interface AnalysisResultsProps {
+    data: AnalyzeCommentsOutput;
+    rawSubmissions: string;
+    prompt: string;
+    filters: {
+        name: string;
+        department: string;
+        location: string;
+        surveyName: string;
+    };
+}
 
-export function AnalysisResults({ data, rawSubmissions, prompt }: { data: AnalyzeCommentsOutput, rawSubmissions: string, prompt: string }) {
+
+export function AnalysisResults({ data, rawSubmissions, prompt, filters }: AnalysisResultsProps) {
     const [isGenerating, setIsGenerating] = useState(false);
     const [fullReport, setFullReport] = useState<any>(null);
     const [error, setError] = useState<string | null>(null);
@@ -24,7 +36,7 @@ export function AnalysisResults({ data, rawSubmissions, prompt }: { data: Analyz
         setError(null);
         setFullReport(null);
         
-        const result = await generateFullReportAction({ submissions: rawSubmissions, prompt });
+        const result = await generateFullReportAction({ submissions: rawSubmissions, prompt, filters });
 
         if (result.error) {
             setError(result.error);

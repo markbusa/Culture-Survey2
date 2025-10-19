@@ -40,18 +40,49 @@ export async function analyzeCommentsAction(prevState: any, formData: FormData) 
   }
 }
 
-export async function generateFullReportAction(input: {submissions: string, prompt: string}) {
+const fullReportActionSchema = z.object({
+    submissions: z.string(),
+    prompt: z.string(),
+    filters: z.object({
+        name: z.string(),
+        department: z.string(),
+        location: z.string(),
+        surveyName: z.string(),
+    }),
+});
+
+
+export async function generateFullReportAction(input: z.infer<typeof fullReportActionSchema>) {
+    const parsed = fullReportActionSchema.safeParse(input);
+
+    if (!parsed.success) {
+        return { error: 'Invalid input for generating full report.' };
+    }
+
     try {
-        const result = await generateFullReport(input);
+        const { submissions, prompt, filters } = parsed.data;
+        const result = await generateFullReport({ submissions, prompt });
+
+        // Construct a dynamic report name
+        let reportName = `AI Report: ${filters.surveyName === 'all' ? 'All Surveys' : filters.surveyName}`;
+        const filterParts = [];
+        if (filters.department !== 'all') filterParts.push(filters.department);
+        if (filters.location !== 'all') filterParts.push(filters.location);
+        if (filterParts.length > 0) {
+            reportName += ` (${filterParts.join(', ')})`;
+        }
         
         // Save the report to Firestore
         await addDoc(collection(db, "generated_reports"), {
-            name: `AI Full Report: ${input.prompt.substring(0, 50)}...`,
+            name: reportName,
             type: 'full_ai_report',
             createdAt: serverTimestamp(),
             reportData: result,
-            prompt: input.prompt,
-            source: 'ai-analysis'
+            prompt: prompt,
+            filters: filters,
+            source: 'ai-analysis',
+            // Storing the submissions that generated the report
+            sourceSubmissions: JSON.parse(submissions),
         });
 
         return { data: result };
