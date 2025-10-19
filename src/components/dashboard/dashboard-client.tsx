@@ -351,7 +351,7 @@ export function DashboardClient({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => handleDownloadReport("docx")} disabled={isPending}>Export as DOCX</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => handleDownloadReport("pdf")} disabled={true}>Export as PDF (not implemented)</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => handleDownloadReport("pdf")} disabled={true}>Export as PDF (Coming Soon)</DropdownMenuItem>
               <DropdownMenuItem onSelect={handleDownloadCsv} disabled={isPending}>Export as CSV</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

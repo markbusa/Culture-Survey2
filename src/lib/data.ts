@@ -351,3 +351,25 @@ export function getAllSurveyComments(submissions: any[]): string {
 
     return allComments.join('\n\n---\n\n');
 }
+
+export async function getGeneratedReports() {
+    const reportsCollection = collection(db, 'generated_reports');
+    const q = query(reportsCollection, orderBy('createdAt', 'desc'));
+    const reportsSnapshot = await getDocs(q);
+
+    if (reportsSnapshot.empty) {
+        return [];
+    }
+
+    return reportsSnapshot.docs.map(doc => {
+        const data = doc.data();
+        const createdAtDate = data.createdAt ? data.createdAt.toDate() : null;
+        return {
+            id: doc.id,
+            name: data.name,
+            createdAt: createdAtDate ? format(createdAtDate, "PPP p") : 'N/A',
+            type: data.format?.toUpperCase() || (data.source === 'ai-analysis' ? 'AI Full Report' : 'Report'),
+            reportData: data.reportData,
+        };
+    });
+}

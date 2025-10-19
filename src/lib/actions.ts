@@ -3,7 +3,8 @@
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
 import { generateReport, GenerateReportInput } from '@/ai/flows/generate-report'
-import { generateFullReport, GenerateFullReportInput } from '@/ai/flows/generate-full-report';
+import { generateFullReport, GenerateFullReportOutput } from '@/ai/flows/generate-full-report';
+import { generateDocumentReport, GenerateDocumentReportInput } from '@/ai/flows/generate-document-report';
 import { z } from 'zod'
 import { db } from './firebase';
 import { collection, addDoc, serverTimestamp, setDoc, doc } from 'firebase/firestore';
@@ -39,9 +40,20 @@ export async function analyzeCommentsAction(prevState: any, formData: FormData) 
   }
 }
 
-export async function generateFullReportAction(input: GenerateFullReportInput) {
+export async function generateFullReportAction(input: {submissions: string, prompt: string}) {
     try {
         const result = await generateFullReport(input);
+        
+        // Save the report to Firestore
+        await addDoc(collection(db, "generated_reports"), {
+            name: `AI Full Report: ${input.prompt.substring(0, 50)}...`,
+            type: 'full_ai_report',
+            createdAt: serverTimestamp(),
+            reportData: result,
+            prompt: input.prompt,
+            source: 'ai-analysis'
+        });
+
         return { data: result };
     } catch (e) {
         console.error(e);
@@ -141,6 +153,15 @@ export async function generateReportAction(
 ) {
   try {
     const reportBase64 = await generateReport(input);
+
+    await addDoc(collection(db, "generated_reports"), {
+        name: `Dashboard Report`,
+        type: 'dashboard_export',
+        format: input.format,
+        createdAt: serverTimestamp(),
+        source: 'dashboard',
+    });
+
     return { data: reportBase64 };
   } catch (error) {
     console.error("Error generating report:", error);
@@ -149,6 +170,20 @@ export async function generateReportAction(
     return { error: `Failed to generate report: ${errorMessage}` };
   }
 }
+
+export async function downloadReportAction(report: GenerateDocumentReportInput) {
+    try {
+        const result = await generateDocumentReport(report);
+        return { data: result };
+    } catch(e) {
+        console.error(e);
+        const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred during document generation.';
+        return {
+            error: errorMessage,
+        };
+    }
+}
+
 
 const addAdminSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
