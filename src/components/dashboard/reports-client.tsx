@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useTransition } from "react";
-import { downloadReportAction } from "@/lib/actions";
+import { downloadReportAction, generateReportAction } from "@/lib/actions";
 
 type Report = {
   id: string;
@@ -28,6 +28,7 @@ type Report = {
   createdAt: string;
   type: string;
   reportData: any;
+  format?: 'docx' | 'pdf';
 };
 
 export function ReportsClient({ reports }: { reports: Report[] }) {
@@ -41,7 +42,13 @@ export function ReportsClient({ reports }: { reports: Report[] }) {
       description: `Generating and downloading "${report.name}"... This may take a moment.`,
     });
 
-    const result = await downloadReportAction({ reportData: report.reportData, format: 'docx' });
+    let result;
+    if (report.type === 'Dashboard Export') {
+        result = await generateReportAction({ reportData: report.reportData, format: 'docx' });
+    } else {
+        result = await downloadReportAction({ reportData: report.reportData, format: 'docx' });
+    }
+
 
     if (result.error) {
       toast({
@@ -111,14 +118,14 @@ export function ReportsClient({ reports }: { reports: Report[] }) {
                      <FileText className="h-4 w-4 text-muted-foreground"/> {report.name}
                   </TableCell>
                   <TableCell>{report.createdAt}</TableCell>
-                  <TableCell>{report.type === 'dashboard_export' ? 'Dashboard Export' : report.type}</TableCell>
+                  <TableCell>{report.type}</TableCell>
                   <TableCell className="text-right">
                     <Button 
                       variant="ghost" 
                       size="icon" 
                       onClick={() => handleDownloadClick(report)}
-                      disabled={isDownloading === report.id || report.type === 'Dashboard Export'}
-                      title={report.type === 'Dashboard Export' ? 'Download from Dashboard page' : 'Download Report'}
+                      disabled={isDownloading === report.id}
+                      title={'Download Report'}
                     >
                       {isDownloading === report.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Download className="h-4 w-4" />}
                        <span className="sr-only">Download</span>
@@ -139,3 +146,5 @@ export function ReportsClient({ reports }: { reports: Report[] }) {
       </Card>
   );
 }
+
+    

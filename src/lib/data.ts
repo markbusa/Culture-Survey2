@@ -364,12 +364,22 @@ export async function getGeneratedReports() {
     return reportsSnapshot.docs.map(doc => {
         const data = doc.data();
         const createdAtDate = data.createdAt ? data.createdAt.toDate() : null;
+        let type = 'Unknown';
+        if (data.source === 'ai-analysis') {
+            type = 'AI Full Report';
+        } else if (data.source === 'dashboard') {
+            type = 'Dashboard Export';
+        }
+
         return {
             id: doc.id,
             name: data.name,
             createdAt: createdAtDate ? format(createdAtDate, "PPP p") : 'N/A',
-            type: data.format?.toUpperCase() || (data.source === 'ai-analysis' ? 'AI Full Report' : 'Report'),
+            type: type,
             reportData: data.reportData,
+            format: data.format,
         };
     });
 }
+
+    

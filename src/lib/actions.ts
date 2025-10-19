@@ -190,6 +190,7 @@ export async function generateReportAction(
         type: 'dashboard_export',
         format: input.format,
         createdAt: serverTimestamp(),
+        reportData: input.reportData, // Save the data that generated the report
         source: 'dashboard',
     });
 
@@ -243,3 +244,5 @@ export async function addSuperAdminAction(prevState: any, formData: FormData) {
     return { error: 'An unexpected error occurred while adding the admin.' };
   }
 }
+
+    
