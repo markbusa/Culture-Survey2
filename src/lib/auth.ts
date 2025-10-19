@@ -8,26 +8,17 @@ import {
   signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, serverTimestamp, collection, query, where } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 
-// A placeholder for super admin UIDs.
-// In a real app, this might come from a secure config or a 'roles' collection in Firestore.
-const SUPER_ADMIN_EMAILS = ['admin@example.com', 'admin2@example.com', 'admin3@example.com', 'markbusaosowo@gmail.com'];
-
+// Hardcoded list is removed to rely solely on the database.
 
 export async function getUserRole(user: User | null): Promise<'super-admin' | 'interviewer'> {
-    // Add a guard clause to handle cases where user or user.uid might be null/undefined
     if (!user || !user.email) {
         return 'interviewer';
     }
     
-    // Check the hardcoded list first
-    if (SUPER_ADMIN_EMAILS.includes(user.email)) {
-        return 'super-admin';
-    }
-    
-    // Fallback to checking the 'admins' collection in Firestore
+    // Check the 'admins' collection in Firestore
     const adminDocRef = doc(db, 'admins', user.email);
     const adminDoc = await getDoc(adminDocRef);
 
@@ -56,6 +47,15 @@ export async function signUpWithEmail(
         createdAt: serverTimestamp(),
     });
     
+    // If the new user is a pre-designated admin, add them to the admins collection
+    if (email === 'markbusaosowo@gmail.com' || email === 'admin@example.com') {
+         await setDoc(doc(db, 'admins', email), {
+            email: email,
+            role: 'super-admin',
+            addedAt: serverTimestamp(),
+        });
+    }
+
     return { user, role: 'interviewer' };
   } catch (error: any) {
     console.error('Sign up error:', error);
