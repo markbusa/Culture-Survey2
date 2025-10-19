@@ -53,11 +53,11 @@ const generateDocumentReportFlow = ai.defineFlow(
     const docChildren: any[] = [];
 
     const addHeading = (text: string, level: HeadingLevel = HeadingLevel.HEADING_1) => {
-        docChildren.push(new Paragraph({ text, heading: level }));
+        docChildren.push(new Paragraph({ heading: level, children: [new TextRun(text)] }));
     }
     const addParagraph = (text: string | (TextRun | string)[], style?: { bullet?: { level: number }}) => {
         if (typeof text === 'string') {
-            docChildren.push(new Paragraph({ text, ...style }));
+            docChildren.push(new Paragraph({ children: [new TextRun(text)], ...style }));
         } else {
             docChildren.push(new Paragraph({ children: text.map(t => typeof t === 'string' ? new TextRun(t) : t), ...style }));
         }
@@ -117,7 +117,7 @@ const generateDocumentReportFlow = ai.defineFlow(
         const table = new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
             rows: [
-                new TableRow({ children: [ new TableCell({ children: [new Paragraph({ text: "Finding", style: "strong"})]}), new TableCell({ children: [new Paragraph({ text: "Recommendation", style: "strong"})]}) ]}),
+                new TableRow({ children: [ new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Finding", bold: true })]})]}), new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Recommendation", bold: true })]})]}) ]}),
                 ...(pillar.hrEvaluation || []).map(evalItem => new TableRow({ children: [new TableCell({children: [new Paragraph(evalItem.finding)]}), new TableCell({children: [new Paragraph(evalItem.recommendation)]})]}))
             ]
         });
@@ -138,22 +138,22 @@ const generateDocumentReportFlow = ai.defineFlow(
 
     addHeading("7. Comparative Analysis", HeadingLevel.HEADING_2);
      if (data.comparativeAnalysis?.selfRatings?.length) {
-        docChildren.push(new Paragraph({text: "Self-Ratings", style: "strong"}));
+        docChildren.push(new Paragraph({children: [new TextRun({text: "Self-Ratings", bold: true})]}));
         docChildren.push(new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
             rows: [
-                new TableRow({ children: [new TableCell({ children: [new Paragraph({ text: "Department", style: "strong" })] }), new TableCell({ children: [new Paragraph({ text: "Score", style: "strong" })] }), new TableCell({ children: [new Paragraph({ text: "Diagnosis", style: "strong" })] })] }),
+                new TableRow({ children: [new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Department", bold: true })]})] }), new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Score", bold: true })]})] }), new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Diagnosis", bold: true })]})] })] }),
                 ...data.comparativeAnalysis.selfRatings.map(d => new TableRow({ children: [new TableCell({ children: [new Paragraph(d.department)] }), new TableCell({ children: [new Paragraph(d.score)] }), new TableCell({ children: [new Paragraph(d.diagnosis)] })] }))
             ],
         }));
         addSpacer();
     }
     if (data.comparativeAnalysis?.otherTeamRatings?.length) {
-        docChildren.push(new Paragraph({text: "Other Team Ratings", style: "strong"}));
+        docChildren.push(new Paragraph({children: [new TextRun({text: "Other Team Ratings", bold: true})]}));
         docChildren.push(new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
             rows: [
-                new TableRow({ children: [new TableCell({ children: [new Paragraph({ text: "Department", style: "strong" })] }), new TableCell({ children: [new Paragraph({ text: "Score", style: "strong" })] }), new TableCell({ children: [new Paragraph({ text: "Diagnosis", style: "strong" })] })] }),
+                new TableRow({ children: [new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Department", bold: true })]})] }), new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Score", bold: true })]})] }), new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Diagnosis", bold: true })]})] })] }),
                 ...data.comparativeAnalysis.otherTeamRatings.map(d => new TableRow({ children: [new TableCell({ children: [new Paragraph(d.department)] }), new TableCell({ children: [new Paragraph(d.score)] }), new TableCell({ children: [new Paragraph(d.diagnosis)] })] }))
             ],
         }));
@@ -174,7 +174,7 @@ const generateDocumentReportFlow = ai.defineFlow(
     const planTable = new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
         rows: [
-            new TableRow({ children: [new TableCell({ children: [new Paragraph({ text: "Task", style: "strong" })] }), new TableCell({ children: [new Paragraph({ text: "Timeline", style: "strong" })] })] }),
+            new TableRow({ children: [new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Task", bold: true })]})] }), new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Timeline", bold: true })]})] })] }),
             ...(data.implementationPlan || []).map(task => new TableRow({ children: [new TableCell({ children: [new Paragraph(task.task)] }), new TableCell({ children: [new Paragraph(task.timeline)] })] }))
         ],
     });
@@ -189,7 +189,7 @@ const generateDocumentReportFlow = ai.defineFlow(
     const wishesTable = new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
         rows: [
-            new TableRow({ children: [new TableCell({ children: [new Paragraph({ text: "Category", style: "strong" })] }), new TableCell({ children: [new Paragraph({ text: "Frequency", style: "strong" })] }), new TableCell({ children: [new Paragraph({ text: "Feedback/Suggestions", style: "strong" })] })] }),
+            new TableRow({ children: [new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Category", bold: true })]})] }), new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Frequency", bold: true })]})] }), new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Feedback/Suggestions", bold: true })]})] })] }),
             ...(data.summaryOfEmployeeWishes || []).map(wish => new TableRow({ children: [new TableCell({ children: [new Paragraph(wish.category)] }), new TableCell({ children: [new Paragraph(wish.frequency)] }), new TableCell({ children: [new Paragraph(wish.feedbackAndSuggestions)] })] }))
         ],
     });
@@ -203,18 +203,6 @@ const generateDocumentReportFlow = ai.defineFlow(
 
     const doc = new Document({
       sections: [{ children: docChildren }],
-      styles: {
-        paragraphStyles: [
-          {
-            id: "strong",
-            name: "Strong",
-            basedOn: "Normal",
-            next: "Normal",
-            quickFormat: true,
-            run: { bold: true },
-          },
-        ],
-      },
     });
 
     const buffer = await Packer.toBuffer(doc);
