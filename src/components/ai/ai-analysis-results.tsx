@@ -4,7 +4,7 @@
 import type { AnalyzeCommentsOutput } from '@/ai/flows/analyze-comments';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '../ui/badge';
-import { Bot, Lightbulb, ThumbsUp, TrafficCone, Users, FileText } from 'lucide-react';
+import { Bot, Lightbulb, ThumbsUp, TrafficCone, Users, FileText, Anchor, UserCheck, Milestone } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 
@@ -39,7 +39,7 @@ export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput }) {
                             </div>
                         </AccordionTrigger>
                         <AccordionContent className="space-y-4 pt-2">
-                            <p className="text-muted-foreground">{item.summaryParagraph}</p>
+                            <p className="text-muted-foreground whitespace-pre-wrap">{item.summaryParagraph}</p>
                             <div>
                                 <h4 className="font-semibold mb-2">Transformation Recommendations:</h4>
                                 <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
@@ -50,6 +50,23 @@ export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput }) {
                     </AccordionItem>
                 ))}
             </Accordion>
+        </CardContent>
+      </Card>
+
+       <Card>
+        <CardHeader className="flex flex-row items-center gap-2">
+            <Anchor className="h-6 w-6 text-primary" />
+            <CardTitle className="font-headline">Root Cause Analysis</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <div>
+                <h3 className="font-semibold text-lg flex items-center gap-2"><Milestone className="h-5 w-5" /> Historical Context</h3>
+                <p className="text-muted-foreground mt-2 whitespace-pre-wrap">{data.rootCauseAnalysis?.historicalContext}</p>
+            </div>
+             <div>
+                <h3 className="font-semibold text-lg flex items-center gap-2"><UserCheck className="h-5 w-5" /> Leadership Context</h3>
+                <p className="text-muted-foreground mt-2 whitespace-pre-wrap">{data.rootCauseAnalysis?.leadershipContext}</p>
+            </div>
         </CardContent>
       </Card>
       
@@ -64,7 +81,7 @@ export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput }) {
                     <AccordionItem value={`dept-${index}`} key={index} className="rounded-lg border bg-muted/20 px-4">
                         <AccordionTrigger className="text-lg font-semibold hover:no-underline">{item.departmentName}</AccordionTrigger>
                         <AccordionContent className="space-y-4 pt-2">
-                            <p className="text-muted-foreground">{item.summaryOfFindings}</p>
+                            <p className="text-muted-foreground whitespace-pre-wrap">{item.summaryOfFindings}</p>
                             <div>
                                 <h4 className="font-semibold mb-2">Transformation Recommendations:</h4>
                                 <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
@@ -82,11 +99,19 @@ export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput }) {
         <Card>
             <CardHeader className="flex flex-row items-center gap-2">
                 <Lightbulb className="h-6 w-6 text-primary" />
-                <CardTitle className="font-headline">Positive Findings (Bright Spots)</CardTitle>
+                <CardTitle className="font-headline">Cultural Bright Spots</CardTitle>
             </CardHeader>
             <CardContent>
-                <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
-                    {data.positiveFindings?.map((item, i) => <li key={i}>{item}</li>)}
+                <ul className="space-y-4 text-muted-foreground">
+                    {data.positiveFindings?.map((item, i) => (
+                        <li key={i} className="flex gap-4">
+                            <Badge variant="secondary" className="h-fit">{item.statistic}</Badge>
+                            <div>
+                                <h4 className="font-semibold text-foreground">{item.strength}</h4>
+                                <p className="text-sm">{item.summary}</p>
+                            </div>
+                        </li>
+                    ))}
                 </ul>
             </CardContent>
         </Card>
@@ -127,6 +152,18 @@ export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput }) {
                     ))}
                 </TableBody>
             </Table>
+        </CardContent>
+      </Card>
+      
+       <Card>
+        <CardHeader className="flex flex-row items-center gap-2">
+            <UserCheck className="h-6 w-6 text-primary" />
+            <CardTitle className="font-headline">Key Influencers</CardTitle>
+        </CardHeader>
+        <CardContent>
+            <div className="flex flex-wrap gap-2">
+                 {data.keyInfluencers?.map((item, i) => <Badge key={i} variant="outline">{item}</Badge>)}
+            </div>
         </CardContent>
       </Card>
     </div>
