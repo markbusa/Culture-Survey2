@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useMemo, useActionState } from 'react';
-import { getAllSurveySubmissions } from "@/lib/data";
+import { sampleSubmissions } from "@/lib/sample-submissions";
 import {
   Select,
   SelectContent,
@@ -52,18 +52,15 @@ export default function AiAnalysisPage() {
     surveyName: "all",
   });
   const [prompt, setPrompt] = useState('Summarize the key themes and overall sentiment.');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [state, formAction, isPending] = useActionState(analyzeCommentsAction, {});
 
   React.useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true);
-      const fetchedSubmissions = await getAllSurveySubmissions(true) as Submission[];
-      setSubmissions(fetchedSubmissions);
-      setIsLoading(false);
-    };
-    fetchData();
+    // Using sample data instead of fetching from Firestore
+    setIsLoading(true);
+    setSubmissions(sampleSubmissions as Submission[]);
+    setIsLoading(false);
   }, []);
 
   const handleFilterChange = (
