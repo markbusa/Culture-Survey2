@@ -3,6 +3,7 @@
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
 import { generateReport, GenerateReportInput } from '@/ai/flows/generate-report'
+import { generateFullReport, GenerateFullReportInput } from '@/ai/flows/generate-full-report';
 import { z } from 'zod'
 import { db } from './firebase';
 import { collection, addDoc, serverTimestamp, setDoc, doc } from 'firebase/firestore';
@@ -37,6 +38,20 @@ export async function analyzeCommentsAction(prevState: any, formData: FormData) 
     }
   }
 }
+
+export async function generateFullReportAction(input: GenerateFullReportInput) {
+    try {
+        const result = await generateFullReport(input);
+        return { data: result };
+    } catch (e) {
+        console.error(e);
+        const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred during full report generation.';
+        return {
+            error: errorMessage,
+        };
+    }
+}
+
 
 export async function submitSurveyAction(data: any) {
     // The schema is now generated on the client, so we trust the shape of the data.
