@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -106,6 +107,7 @@ const generateFullReportPrompt = ai.definePrompt({
   name: 'generateFullReportPrompt',
   input: {schema: GenerateFullReportInputSchema},
   output: {schema: GenerateFullReportOutputSchema},
+  model: 'gemini-pro',
   prompt: `Objective:
 Analyze the provided data entries, which include quantitative survey results (e.g., percentages, ratings) and qualitative employee feedback (e.g., interview transcripts, open-ended comments), to generate a comprehensive, in-depth, and actionable culture audit report. The final output must be a strategic document, transforming raw data into a clear narrative with actionable insights, structured precisely as follows.
 
