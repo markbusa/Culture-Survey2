@@ -10,10 +10,22 @@ import { format } from "date-fns";
 // In a real app, you would fetch this from your database
 const getAssumedTotalUsers = () => 500;
 
-export async function getSurveyResponseRate() {
-  const surveysCollection = collection(db, 'surveys');
-  const surveySnapshot = await getDocs(surveysCollection);
-  const completedCount = surveySnapshot.size;
+export async function getSurveyResponseRate(submissions?: any[]) {
+  const completedCount = submissions?.length ?? 0;
+  
+  if (completedCount === 0) {
+      const surveysCollection = collection(db, 'surveys');
+      const surveySnapshot = await getDocs(surveysCollection);
+      const dbCount = surveySnapshot.size;
+      const totalUsers = getAssumedTotalUsers();
+      const pendingCount = totalUsers - dbCount;
+
+      return [
+        { name: 'Completed', value: dbCount, fill: 'var(--color-chart-1)' },
+        { name: 'Pending', value: pendingCount > 0 ? pendingCount : 0, fill: 'hsl(var(--muted))' },
+      ];
+  }
+  
   const totalUsers = getAssumedTotalUsers();
   const pendingCount = totalUsers - completedCount;
 
@@ -31,12 +43,9 @@ const getDepartments = (surveys: any[]) => {
     return uniqueDepartments.map(d => ({id: d, name: d}));
 };
 
-export async function getEngagementByDepartment() {
-    const surveysCollection = collection(db, 'surveys');
-    const surveySnapshot = await getDocs(surveysCollection);
-    const surveys = surveySnapshot.docs.map(doc => doc.data());
+export async function getEngagementByDepartment(submissions?: any[]) {
+    const surveys = submissions && submissions.length > 0 ? submissions : await getAllSurveySubmissions(true);
     const departments = getDepartments(surveys);
-
 
     // This is a simplified engagement calculation. 
     // A real implementation would have a more complex logic based on specific questions.
@@ -76,7 +85,7 @@ export async function getEngagementByDepartment() {
     return engagementData;
 }
 
-export async function getSatisfactionTrends() {
+export async function getSatisfactionTrends(submissions?: any[]) {
   // This is a placeholder as historical trend data is not available from the survey.
   // A real implementation would require snapshotting data over time.
   return [
@@ -90,10 +99,12 @@ export async function getSatisfactionTrends() {
 }
 
 
-export async function getSentimentOverTime() {
-    const surveysCollection = collection(db, 'surveys');
-    const surveySnapshot = await getDocs(surveysCollection);
-    if (surveySnapshot.empty) {
+export async function getSentimentOverTime(submissions?: any[]) {
+    const surveys = submissions && submissions.length > 0 
+        ? submissions.map(s => ({ ...s, submittedAt: s.rawSubmittedAt || new Date(s.submittedAt) }))
+        : await getAllSurveySubmissions(true);
+
+    if (surveys.length === 0) {
         return [
             { date: "2023-01-01", positive: 60, neutral: 30, negative: 10 },
             { date: "2023-02-01", positive: 65, neutral: 25, negative: 10 },
@@ -103,10 +114,6 @@ export async function getSentimentOverTime() {
             { date: "2023-06-01", positive: 78, neutral: 17, negative: 5 },
         ];
     }
-    const surveys = surveySnapshot.docs.map(doc => ({
-        ...doc.data(),
-        submittedAt: doc.data().submittedAt.toDate() 
-    }));
 
     const sixMonthsAgo = new Date();
     sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
@@ -171,10 +178,11 @@ const getClassification = (score: number) => {
     return { label: 'Dysfunctionally Counter Productive', variant: 'destructive' };
 };
 
-export async function getPillarScores() {
-    const surveysCollection = collection(db, 'surveys');
-    const surveySnapshot = await getDocs(surveysCollection);
-    const surveys = surveySnapshot.docs.map(doc => doc.data().answers);
+export async function getPillarScores(submissions?: any[]) {
+    const surveys = (submissions && submissions.length > 0 
+        ? submissions 
+        : await getAllSurveySubmissions(true)
+    ).map(s => s.answers);
 
     if (surveys.length === 0) {
         return staticSurveyPillars.map(p => ({
@@ -381,5 +389,3 @@ export async function getGeneratedReports() {
         };
     });
 }
-
-    
