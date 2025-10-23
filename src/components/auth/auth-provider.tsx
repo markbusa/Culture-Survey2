@@ -24,41 +24,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Set a timeout to handle cases where Firebase auth takes too long or fails silently.
-    const authTimeout = setTimeout(() => {
-        if (loading) {
-            console.warn("Auth state check timed out. Forcing loading to finish.");
-            setLoading(false);
-        }
-    }, 5000); // 5-second timeout
-
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      clearTimeout(authTimeout); // Clear the timeout if auth responds in time
       setUser(currentUser);
       setLoading(false);
     });
 
-    return () => {
-        unsubscribe();
-        clearTimeout(authTimeout);
-    }
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (loading) return; // Don't do anything until auth state is confirmed
+    if (loading) return;
 
     const isAuthPage = pathname === '/login';
+    const isDashboardPage = pathname.startsWith('/dashboard');
 
-    if (!user && !isAuthPage) {
+    if (!user && isDashboardPage) {
       router.push('/login');
     } else if (user && isAuthPage) {
       router.push('/dashboard');
     }
   }, [user, loading, pathname, router]);
 
-  const shouldShowLoader = loading || (user && pathname === '/login') || (!user && pathname !== '/login');
-
-  if (shouldShowLoader) {
+  if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -66,7 +53,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }
   
-  return <AuthContext.Provider value={{ user, loading }}>{children}</AuthContext.Provider>;
+  // If we are on a public page or the user is authenticated, show children
+  if (pathname === '/login' || user) {
+     return <AuthContext.Provider value={{ user, loading }}>{children}</AuthContext.Provider>;
+  }
+
+  // If no user and not on a public page, show loader during redirect
+  return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+  );
 }
 
 export const useAuth = () => {
