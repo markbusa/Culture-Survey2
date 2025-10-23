@@ -36,9 +36,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (loading) return;
 
     const isAuthPage = pathname === '/login';
-    const isDashboardPage = pathname.startsWith('/dashboard');
+    const isPublicPage = isAuthPage; // Add other public pages if any
 
-    if (!user && isDashboardPage) {
+    if (!user && !isPublicPage) {
       router.push('/login');
     } else if (user && isAuthPage) {
       router.push('/dashboard');
@@ -52,18 +52,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  
-  // If we are on a public page or the user is authenticated, show children
-  if (pathname === '/login' || user) {
-     return <AuthContext.Provider value={{ user, loading }}>{children}</AuthContext.Provider>;
-  }
 
-  // If no user and not on a public page, show loader during redirect
-  return (
+  const isPublicPage = pathname === '/login';
+  
+  if (!user && !isPublicPage) {
+     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
-  );
+    );
+  }
+
+  return <AuthContext.Provider value={{ user, loading }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => {
