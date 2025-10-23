@@ -72,6 +72,7 @@ const analyzeCommentsPrompt = ai.definePrompt({
   name: 'analyzeCommentsPrompt',
   input: {schema: AnalyzeCommentsInputSchema},
   output: {schema: AnalyzeCommentsOutputSchema},
+  model: 'gemini-1.5-flash',
   prompt: `Objective:
 Analyze the provided data entries, which include quantitative survey results (e.g., percentages, ratings) and qualitative employee feedback (e.g., interview transcripts, open-ended comments), to generate a comprehensive and in-depth culture audit report. The report must be structured precisely according to the format below, transforming raw data into actionable strategic insights.
 
