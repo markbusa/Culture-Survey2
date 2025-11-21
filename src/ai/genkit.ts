@@ -1,6 +1,7 @@
 import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/googleai';
+import { googleAI, gemini } from '@genkit-ai/googleai';
+
 
 export const ai = genkit({
-  plugins: [googleAI()],
+  plugins: [googleAI({ models: gemini('gemini-2.5-flash') })],
 });
