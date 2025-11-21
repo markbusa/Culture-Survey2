@@ -191,7 +191,7 @@ const generateFullReportFlow = ai.defineFlow(
     outputSchema: GenerateFullReportOutputSchema,
   },
   async input => {
-    const {output} = await generateFullReportPrompt(input);
+    const {output} = await generateFullReportPrompt(input, { model: 'gemini-pro' });
     return output!;
   }
 );

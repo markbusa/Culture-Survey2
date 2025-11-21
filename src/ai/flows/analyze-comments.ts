@@ -133,7 +133,7 @@ const analyzeCommentsFlow = ai.defineFlow(
     outputSchema: AnalyzeCommentsOutputSchema,
   },
   async input => {
-    const {output} = await analyzeCommentsPrompt(input);
+    const {output} = await analyzeCommentsPrompt(input, { model: 'gemini-pro' });
     return output!;
   }
 );
