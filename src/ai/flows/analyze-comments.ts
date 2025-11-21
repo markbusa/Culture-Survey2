@@ -73,7 +73,6 @@ const analyzeCommentsPrompt = ai.definePrompt({
   name: 'analyzeCommentsPrompt',
   input: {schema: AnalyzeCommentsInputSchema},
   output: {schema: AnalyzeCommentsOutputSchema},
-  model: 'gemini-pro',
   prompt: `Objective:
 Analyze the provided data entries, which include quantitative survey results (e.g., percentages, ratings) and qualitative employee feedback (e.g., interview transcripts, open-ended comments), to generate a comprehensive and in-depth culture audit report. The report must be structured precisely according to the format below, transforming raw data into actionable strategic insights.
 
@@ -112,7 +111,7 @@ Create a section that highlights the positive aspects of the organization's cult
 Identify and list the primary obstacles that could prevent the successful implementation of the recommended changes. Categorize these roadblocks (e.g., "Executive Inaction," "HR Constraints," "Internal Politics").
 
 7. Summary of Employee Wishes:
-Conclude the report with a categorized summary of the most frequent suggestions and desires expressed by employees. This must be presented as a table with the following columns: "Category," "Frequency (%)", and "Feedback/Suggestions."
+Conclude the report with a categorized summary of the most frequent suggestions and desires expressed by employees. This must be presented as a table with the following columns: "Category," "Frequency (%)", "Feedback/Suggestions."
 
 8. Key Influencers:
 Based on the data, identify a list of individuals or roles that employees frequently mention as being influential or having the potential to drive change within the organization.
