@@ -1,8 +1,8 @@
 
 "use client";
 
-import React, { useState, useMemo, useActionState } from 'react';
-import { sampleSubmissions } from "@/lib/sample-submissions";
+import React, { useState, useMemo, useActionState, useEffect } from 'react';
+import { getAllSurveySubmissions } from "@/lib/data";
 import {
   Select,
   SelectContent,
@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from '@/components/ui/input';
-import { Search } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
 import { analyzeCommentsAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -56,11 +56,14 @@ export default function AiAnalysisPage() {
 
   const [state, formAction, isPending] = useActionState(analyzeCommentsAction, {});
 
-  React.useEffect(() => {
-    // Using sample data instead of fetching from Firestore
-    setIsLoading(true);
-    setSubmissions(sampleSubmissions as Submission[]);
-    setIsLoading(false);
+  useEffect(() => {
+    const fetchSubmissions = async () => {
+        setIsLoading(true);
+        const fetchedSubmissions = await getAllSurveySubmissions(true);
+        setSubmissions(fetchedSubmissions as Submission[]);
+        setIsLoading(false);
+    }
+    fetchSubmissions();
   }, []);
 
   const handleFilterChange = (
@@ -71,6 +74,7 @@ export default function AiAnalysisPage() {
   };
 
   const filteredSubmissions = useMemo(() => {
+    if (isLoading) return [];
     return submissions.filter((submission) => {
       const nameMatch = submission.intervieweeName
         .toLowerCase()
@@ -84,7 +88,7 @@ export default function AiAnalysisPage() {
         filters.surveyName === "all" || submission.templateName === filters.surveyName;
       return nameMatch && departmentMatch && locationMatch && surveyNameMatch;
     });
-  }, [submissions, filters]);
+  }, [submissions, filters, isLoading]);
   
   const departments = useMemo(
     () => [...new Set(submissions.map((s) => s.department).filter(Boolean))],
@@ -98,6 +102,15 @@ export default function AiAnalysisPage() {
     () => [...new Set(submissions.map((s) => s.templateName).filter(Boolean))],
     [submissions]
   );
+
+  if (isLoading) {
+    return (
+         <div className="flex h-full w-full items-center justify-center p-8">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="ml-2 text-muted-foreground">Loading submissions...</p>
+        </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -197,7 +210,7 @@ export default function AiAnalysisPage() {
                     />
                 </div>
                 <div className="flex justify-end">
-                    <Button type="submit" variant="accent" disabled={isPending || isLoading}>
+                    <Button type="submit" variant="accent" disabled={isPending || isLoading || filteredSubmissions.length === 0}>
                         {isPending ? 'Analyzing...' : 'Run Analysis'}
                         {isPending && <Bot className="ml-2 h-4 w-4 animate-spin" />}
                     </Button>
@@ -216,6 +229,14 @@ export default function AiAnalysisPage() {
       )}
       
       {state?.data && !isPending && <AnalysisResults data={state.data} rawSubmissions={JSON.stringify(filteredSubmissions)} prompt={prompt} filters={filters}/>}
+
+      {!isPending && !state?.data && !state?.error && filteredSubmissions.length === 0 && (
+          <Card>
+              <CardContent className="p-6 text-center text-muted-foreground">
+                  No survey submissions match your current filters.
+              </CardContent>
+          </Card>
+      )}
     </div>
   );
 }
