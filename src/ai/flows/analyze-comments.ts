@@ -97,7 +97,7 @@ export const analyzeComments = ai.defineFlow(
     outputSchema: AnalyzeCommentsOutputSchema,
   },
   async (input) => {
-    const { output } = await analyzeCommentsPrompt(input);
+    const { output } = await analyzeCommentsPrompt(input, { model: 'gemini-pro' });
 
     if (!output) {
       throw new Error('Failed to analyze comments: No output received from model.');

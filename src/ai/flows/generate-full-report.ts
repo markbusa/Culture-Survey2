@@ -143,7 +143,7 @@ export const generateFullReport = ai.defineFlow(
   },
   async (input) => {
     // Using 'gemini-1.5-flash' as the model. Adjust if you have a specific alias in genkit.ts
-    const { output } = await generateFullReportPrompt(input);
+    const { output } = await generateFullReportPrompt(input, { model: 'gemini-pro' });
     
     if (!output) {
       throw new Error('Failed to generate report: No output received from model.');
