@@ -23,9 +23,9 @@ export function RecentSurveyCard({ survey }: { survey: any }) {
 
     const cadreSummary = useMemo(() => {
         if (!analysis.cadreCounts) return [];
-        const sortedCadres = Object.entries(analysis.cadreCounts).sort(([, a], [, b]) => b - a);
+        const sortedCadres = Object.entries(analysis.cadreCounts).sort(([, a], [, b]) => (b as number) - (a as number));
         const top2 = sortedCadres.slice(0, 2);
-        const othersCount = sortedCadres.slice(2).reduce((acc, [, count]) => acc + count, 0);
+        const othersCount = sortedCadres.slice(2).reduce((acc, [, count]) => acc + (count as number), 0);
         
         const summary = top2.map(([name, count]) => ({ name, count }));
         if (othersCount > 0) {
@@ -33,6 +33,14 @@ export function RecentSurveyCard({ survey }: { survey: any }) {
         }
         return summary;
     }, [analysis.cadreCounts]);
+
+    const genderSummary = useMemo(() => {
+        if (!analysis.genderCounts || Object.keys(analysis.genderCounts).length === 0) return [];
+        return Object.entries(analysis.genderCounts).map(([gender, count]) => (
+            <span key={gender}><strong className="text-foreground">{count as number}</strong> {gender}</span>
+        ));
+    }, [analysis.genderCounts]);
+
 
     return (
         <Card className="flex flex-col">
@@ -51,19 +59,19 @@ export function RecentSurveyCard({ survey }: { survey: any }) {
                 <div className="space-y-2">
                     <h4 className="font-semibold text-sm flex items-center gap-2"><PersonStanding className="h-4 w-4 text-primary" /> Demographics</h4>
                     <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                        {analysis.genderCounts && Object.keys(analysis.genderCounts).length > 0 ? (
+                        {genderSummary.length > 0 ? (
                              <div className="flex items-center gap-2">
-                                {Object.entries(analysis.genderCounts).map(([gender, count]) => (
-                                    <span key={gender}><strong className="text-foreground">{count as number}</strong> {gender}</span>
-                                )).reduce((prev, curr) => [prev, '·', curr] as any)}
+                                {genderSummary.reduce((prev, curr) => [prev, '·', curr] as any)}
                             </div>
                         ) : <p>No gender data</p>}
 
-                        <div className="flex items-center gap-2">
-                            {cadreSummary.map(({name, count}) => (
-                                <span key={name}><strong className="text-foreground">{count}</strong> {name}</span>
-                            )).reduce((prev, curr) => [prev, '·', curr] as any)}
-                        </div>
+                        {cadreSummary.length > 0 && (
+                            <div className="flex items-center gap-2">
+                                {cadreSummary.map(({name, count}) => (
+                                    <span key={name}><strong className="text-foreground">{count as number}</strong> {name}</span>
+                                )).reduce((prev, curr) => [prev, '·', curr] as any)}
+                            </div>
+                        )}
                     </div>
                 </div>
 
