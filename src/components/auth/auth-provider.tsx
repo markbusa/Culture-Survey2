@@ -32,31 +32,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
+  const isPublicPage = pathname === '/login';
+  const isAuthPage = pathname.startsWith('/dashboard') || pathname === '/';
+
   useEffect(() => {
     if (loading) return;
 
-    const isAuthPage = pathname === '/login';
-    const isPublicPage = isAuthPage; // Add other public pages if any
-
     if (!user && !isPublicPage) {
       router.push('/login');
-    } else if (user && isAuthPage) {
+    } else if (user && (isPublicPage || pathname === '/')) {
       router.push('/dashboard');
     }
-  }, [user, loading, pathname, router]);
+  }, [user, loading, pathname, router, isPublicPage]);
 
-  if (loading) {
+  if (loading || (!user && !isPublicPage)) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  const isPublicPage = pathname === '/login';
-  
-  if (!user && !isPublicPage) {
-     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
       </div>
