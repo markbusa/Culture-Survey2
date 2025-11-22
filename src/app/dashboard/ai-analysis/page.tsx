@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useMemo, useActionState, useEffect } from 'react';
-import { getAllSurveySubmissions, getSurveyTemplates } from "@/lib/data";
+import { getAllSurveySubmissions } from "@/lib/data";
 import {
   Select,
   SelectContent,
@@ -33,11 +33,6 @@ type Submission = {
   templateId: string;
 };
 
-type Template = {
-  id: string;
-  name: string;
-};
-
 const LoadingSkeleton = () => (
     <div className="space-y-6">
         <Card>
@@ -50,7 +45,6 @@ const LoadingSkeleton = () => (
 
 export default function AiAnalysisPage() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
-  const [templates, setTemplates] = useState<Template[]>([]);
   const [filters, setFilters] = useState({
     name: "",
     department: "all",
@@ -65,12 +59,8 @@ export default function AiAnalysisPage() {
   useEffect(() => {
     const fetchData = async () => {
         setIsLoading(true);
-        const [fetchedSubmissions, fetchedTemplates] = await Promise.all([
-            getAllSurveySubmissions(true),
-            getSurveyTemplates(),
-        ]);
+        const fetchedSubmissions = await getAllSurveySubmissions(true);
         setSubmissions(fetchedSubmissions as Submission[]);
-        setTemplates(fetchedTemplates as Template[]);
         setIsLoading(false);
     }
     fetchData();
@@ -109,8 +99,8 @@ export default function AiAnalysisPage() {
     [submissions]
   );
   const surveyNames = useMemo(
-    () => [...new Set(templates.map((t) => t.name).filter(Boolean))],
-    [templates]
+    () => [...new Set(submissions.map((s) => s.templateName).filter(Boolean))],
+    [submissions]
   );
 
   if (isLoading) {
