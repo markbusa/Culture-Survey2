@@ -1,7 +1,11 @@
-import {genkit} from 'genkit';
-import { googleAI, gemini } from '@genkit-ai/googleai';
 
+import { genkit } from 'genkit';
+import { googleAI, gemini15Flash } from '@genkit-ai/googleai';
 
 export const ai = genkit({
-  plugins: [googleAI({ models: gemini('gemini-2.5-flash') })],
+  plugins: [
+    googleAI(), 
+  ],
+  // Set the default model for the instance
+  model: gemini15Flash, 
 });
