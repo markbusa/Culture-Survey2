@@ -1,33 +1,49 @@
 
-import { getAllSurveySubmissions } from "@/lib/data";
-import { getEngagementByDepartment, getSurveyResponseRate, getSatisfactionTrends, getSentimentOverTime, getPillarScores } from "@/lib/data";
-import { DashboardClient } from "@/components/dashboard/dashboard-client";
+import { getRecentSurveysWithSubmissions } from "@/lib/data";
+import { RecentSurveyCard } from "@/components/dashboard/recent-survey-card";
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardHeader, 
+  CardTitle 
+} from "@/components/ui/card";
 
 export default async function DashboardPage() {
-    // Fetch all submissions once to avoid multiple database reads
-    const allSubmissions = await getAllSurveySubmissions(true);
+    const recentSurveys = await getRecentSurveysWithSubmissions(4);
 
-    const [
-        engagementByDepartmentData,
-        responseRateData,
-        satisfactionTrendsData,
-        sentimentOverTimeData,
-        pillarScores,
-    ] = await Promise.all([
-        getEngagementByDepartment(allSubmissions),
-        getSurveyResponseRate(allSubmissions),
-        getSatisfactionTrends(allSubmissions),
-        getSentimentOverTime(allSubmissions),
-        getPillarScores(allSubmissions),
-    ]);
-
-  return (
-    <DashboardClient
-      engagementByDepartmentData={engagementByDepartmentData}
-      responseRateData={responseRateData}
-      satisfactionTrendsData={satisfactionTrendsData}
-      sentimentOverTimeData={sentimentOverTimeData}
-      pillarScores={pillarScores}
-    />
-  );
+    return (
+        <div className="flex flex-col gap-6">
+            <div>
+                <h2 className="font-headline text-3xl font-semibold tracking-tight">
+                    Culture Dashboard
+                </h2>
+                <p className="text-muted-foreground">
+                    An overview of your organization's most recent surveys.
+                </p>
+            </div>
+            {recentSurveys.length > 0 ? (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    {recentSurveys.map((survey) => (
+                        <RecentSurveyCard key={survey.id} survey={survey} />
+                    ))}
+                </div>
+            ) : (
+                <Card className="mt-4">
+                    <CardHeader>
+                        <CardTitle>No Surveys Found</CardTitle>
+                        <CardDescription>
+                            There are no survey submissions yet. Once you collect some data, you'll see an overview here.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">
+                            You can start by taking a survey from the 'Survey' section in the sidebar.
+                        </p>
+                    </CardContent>
+                </Card>
+            )}
+        </div>
+    );
 }
+

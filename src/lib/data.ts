@@ -1,3 +1,4 @@
+
 import { collection, getDocs, orderBy, query, doc, getDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { chartConfig } from './placeholder-data';
@@ -240,6 +241,7 @@ export async function getAllSurveySubmissions(includeAnswers = false) {
             location: data.location || 'N/A',
             submittedAt: submittedAtDate ? format(new Date(submittedAtDate.toUTCString()), "PPP p") : null,
             templateName: data.templateName || 'N/A',
+            templateId: data.templateId || 'N/A',
         };
         if (includeAnswers) {
             submission.answers = data.answers || {};
@@ -385,6 +387,88 @@ export async function getGeneratedReports() {
             type: type,
             reportData: data.reportData,
             format: data.format,
+        };
+    });
+}
+
+// New function for the dashboard
+export async function getRecentSurveysWithSubmissions(limit: number) {
+    const allSubmissions = await getAllSurveySubmissions(true);
+    if (allSubmissions.length === 0) {
+        return [];
+    }
+
+    const submissionsByTemplate: { [key: string]: any[] } = {};
+    allSubmissions.forEach(sub => {
+        if (!submissionsByTemplate[sub.templateId]) {
+            submissionsByTemplate[sub.templateId] = [];
+        }
+        submissionsByTemplate[sub.templateId].push(sub);
+    });
+
+    const recentSurveys = Object.keys(submissionsByTemplate)
+        .map(templateId => {
+            const submissions = submissionsByTemplate[templateId];
+            const latestSubmission = submissions.reduce((latest, current) => {
+                return latest.rawSubmittedAt > current.rawSubmittedAt ? latest : current;
+            });
+            return {
+                id: templateId,
+                name: latestSubmission.templateName,
+                latestSubmissionDate: latestSubmission.rawSubmittedAt,
+                submissions: submissions,
+            };
+        })
+        .sort((a, b) => b.latestSubmissionDate.getTime() - a.latestSubmissionDate.getTime())
+        .slice(0, limit);
+
+    return recentSurveys.map(survey => {
+        const { submissions } = survey;
+        const entryCount = submissions.length;
+
+        const genderCounts = submissions.reduce((acc, sub) => {
+            const gender = sub.answers?.gender; // Assuming 'gender' is an answer id
+            if (gender) {
+                acc[gender] = (acc[gender] || 0) + 1;
+            }
+            return acc;
+        }, {} as Record<string, number>);
+
+        const cadreCounts = submissions.reduce((acc, sub) => {
+            const cadre = sub.answers?.cadre;
+            if (cadre) {
+                acc[cadre] = (acc[cadre] || 0) + 1;
+            }
+            return acc;
+        }, {} as Record<string, number>);
+
+        const pillarScores = staticSurveyPillars.map(pillar => {
+            let totalScore = 0;
+            let questionCount = 0;
+            submissions.forEach(sub => {
+                pillar.questions.forEach(q => {
+                    if (q.type === 'scale' && sub.answers[q.id]) {
+                        const score = parseInt(sub.answers[q.id], 10);
+                        if (!isNaN(score)) {
+                            totalScore += score;
+                            questionCount++;
+                        }
+                    }
+                });
+            });
+            const averageScore = questionCount > 0 ? (totalScore / questionCount / 5) * 100 : 0;
+            return { group: pillar.title, sentiment: Math.round(averageScore) };
+        });
+
+
+        return {
+            ...survey,
+            analysis: {
+                entryCount,
+                genderCounts,
+                cadreCounts,
+                sentimentByPillar: pillarScores
+            }
         };
     });
 }

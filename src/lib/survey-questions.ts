@@ -1,4 +1,5 @@
 
+
 export type SurveyQuestion = {
   id: string;
   text: string;
@@ -89,6 +90,17 @@ export const interviewerCommentQuestion: SurveyQuestion = {
 
 
 export const demographicQuestions: SurveyQuestion[] = [
+    {
+        id: 'gender',
+        text: 'Gender',
+        type: 'radio',
+        options: [
+            { value: 'Male', label: 'Male' },
+            { value: 'Female', label: 'Female' },
+            { value: 'Other', label: 'Other' },
+            { value: 'Prefer not to say', label: 'Prefer not to say' },
+        ]
+    },
   {
     id: 'ageRange',
     text: 'Age Range',
@@ -1127,7 +1139,11 @@ export const surveyPillars: SurveyPillar[] = [
             text: "Does your team lead allow you to disagree or express differences in opinions?",
             type: "scale",
             options: [
-                { value: "1", label: "Absolutely not" }, { value: "2", label: "Rarely" }, { value: "3", label: "Sometimes" }, { value: "4", label: "Yes they do" }, { value: "5", label: "Most definitely" },
+                { value: "1", label: "Absolutely not" },
+                { value: "2", label: "Rarely" },
+                { value: "3", label: "Sometimes" },
+                { value: "4", label: "Yes they do" },
+                { value: "5", label: "Most definitely" },
             ],
             scale: { minLabel: "Absolutely not", maxLabel: "Most definitely" },
         },
