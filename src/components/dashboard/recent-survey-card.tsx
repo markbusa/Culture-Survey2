@@ -9,13 +9,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { Users, Calendar, BarChart, PersonStanding, FileText } from "lucide-react"
+import { Users, Calendar, PersonStanding, FileText } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 import Link from "next/link"
-import { HeatmapChart } from "../ai/sentiment-heatmap-chart"
 import { useMemo } from "react"
 
 export function RecentSurveyCard({ survey }: { survey: any }) {
@@ -56,12 +54,14 @@ export function RecentSurveyCard({ survey }: { survey: any }) {
                     <span>{analysis.entryCount} Entries</span>
                 </div>
                 
+                <Separator />
+
                 <div className="space-y-2">
                     <h4 className="font-semibold text-sm flex items-center gap-2"><PersonStanding className="h-4 w-4 text-primary" /> Demographics</h4>
                     <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                         {genderSummary.length > 0 ? (
                              <div className="flex items-center gap-2">
-                                {genderSummary.reduce((prev, curr) => [prev, '·', curr] as any)}
+                                {genderSummary.reduce((prev: any, curr: any) => [prev, '·', curr])}
                             </div>
                         ) : <p>No gender data</p>}
 
@@ -69,17 +69,10 @@ export function RecentSurveyCard({ survey }: { survey: any }) {
                             <div className="flex items-center gap-2">
                                 {cadreSummary.map(({name, count}) => (
                                     <span key={name}><strong className="text-foreground">{count as number}</strong> {name}</span>
-                                )).reduce((prev, curr) => [prev, '·', curr] as any)}
+                                )).reduce((prev: any, curr: any) => [prev, '·', curr])}
                             </div>
                         )}
                     </div>
-                </div>
-
-                <Separator />
-                
-                <div className="space-y-2">
-                    <h4 className="font-semibold text-sm flex items-center gap-2"><BarChart className="h-4 w-4 text-primary" /> Sentiment by Pillar</h4>
-                    <HeatmapChart data={analysis.sentimentByPillar} />
                 </div>
 
             </CardContent>
