@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useMemo, useActionState, useEffect } from 'react';
-import { getAllSurveySubmissions } from "@/lib/data";
+import { getAllSurveySubmissions, getSurveyTemplates } from "@/lib/data";
 import {
   Select,
   SelectContent,
@@ -30,7 +30,12 @@ type Submission = {
   submittedAt: string | null;
   rawSubmittedAt: Date | null;
   templateName: string;
-  answers: Record<string, any>;
+  templateId: string;
+};
+
+type Template = {
+  id: string;
+  name: string;
 };
 
 const LoadingSkeleton = () => (
@@ -45,6 +50,7 @@ const LoadingSkeleton = () => (
 
 export default function AiAnalysisPage() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [templates, setTemplates] = useState<Template[]>([]);
   const [filters, setFilters] = useState({
     name: "",
     department: "all",
@@ -52,18 +58,22 @@ export default function AiAnalysisPage() {
     surveyName: "all",
   });
   const [prompt, setPrompt] = useState('Summarize the key themes and overall sentiment.');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [state, formAction, isPending] = useActionState(analyzeCommentsAction, {});
 
   useEffect(() => {
-    const fetchSubmissions = async () => {
+    const fetchData = async () => {
         setIsLoading(true);
-        const fetchedSubmissions = await getAllSurveySubmissions(true);
+        const [fetchedSubmissions, fetchedTemplates] = await Promise.all([
+            getAllSurveySubmissions(true),
+            getSurveyTemplates(),
+        ]);
         setSubmissions(fetchedSubmissions as Submission[]);
+        setTemplates(fetchedTemplates as Template[]);
         setIsLoading(false);
     }
-    fetchSubmissions();
+    fetchData();
   }, []);
 
   const handleFilterChange = (
@@ -99,8 +109,8 @@ export default function AiAnalysisPage() {
     [submissions]
   );
   const surveyNames = useMemo(
-    () => [...new Set(submissions.map((s) => s.templateName).filter(Boolean))],
-    [submissions]
+    () => [...new Set(templates.map((t) => t.name).filter(Boolean))],
+    [templates]
   );
 
   if (isLoading) {
@@ -233,7 +243,7 @@ export default function AiAnalysisPage() {
       {!isPending && !state?.data && !state?.error && filteredSubmissions.length === 0 && (
           <Card>
               <CardContent className="p-6 text-center text-muted-foreground">
-                  No survey submissions match your current filters.
+                  No survey submissions match your current filters. Select a survey and other criteria to begin.
               </CardContent>
           </Card>
       )}
