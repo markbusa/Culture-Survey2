@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -346,7 +345,7 @@ export function SurveyBuilder() {
                     title: "Survey Saved!",
                     description: `The survey "${survey.name}" has been saved successfully.`,
                 });
-                router.push('/dashboard/survey/templates');
+                router.push('/dashboard/survey/surveys');
             }
         } catch (e) {
              const errorMessage = e instanceof Error ? e.message : "An unexpected error occurred.";
@@ -369,7 +368,7 @@ export function SurveyBuilder() {
         <div className="space-y-8">
             <Card>
                 <CardHeader>
-                    <CardTitle>Create a New Survey Template</CardTitle>
+                    <CardTitle>Create a New Survey</CardTitle>
                     <CardDescription>
                         Build a new culture audit by defining metadata, pillars, and questions.
                     </CardDescription>
@@ -409,7 +408,7 @@ export function SurveyBuilder() {
                     <Plus className="mr-2 h-4 w-4" /> Add Pillar
                 </Button>
                 <Button variant="accent" size="lg" onClick={handleSaveSurvey} disabled={isSaving}>
-                    {isSaving ? 'Saving...' : 'Save Survey Template'}
+                    {isSaving ? 'Saving...' : 'Save Survey'}
                 </Button>
             </div>
         </div>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -67,15 +66,15 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-            <CardTitle>Survey Templates</CardTitle>
+            <CardTitle>Surveys</CardTitle>
             <CardDescription>
-            Manage your saved survey templates. Launch a new audit or edit an existing template.
+            Manage your saved surveys. Launch a new audit or edit an existing survey.
             </CardDescription>
         </div>
         {role === 'super-admin' && (
             <Button onClick={() => router.push('/dashboard/survey/new')}>
                 <Plus className="mr-2 h-4 w-4" />
-                Create New Template
+                Create New Survey
             </Button>
         )}
       </CardHeader>
@@ -83,7 +82,7 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Template Name</TableHead>
+              <TableHead>Survey Name</TableHead>
               <TableHead>Pillars</TableHead>
               <TableHead>Questions</TableHead>
               <TableHead>Date Created</TableHead>
@@ -141,7 +140,7 @@ export function SurveyTemplatesClient({ templates }: SurveyTemplatesClientProps)
                   colSpan={5}
                   className="py-10 text-center text-muted-foreground"
                 >
-                  You haven't created any survey templates yet. <br/>
+                  You haven't created any surveys yet. <br/>
                   {role === 'super-admin' && "Click the button above to get started."}
                 </TableCell>
               </TableRow>

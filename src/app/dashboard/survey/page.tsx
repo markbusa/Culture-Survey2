@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useEffect } from 'react';
@@ -8,7 +7,7 @@ export default function SurveyRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/dashboard/survey/templates');
+    router.replace('/dashboard/survey/surveys');
   }, [router]);
 
   return null;

@@ -20,8 +20,8 @@ export default function SurveyLayout({
       icon: ClipboardList,
     },
      {
-      href: '/dashboard/survey/templates',
-      label: 'Templates',
+      href: '/dashboard/survey/surveys',
+      label: 'Surveys',
       icon: LayoutList,
     },
     {

@@ -1,4 +1,3 @@
-
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
@@ -158,7 +157,7 @@ export async function saveSurveyTemplateAction(surveyData: any) {
 
   if (!parsed.success) {
     const errorMessages = parsed.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ');
-    console.error("Survey template validation failed:", errorMessages);
+    console.error("Survey validation failed:", errorMessages);
     return {
       error: `Invalid survey data: ${errorMessages}`,
     };
@@ -173,7 +172,7 @@ export async function saveSurveyTemplateAction(surveyData: any) {
   } catch (error) {
     console.error("Error writing document to Firestore: ", error);
     return {
-      error: "There was an error saving your survey template to the database.",
+      error: "There was an error saving your survey to the database.",
     };
   }
 }
@@ -244,5 +243,3 @@ export async function addSuperAdminAction(prevState: any, formData: FormData) {
     return { error: 'An unexpected error occurred while adding the admin.' };
   }
 }
-
-    

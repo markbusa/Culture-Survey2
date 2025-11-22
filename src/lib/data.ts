@@ -1,4 +1,3 @@
-
 import { collection, getDocs, orderBy, query, doc, getDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { chartConfig } from './placeholder-data';
