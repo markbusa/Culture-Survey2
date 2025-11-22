@@ -1,6 +1,4 @@
 
-'use client'
-
 import {
   Card,
   CardContent,
@@ -14,31 +12,30 @@ import { Separator } from "@/components/ui/separator"
 import { Users, Calendar, PersonStanding, FileText } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 import Link from "next/link"
-import { useMemo } from "react"
+
+const reduceWithSeparator = (items: (JSX.Element | string)[]) => {
+    if (!items || items.length === 0) return null;
+    return items.reduce((prev: any, curr: any) => [prev, ' · ', curr]);
+}
 
 export function RecentSurveyCard({ survey }: { survey: any }) {
     const { analysis } = survey;
 
-    const cadreSummary = useMemo(() => {
-        if (!analysis.cadreCounts) return [];
-        const sortedCadres = Object.entries(analysis.cadreCounts).sort(([, a], [, b]) => (b as number) - (a as number));
-        const top2 = sortedCadres.slice(0, 2);
-        const othersCount = sortedCadres.slice(2).reduce((acc, [, count]) => acc + (count as number), 0);
-        
-        const summary = top2.map(([name, count]) => ({ name, count }));
-        if (othersCount > 0) {
-            summary.push({ name: 'Others', count: othersCount });
-        }
-        return summary;
-    }, [analysis.cadreCounts]);
+    const sortedCadres = Object.entries(analysis.cadreCounts).sort(([, a], [, b]) => (b as number) - (a as number));
+    const top2Cadres = sortedCadres.slice(0, 2);
+    const otherCadresCount = sortedCadres.slice(2).reduce((acc, [, count]) => acc + (count as number), 0);
+    
+    const cadreSummaryItems = top2Cadres.map(([name, count]) => (
+        <span key={name}><strong className="text-foreground">{count as number}</strong> {name}</span>
+    ));
 
-    const genderSummary = useMemo(() => {
-        if (!analysis.genderCounts || Object.keys(analysis.genderCounts).length === 0) return [];
-        return Object.entries(analysis.genderCounts).map(([gender, count]) => (
-            <span key={gender}><strong className="text-foreground">{count as number}</strong> {gender}</span>
-        ));
-    }, [analysis.genderCounts]);
+    if (otherCadresCount > 0) {
+        cadreSummaryItems.push(<span key="others"><strong className="text-foreground">{otherCadresCount}</strong> Others</span>);
+    }
 
+    const genderSummaryItems = Object.entries(analysis.genderCounts).map(([gender, count]) => (
+        <span key={gender}><strong className="text-foreground">{count as number}</strong> {gender}</span>
+    ));
 
     return (
         <Card className="flex flex-col">
@@ -58,18 +55,16 @@ export function RecentSurveyCard({ survey }: { survey: any }) {
 
                 <div className="space-y-2">
                     <h4 className="font-semibold text-sm flex items-center gap-2"><PersonStanding className="h-4 w-4 text-primary" /> Demographics</h4>
-                    <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                        {genderSummary.length > 0 ? (
-                             <div className="flex items-center gap-2">
-                                {genderSummary.reduce((prev: any, curr: any) => [prev, '·', curr])}
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                        {genderSummaryItems.length > 0 ? (
+                             <div className="flex items-center gap-1">
+                                {reduceWithSeparator(genderSummaryItems)}
                             </div>
                         ) : <p>No gender data</p>}
 
-                        {cadreSummary.length > 0 && (
-                            <div className="flex items-center gap-2">
-                                {cadreSummary.map(({name, count}) => (
-                                    <span key={name}><strong className="text-foreground">{count as number}</strong> {name}</span>
-                                )).reduce((prev: any, curr: any) => [prev, '·', curr])}
+                        {cadreSummaryItems.length > 0 && (
+                            <div className="flex items-center gap-1">
+                                {reduceWithSeparator(cadreSummaryItems)}
                             </div>
                         )}
                     </div>

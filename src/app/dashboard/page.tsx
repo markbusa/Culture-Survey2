@@ -1,4 +1,5 @@
 
+
 import { getRecentSurveysWithSubmissions } from "@/lib/data";
 import { RecentSurveyCard } from "@/components/dashboard/recent-survey-card";
 import { 
@@ -16,10 +17,10 @@ export default async function DashboardPage() {
         <div className="flex flex-col gap-6">
             <div>
                 <h2 className="font-headline text-3xl font-semibold tracking-tight">
-                    Culture Dashboard
+                    Recent Surveys
                 </h2>
                 <p className="text-muted-foreground">
-                    An overview of your organization's most recent surveys.
+                    An overview of your organization's most recent survey activity.
                 </p>
             </div>
             {recentSurveys.length > 0 ? (
@@ -46,4 +47,3 @@ export default async function DashboardPage() {
         </div>
     );
 }
-
