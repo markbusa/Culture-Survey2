@@ -283,12 +283,7 @@ export async function getSurveyTemplateById(id: string) {
             id: 'default',
             name: 'Default Culture Audit',
             pillars: staticSurveyPillars,
-            metadataFields: [
-                { id: 'organisationName', label: 'Organisation Name', options: [] },
-                { id: 'role', label: 'Role', options: [] },
-                { id: 'department', label: 'Department', options: [] },
-                { id: 'cadre', label: 'Cadre / job level', options: [] },
-            ]
+            metadataFields: defaultMetadataFields
         }
     }
     const templateDocRef = doc(db, 'survey_templates', id);
@@ -303,12 +298,7 @@ export async function getSurveyTemplateById(id: string) {
         id: templateDoc.id,
         name: data.name,
         pillars: data.pillars || [],
-        metadataFields: data.metadataFields || [
-             { id: 'organisationName', label: 'Organisation Name', options: [] },
-             { id: 'role', label: 'Role', options: [] },
-             { id: 'department', label: 'Department', options: [] },
-             { id: 'cadre', label: 'Cadre / job level', options: [] },
-        ]
+        metadataFields: data.metadataFields || defaultMetadataFields
     };
 }
 

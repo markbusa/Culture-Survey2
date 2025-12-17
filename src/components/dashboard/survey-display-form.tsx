@@ -347,8 +347,8 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
           </CardContent>
         </Card>
 
-        <Accordion type="multiple" className="w-full space-y-4" defaultValue={template.pillars.map(p => `item-${p.id}`)}>
-          {template.pillars.map((pillar) => (
+        <Accordion type="multiple" className="w-full space-y-4" defaultValue={(template.pillars || []).map(p => `item-${p.id}`)}>
+          {(template.pillars || []).map((pillar) => (
             <AccordionItem value={`item-${pillar.id}`} key={pillar.id} className="rounded-lg border bg-card px-4 shadow-sm">
               <AccordionTrigger className="text-xl font-headline font-semibold">
                 {pillar.title}

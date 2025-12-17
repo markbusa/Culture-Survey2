@@ -29,9 +29,6 @@ export type MetadataField = {
 
 export const defaultMetadataFields: MetadataField[] = [
     { id: 'organisationName', label: 'Organisation Name', options: [] },
-    { id: 'role', label: 'Role', options: [] },
-    { id: 'department', label: 'Department', options: [] },
-    { id: 'cadre', label: 'Cadre / job level', options: [] },
 ]
 
 export const intervieweeInfoQuestions: SurveyQuestion[] = [
@@ -46,23 +43,8 @@ export const intervieweeInfoQuestions: SurveyQuestion[] = [
     type: 'text',
   },
   {
-    id: 'role',
-    text: 'Role',
-    type: 'text',
-  },
-  {
     id: 'supervisor',
     text: 'Supervisor',
-    type: 'text',
-  },
-    {
-    id: 'department',
-    text: 'Department',
-    type: 'text',
-  },
-  {
-    id: 'cadre',
-    text: 'Cadre / job level',
     type: 'text',
   },
   {
