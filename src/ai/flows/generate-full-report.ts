@@ -143,7 +143,7 @@ export const generateFullReport = ai.defineFlow(
     outputSchema: GenerateFullReportOutputSchema,
   },
   async (input) => {
-    const { output } = await generateFullReportPrompt(input, { model: 'googleai/gemini-1.5-flash' });
+    const { output } = await generateFullReportPrompt(input);
     
     if (!output) {
       throw new Error('Failed to generate report: No output received from model.');
