@@ -1,3 +1,4 @@
+
 'use server'
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
@@ -6,7 +7,8 @@ import { generateFullReport, GenerateFullReportOutput } from '@/ai/flows/generat
 import { generateDocumentReport, GenerateDocumentReportInput } from '@/ai/flows/generate-document-report';
 import { z } from 'zod'
 import { db } from './firebase';
-import { collection, addDoc, serverTimestamp, setDoc, doc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, setDoc, doc, deleteDoc } from 'firebase/firestore';
+import { revalidatePath } from 'next/cache';
 
 const analyzeActionSchema = z.object({
   submissions: z.string(),
@@ -168,6 +170,7 @@ export async function saveSurveyTemplateAction(surveyData: any) {
       ...parsed.data,
       createdAt: serverTimestamp(),
     });
+    revalidatePath('/dashboard/survey/surveys');
     return { success: true, id: docRef.id };
   } catch (error) {
     console.error("Error writing document to Firestore: ", error);
@@ -175,6 +178,23 @@ export async function saveSurveyTemplateAction(surveyData: any) {
       error: "There was an error saving your survey to the database.",
     };
   }
+}
+
+export async function deleteSurveyTemplateAction(templateId: string) {
+    if (!templateId || templateId === 'default') {
+        return { error: 'Invalid or protected template ID.' };
+    }
+
+    try {
+        await deleteDoc(doc(db, 'survey_templates', templateId));
+        revalidatePath('/dashboard/survey/surveys');
+        return { success: 'Survey template deleted successfully.' };
+    } catch (error) {
+        console.error("Error deleting document from Firestore: ", error);
+        return {
+            error: "There was an error deleting the survey from the database.",
+        };
+    }
 }
 
 
