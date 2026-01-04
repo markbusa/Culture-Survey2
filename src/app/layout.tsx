@@ -3,13 +3,12 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { cn } from '@/lib/utils';
-import { PT_Sans, Space_Grotesk } from 'next/font/google';
+import { Inter, Space_Grotesk } from 'next/font/google';
 import { AuthProvider } from '@/components/auth/auth-provider';
 
-const ptSans = PT_Sans({
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-pt-sans',
+  variable: '--font-inter',
   display: 'swap',
 });
 
@@ -32,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn("font-body antialiased", "min-h-screen bg-background font-sans", ptSans.variable, spaceGrotesk.variable)} suppressHydrationWarning>
+      <body className={cn("font-body antialiased", "min-h-screen bg-background font-sans", inter.variable, spaceGrotesk.variable)} suppressHydrationWarning>
         <AuthProvider>
             {children}
             <Toaster />
