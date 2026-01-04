@@ -52,9 +52,7 @@ export function MainNav() {
               <SidebarMenuButton
                 asChild
                 isActive={
-                  pathname.startsWith('/dashboard/survey') 
-                    ? item.href.startsWith('/dashboard/survey') 
-                    : pathname === item.href || (item.href === '/dashboard' && pathname === '/dashboard/overview')
+                  item.href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(item.href)
                 }
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
