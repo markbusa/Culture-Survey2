@@ -15,7 +15,7 @@ const getQuestionById = (pillars: SurveyPillar[], questionId: string): SurveyQue
             if (question.subQuestions) {
                 const subQuestion = question.subQuestions.find(sq => sq.id === questionId);
                 if (subQuestion) {
-                    return { ...subQuestion, text: subQuestion.text, type: 'textarea' };
+                    return { ...subQuestion, text: subQuestion.text, type: 'textarea' }; // Treat as a basic question for rendering
                 }
             }
         }
@@ -23,8 +23,10 @@ const getQuestionById = (pillars: SurveyPillar[], questionId: string): SurveyQue
     return undefined;
 };
 
-const getScaleOptionLabel = (question: SurveyQuestion, value: string) => {
-    return question.options?.find(opt => opt.value === value)?.label || value;
+
+const getScaleOptionLabel = (question: SurveyQuestion | undefined, value: string) => {
+    if (!question || !question.options) return value;
+    return question.options.find(opt => opt.value === value)?.label || value;
 }
 
 export default async function SubmissionDetailPage({ params }: { params: { id: string } }) {
@@ -48,9 +50,46 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
     { label: "Tenure", value: info.tenure },
     { label: "Direct Report", value: info.directReport },
     { label: "Location", value: info.location },
-    { label: "Department", value: info.department },
+    { label: "Department", value: info.department || 'N/A' },
     { label: "Submitted At", value: info.submittedAt },
   ];
+
+  const renderAnswer = (question: SurveyQuestion, answer: any) => {
+     if (answer === undefined || answer === null || answer === '') {
+         return <p className="mt-2 text-sm text-muted-foreground/60 italic">No answer provided.</p>
+     }
+
+     return (
+        <div className="mt-2 text-muted-foreground">
+            {question.type === 'scale' && (
+                <p className="flex items-center gap-2">
+                    <Badge variant="outline">{answer}</Badge>
+                    <span>{getScaleOptionLabel(question, answer)}</span>
+                </p>
+            )}
+            {question.type === 'radio' && <p>{getScaleOptionLabel(question, answer)}</p>}
+            {(question.type === 'text' || question.type === 'textarea') && <p className="whitespace-pre-wrap">{answer}</p>}
+            {question.type === 'checkbox' && Array.isArray(answer) && (
+                <div className="flex flex-wrap gap-2">
+                    {answer.map((a: string) => <Badge key={a} variant="secondary">{getScaleOptionLabel(question, a)}</Badge>)}
+                </div>
+            )}
+            
+            {question.subQuestions?.map(sq => {
+                const subAnswer = answers[sq.id];
+                if (subAnswer) {
+                    return (
+                        <div key={sq.id} className="mt-4 rounded-md border bg-muted/50 p-4">
+                            <p className="font-semibold text-sm text-foreground">{sq.text}</p>
+                            <p className="mt-1 text-sm whitespace-pre-wrap">{subAnswer}</p>
+                        </div>
+                    )
+                }
+                return null;
+            })}
+        </div>
+     )
+  }
 
   return (
     <div className="space-y-6">
@@ -89,44 +128,11 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
                 <CardContent className="space-y-6">
                     {pillar.questions.map((question, qIndex) => {
                         const answer = answers[question.id];
-                        const hasAnswer = answer !== undefined && answer !== null && answer !== '';
-                        
                         return (
                             <div key={question.id}>
                                 {qIndex > 0 && <Separator className="mb-6" />}
                                 <p className="font-semibold text-base">{question.text}</p>
-                                {hasAnswer ? (
-                                    <div className="mt-2 text-muted-foreground">
-                                        {question.type === 'scale' && (
-                                            <p className="flex items-center gap-2">
-                                                <Badge variant="outline">{answer}</Badge>
-                                                <span>{getScaleOptionLabel(question, answer)}</span>
-                                            </p>
-                                        )}
-                                        {question.type === 'radio' && <p>{getScaleOptionLabel(question, answer)}</p>}
-                                        {(question.type === 'text' || question.type === 'textarea') && <p className="whitespace-pre-wrap">{answer}</p>}
-                                        {question.type === 'checkbox' && Array.isArray(answer) && (
-                                            <div className="flex flex-wrap gap-2">
-                                                {answer.map((a: string) => <Badge key={a} variant="secondary">{getScaleOptionLabel(question, a)}</Badge>)}
-                                            </div>
-                                        )}
-                                        
-                                        {question.subQuestions?.map(sq => {
-                                            const subAnswer = answers[sq.id];
-                                            if (subAnswer) {
-                                                return (
-                                                    <div key={sq.id} className="mt-4 rounded-md border bg-muted/50 p-4">
-                                                        <p className="font-semibold text-sm text-foreground">{sq.text}</p>
-                                                        <p className="mt-1 text-sm whitespace-pre-wrap">{subAnswer}</p>
-                                                    </div>
-                                                )
-                                            }
-                                            return null;
-                                        })}
-                                    </div>
-                                ) : (
-                                    <p className="mt-2 text-sm text-muted-foreground/60 italic">No answer provided.</p>
-                                )}
+                                {renderAnswer(question, answer)}
                             </div>
                         );
                     })}
