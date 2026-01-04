@@ -55,7 +55,7 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
   ];
 
   const renderAnswer = (question: SurveyQuestion, answer: any) => {
-     if (answer === undefined || answer === null || answer === '') {
+     if (answer === undefined || answer === null || answer === '' || (Array.isArray(answer) && answer.length === 0)) {
          return <p className="mt-2 text-sm text-muted-foreground/60 italic">No answer provided.</p>
      }
 
