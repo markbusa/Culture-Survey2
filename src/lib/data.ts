@@ -2,7 +2,7 @@
 import { collection, getDocs, orderBy, query, doc, getDoc, limit, where } from 'firebase/firestore';
 import { db } from './firebase';
 import { chartConfig } from './placeholder-data';
-import { surveyPillars as staticSurveyPillars, SurveyQuestion, intervieweeInfoQuestions, demographicQuestions, interviewerCommentQuestion, MetadataField } from './survey-questions';
+import { surveyPillars as staticSurveyPillars, SurveyQuestion, intervieweeInfoQuestions, demographicQuestions, interviewerCommentQuestion, MetadataField, defaultMetadataFields } from './survey-questions';
 import { format } from "date-fns";
 
 
@@ -229,9 +229,11 @@ export async function getAllSurveySubmissions(includeAnswers = false) {
             id: doc.id,
             intervieweeName: data.intervieweeName || 'N/A',
             organisationName: data.organisationName || 'N/A',
-            role: data.role || 'N/A',
-            department: data.department || 'N/A',
-            location: data.location || 'N/A',
+            supervisor: data.answers?.supervisor || 'N/A',
+            tenure: data.answers?.tenure || 'N/A',
+            directReport: data.answers?.directReport || 'N/A',
+            department: data.answers?.department || 'N/A',
+            location: data.answers?.location || 'N/A',
             submittedAt: submittedAtDate ? format(new Date(submittedAtDate.toUTCString()), "PPP p") : null,
             rawSubmittedAt: submittedAtDate,
             templateName: data.templateName || 'N/A',
@@ -242,6 +244,37 @@ export async function getAllSurveySubmissions(includeAnswers = false) {
         }
         return submission;
     });
+}
+
+export async function getSubmissionById(id: string) {
+    if (!id) return null;
+    const submissionDocRef = doc(db, 'surveys', id);
+    const submissionDoc = await getDoc(submissionDocRef);
+
+    if (!submissionDoc.exists()) {
+        return null;
+    }
+
+    const data = submissionDoc.data();
+    const submittedAtDate = data.submittedAt ? data.submittedAt.toDate() : null;
+    
+    const submission = {
+        id: submissionDoc.id,
+        intervieweeName: data.intervieweeName || 'N/A',
+        organisationName: data.organisationName || 'N/A',
+        supervisor: data.answers?.supervisor || 'N/A',
+        tenure: data.answers?.tenure || 'N/A',
+        directReport: data.answers?.directReport || 'N/A',
+        department: data.answers?.department || 'N/A',
+        location: data.answers?.location || 'N/A',
+        submittedAt: submittedAtDate ? format(new Date(submittedAtDate.toUTCString()), "PPP p") : null,
+        rawSubmittedAt: submittedAtDate,
+        templateName: data.templateName || 'N/A',
+        templateId: data.templateId || 'N/A',
+        answers: data.answers || {},
+    };
+
+    return submission;
 }
 
 

@@ -113,13 +113,11 @@ export async function submitSurveyAction(data: any) {
             templateName,
             answers,
             submittedAt: serverTimestamp(),
-            // Also save some key info for easy filtering on the submissions page
             intervieweeName: answers.intervieweeName || 'N/A',
             organisationName: answers.organisationName || 'N/A',
-            // role: answers.role || 'N/A',
-            // department: answers.department || 'N/A',
             location: answers.location || 'N/A',
         });
+        revalidatePath('/dashboard/survey/submissions');
         return { success: 'Survey submitted successfully!' }
     } catch (error) {
         console.error("Error writing document: ", error);

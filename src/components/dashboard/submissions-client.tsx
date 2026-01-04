@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo } from "react";
@@ -32,7 +31,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Download, Search } from "lucide-react";
+import { Download, Eye, Search } from "lucide-react";
+import Link from "next/link";
 
 type Submission = {
   id: string;
@@ -180,8 +180,8 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
               <TableHead>Survey</TableHead>
               <TableHead>Department</TableHead>
               <TableHead>Location</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead className="text-right">Submission Date</TableHead>
+              <TableHead>Submission Date</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -193,9 +193,16 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
                 <TableCell>{submission.templateName}</TableCell>
                 <TableCell>{submission.department || "N/A"}</TableCell>
                 <TableCell>{submission.location || "N/A"}</TableCell>
-                <TableCell>{submission.role}</TableCell>
-                <TableCell className="text-right">
+                <TableCell>
                   {submission.submittedAt || "N/A"}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={`/dashboard/survey/submissions/${submission.id}`}>
+                        <Eye className="mr-2 h-4 w-4" />
+                        View
+                    </Link>
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
