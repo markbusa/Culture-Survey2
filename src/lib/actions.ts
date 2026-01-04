@@ -7,7 +7,7 @@ import { generateFullReport, GenerateFullReportOutput } from '@/ai/flows/generat
 import { generateDocumentReport, GenerateDocumentReportInput } from '@/ai/flows/generate-document-report';
 import { z } from 'zod'
 import { db } from './firebase';
-import { collection, addDoc, serverTimestamp, setDoc, doc, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, setDoc, doc, deleteDoc, updateDoc } from 'firebase/firestore';
 import { revalidatePath } from 'next/cache';
 
 const analyzeActionSchema = z.object({
@@ -146,7 +146,7 @@ const metadataFieldSchema = z.object({
     id: z.string(),
     label: z.string(),
     options: z.array(z.string()),
-});
+}).passthrough();
 
 const surveyTemplateSchema = z.object({
   name: z.string().min(1, { message: "Survey name is required." }),
@@ -176,6 +176,37 @@ export async function saveSurveyTemplateAction(surveyData: any) {
     console.error("Error writing document to Firestore: ", error);
     return {
       error: "There was an error saving your survey to the database.",
+    };
+  }
+}
+
+export async function updateSurveyTemplateAction(id: string, surveyData: any) {
+  if (!id) {
+    return { error: 'Survey ID is missing.' };
+  }
+
+  const parsed = surveyTemplateSchema.safeParse(surveyData);
+
+  if (!parsed.success) {
+    const errorMessages = parsed.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ');
+    return {
+      error: `Invalid survey data: ${errorMessages}`,
+    };
+  }
+
+  try {
+    const docRef = doc(db, 'survey_templates', id);
+    await updateDoc(docRef, {
+      ...parsed.data,
+      updatedAt: serverTimestamp(),
+    });
+    revalidatePath('/dashboard/survey/surveys');
+    revalidatePath(`/dashboard/survey/edit/${id}`);
+    return { success: true, id: id };
+  } catch (error) {
+    console.error("Error updating document in Firestore: ", error);
+    return {
+      error: "There was an error updating your survey in the database.",
     };
   }
 }

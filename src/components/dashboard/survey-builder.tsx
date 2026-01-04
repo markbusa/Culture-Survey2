@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -8,7 +9,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Plus, GripVertical, Trash2, Edit, Check, X, BookPlus, Tags, UserRoundCog } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "../ui/textarea";
-import { saveSurveyTemplateAction } from "@/lib/actions";
+import { saveSurveyTemplateAction, updateSurveyTemplateAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { 
@@ -41,6 +42,7 @@ interface Pillar {
 }
 
 interface Survey {
+  id?: string;
   name: string;
   pillars: Pillar[];
   metadataFields: MetadataField[];
@@ -292,8 +294,8 @@ const MetadataEditor = ({ metadataFields, onUpdate }: { metadataFields: Metadata
 };
 
 
-export function SurveyBuilder() {
-    const [survey, setSurvey] = useState<Survey>({
+export function SurveyBuilder({ initialData }: { initialData?: Survey }) {
+    const [survey, setSurvey] = useState<Survey>(initialData || {
         name: "New Culture Audit",
         pillars: [],
         metadataFields: JSON.parse(JSON.stringify(defaultMetadataFields)), // Deep copy
@@ -302,6 +304,13 @@ export function SurveyBuilder() {
     const [error, setError] = useState<string | null>(null);
     const { toast } = useToast();
     const router = useRouter();
+    const isEditMode = !!initialData;
+
+    useEffect(() => {
+        if(initialData) {
+            setSurvey(initialData);
+        }
+    }, [initialData]);
 
     const handleAddPillar = () => {
         const newPillar: Pillar = { id: `p_${Date.now()}`, title: "New Pillar", questions: [] };
@@ -330,20 +339,25 @@ export function SurveyBuilder() {
     const handleSaveSurvey = async () => {
         setIsSaving(true);
         setError(null);
+
+        const { id, ...surveyDataToSave } = survey;
+
         try {
-            const result = await saveSurveyTemplateAction(survey);
+            const result = isEditMode && id
+                ? await updateSurveyTemplateAction(id, surveyDataToSave)
+                : await saveSurveyTemplateAction(surveyDataToSave);
 
             if (result.error) {
                 setError(result.error);
                 toast({
-                    title: "Error Saving Survey",
+                    title: `Error ${isEditMode ? 'Updating' : 'Saving'} Survey`,
                     description: result.error,
                     variant: "destructive",
                 });
             } else {
                 toast({
-                    title: "Survey Saved!",
-                    description: `The survey "${survey.name}" has been saved successfully.`,
+                    title: `Survey ${isEditMode ? 'Updated' : 'Saved'}!`,
+                    description: `The survey "${survey.name}" has been ${isEditMode ? 'updated' : 'saved'} successfully.`,
                 });
                 router.push('/dashboard/survey/surveys');
             }
@@ -351,7 +365,7 @@ export function SurveyBuilder() {
              const errorMessage = e instanceof Error ? e.message : "An unexpected error occurred.";
              setError(errorMessage);
              toast({
-                title: "Save Failed",
+                title: `Save Failed`,
                 description: errorMessage,
                 variant: "destructive",
             });
@@ -368,9 +382,9 @@ export function SurveyBuilder() {
         <div className="space-y-8">
             <Card>
                 <CardHeader>
-                    <CardTitle>Create a New Survey</CardTitle>
+                    <CardTitle>{isEditMode ? "Edit Survey" : "Create a New Survey"}</CardTitle>
                     <CardDescription>
-                        Build a new culture audit by defining metadata, pillars, and questions.
+                        {isEditMode ? `You are editing the "${survey.name}" survey.` : "Build a new culture audit by defining metadata, pillars, and questions."}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -392,7 +406,7 @@ export function SurveyBuilder() {
                 </Alert>
             )}
 
-            <Accordion type="multiple" className="w-full space-y-4" defaultValue={defaultAccordionValue}>
+            <Accordion type="multiple" className="w-full space-y-4" defaultValue={defaultAccordionValue} key={survey.id}>
                 {survey.pillars.map(p => (
                     <PillarEditor 
                         key={p.id} 
@@ -408,7 +422,7 @@ export function SurveyBuilder() {
                     <Plus className="mr-2 h-4 w-4" /> Add Pillar
                 </Button>
                 <Button variant="accent" size="lg" onClick={handleSaveSurvey} disabled={isSaving}>
-                    {isSaving ? 'Saving...' : 'Save Survey'}
+                    {isSaving ? 'Saving...' : (isEditMode ? 'Update Survey' : 'Save Survey')}
                 </Button>
             </div>
         </div>
