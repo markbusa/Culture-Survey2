@@ -5,28 +5,26 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import type { SurveyPillar, SurveyQuestion } from "@/lib/survey-questions";
+import { demographicQuestions, intervieweeInfoQuestions, interviewerCommentQuestion } from "@/lib/survey-questions";
 
-const getQuestionById = (pillars: SurveyPillar[], questionId: string): SurveyQuestion | undefined => {
-    for (const pillar of pillars) {
-        for (const question of pillar.questions) {
-            if (question.id === questionId) {
-                return question;
-            }
-            if (question.subQuestions) {
-                const subQuestion = question.subQuestions.find(sq => sq.id === questionId);
-                if (subQuestion) {
-                    return { ...subQuestion, text: subQuestion.text, type: 'textarea' }; // Treat as a basic question for rendering
-                }
-            }
-        }
-    }
-    return undefined;
+const getAllQuestions = (pillars: SurveyPillar[]): SurveyQuestion[] => {
+    return [
+        ...intervieweeInfoQuestions,
+        ...demographicQuestions,
+        ...pillars.flatMap(p => p.questions),
+        interviewerCommentQuestion,
+    ].flatMap(q => [q, ...(q.subQuestions || [])]) as SurveyQuestion[];
+};
+
+const getQuestionById = (allQuestions: SurveyQuestion[], questionId: string): SurveyQuestion | undefined => {
+    return allQuestions.find(q => q.id === questionId);
 };
 
 
-const getScaleOptionLabel = (question: SurveyQuestion | undefined, value: string) => {
+const getOptionLabel = (question: SurveyQuestion | undefined, value: string) => {
     if (!question || !question.options) return value;
-    return question.options.find(opt => opt.value === value)?.label || value;
+    const option = question.options.find(opt => opt.value === value);
+    return option ? option.label : value;
 }
 
 export default async function SubmissionDetailPage({ params }: { params: { id: string } }) {
@@ -42,6 +40,7 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
     notFound();
   }
 
+  const allQuestions = getAllQuestions(template.pillars);
   const { answers, ...info } = submission;
   const infoDetails = [
     { label: "Interviewee", value: info.intervieweeName },
@@ -54,9 +53,15 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
     { label: "Submitted At", value: info.submittedAt },
   ];
 
-  const renderAnswer = (question: SurveyQuestion, answer: any) => {
+  const renderAnswer = (questionId: string, answer: any) => {
      if (answer === undefined || answer === null || answer === '' || (Array.isArray(answer) && answer.length === 0)) {
          return <p className="mt-2 text-sm text-muted-foreground/60 italic">No answer provided.</p>
+     }
+     
+     const question = getQuestionById(allQuestions, questionId);
+
+     if (!question) {
+        return <p className="mt-2 text-sm text-destructive">Error: Question definition not found.</p>
      }
 
      return (
@@ -64,14 +69,14 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
             {question.type === 'scale' && (
                 <p className="flex items-center gap-2">
                     <Badge variant="outline">{answer}</Badge>
-                    <span>{getScaleOptionLabel(question, answer)}</span>
+                    <span>{getOptionLabel(question, answer)}</span>
                 </p>
             )}
-            {question.type === 'radio' && <p>{getScaleOptionLabel(question, answer)}</p>}
+            {question.type === 'radio' && <p>{getOptionLabel(question, answer)}</p>}
             {(question.type === 'text' || question.type === 'textarea') && <p className="whitespace-pre-wrap">{answer}</p>}
             {question.type === 'checkbox' && Array.isArray(answer) && (
                 <div className="flex flex-wrap gap-2">
-                    {answer.map((a: string) => <Badge key={a} variant="secondary">{getScaleOptionLabel(question, a)}</Badge>)}
+                    {answer.map((a: string) => <Badge key={a} variant="secondary">{getOptionLabel(question, a)}</Badge>)}
                 </div>
             )}
             
@@ -90,6 +95,14 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
         </div>
      )
   }
+
+  const sections = [
+    { title: "Interviewee Information", questions: intervieweeInfoQuestions.map(q => q.id) },
+    { title: "Demographics", questions: demographicQuestions.map(q => q.id) },
+    ...template.pillars.map(p => ({ title: p.title, questions: p.questions.map(q => q.id) })),
+    { title: "Interviewer's Comment", questions: [interviewerCommentQuestion.id] }
+  ];
+
 
   return (
     <div className="space-y-6">
@@ -120,25 +133,38 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
       </Card>
       
       <div className="space-y-6">
-        {template.pillars.map(pillar => (
-            <Card key={pillar.id}>
-                <CardHeader>
-                    <CardTitle className="font-headline">{pillar.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    {pillar.questions.map((question, qIndex) => {
-                        const answer = answers[question.id];
-                        return (
-                            <div key={question.id}>
-                                {qIndex > 0 && <Separator className="mb-6" />}
-                                <p className="font-semibold text-base">{question.text}</p>
-                                {renderAnswer(question, answer)}
-                            </div>
-                        );
-                    })}
-                </CardContent>
-            </Card>
-        ))}
+        {sections.map(section => {
+            // Only render sections that have answers
+            const hasAnswers = section.questions.some(qId => answers[qId] !== undefined && answers[qId] !== null && answers[qId] !== '');
+            if (!hasAnswers) return null;
+
+            return (
+                <Card key={section.title}>
+                    <CardHeader>
+                        <CardTitle className="font-headline">{section.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        {section.questions.map((questionId, qIndex) => {
+                            const question = getQuestionById(allQuestions, questionId);
+                            const answer = answers[questionId];
+                            
+                            // Only render questions that have an answer
+                            if (answer === undefined || answer === null || answer === '' || (Array.isArray(answer) && answer.length === 0)) {
+                                return null;
+                            }
+
+                            return (
+                                <div key={questionId}>
+                                    {qIndex > 0 && <Separator className="mb-6" />}
+                                    <p className="font-semibold text-base">{question?.text}</p>
+                                    {renderAnswer(questionId, answer)}
+                                </div>
+                            );
+                        })}
+                    </CardContent>
+                </Card>
+            )
+        })}
       </div>
     </div>
   );
