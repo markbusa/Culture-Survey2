@@ -330,7 +330,8 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
                         <FormLabel className="text-base">{q.text}</FormLabel>
                         <FormControl>
                             <RadioGroup
-                                {...field}
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
                                 className="flex flex-col space-y-1"
                             >
                                 {renderQuestion(q)}
@@ -362,7 +363,8 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
                         <FormControl>
                             {q.type === 'scale' || q.type === 'radio' ? (
                                 <RadioGroup
-                                    {...field}
+                                    onValueChange={field.onChange}
+                                    defaultValue={field.value}
                                     className="flex flex-col space-y-1"
                                 >
                                     {renderQuestion(q)}
