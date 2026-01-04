@@ -78,6 +78,7 @@ export async function generateFullReportAction(input: z.infer<typeof fullReportA
             sourceSubmissions: JSON.parse(submissions),
         });
 
+        revalidatePath('/dashboard/reports');
         return { data: result };
     } catch (e) {
         console.error(e);
@@ -108,6 +109,7 @@ export async function submitSurveyAction(data: any) {
             intervieweeName: answers.intervieweeName || 'N/A',
             organisationName: answers.organisationName || 'N/A',
             location: answers.location || 'N/A',
+            department: answers.department || 'N/A',
         });
         revalidatePath('/dashboard/survey/submissions');
         return { success: 'Survey submitted successfully!' }
@@ -250,6 +252,8 @@ export async function generateReportAction(
         reportData: input.reportData, // Save the data that generated the report
         source: 'dashboard',
     });
+    
+    revalidatePath('/dashboard/reports');
 
     return { data: reportBase64 };
   } catch (error) {
