@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Pie, PieChart } from "recharts"
@@ -14,6 +15,20 @@ import { chartConfig as rawChartConfig } from "@/lib/placeholder-data"
 const chartConfig = rawChartConfig as any;
 
 export function EngagementByDepartmentChart({ data }: { data: any[] }) {
+  if (!data || data.length === 0) {
+    return (
+        <Card className="flex flex-col shadow-sm">
+            <CardHeader>
+                <CardTitle className="font-headline">Engagement by Department</CardTitle>
+                <CardDescription>A breakdown of employee engagement scores across different departments.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-1 flex items-center justify-center">
+                <p className="text-sm text-muted-foreground">No engagement data available.</p>
+            </CardContent>
+        </Card>
+    )
+  }
+  
   return (
     <Card className="flex flex-col shadow-sm">
       <CardHeader>
