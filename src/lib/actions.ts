@@ -46,8 +46,6 @@ const fullReportActionSchema = z.object({
     prompt: z.string(),
     filters: z.object({
         name: z.string(),
-        department: z.string(),
-        location: z.string(),
         surveyName: z.string(),
     }),
 });
@@ -66,12 +64,6 @@ export async function generateFullReportAction(input: z.infer<typeof fullReportA
 
         // Construct a dynamic report name
         let reportName = `AI Report: ${filters.surveyName === 'all' ? 'All Surveys' : filters.surveyName}`;
-        const filterParts = [];
-        if (filters.department !== 'all') filterParts.push(filters.department);
-        if (filters.location !== 'all') filterParts.push(filters.location);
-        if (filterParts.length > 0) {
-            reportName += ` (${filterParts.join(', ')})`;
-        }
         
         // Save the report to Firestore
         await addDoc(collection(db, "generated_reports"), {
@@ -222,6 +214,23 @@ export async function deleteSurveyTemplateAction(templateId: string) {
         console.error("Error deleting document from Firestore: ", error);
         return {
             error: "There was an error deleting the survey from the database.",
+        };
+    }
+}
+
+export async function deleteSurveySubmissionAction(submissionId: string) {
+    if (!submissionId) {
+        return { error: 'Invalid submission ID.' };
+    }
+
+    try {
+        await deleteDoc(doc(db, 'surveys', submissionId));
+        revalidatePath('/dashboard/survey/submissions');
+        return { success: 'Survey submission deleted successfully.' };
+    } catch (error) {
+        console.error("Error deleting document from Firestore: ", error);
+        return {
+            error: "There was an error deleting the submission from the database.",
         };
     }
 }
