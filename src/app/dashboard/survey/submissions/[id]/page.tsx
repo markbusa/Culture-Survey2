@@ -69,11 +69,11 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
             {question.type === 'scale' && (
                 <p className="flex items-center gap-2">
                     <Badge variant="outline">{answer}</Badge>
-                    <span>{getOptionLabel(question, answer)}</span>
+                    <span className="text-foreground">{getOptionLabel(question, answer)}</span>
                 </p>
             )}
-            {question.type === 'radio' && <p>{getOptionLabel(question, answer)}</p>}
-            {(question.type === 'text' || question.type === 'textarea') && <p className="whitespace-pre-wrap">{answer}</p>}
+            {question.type === 'radio' && <p className="text-foreground">{getOptionLabel(question, answer)}</p>}
+            {(question.type === 'text' || question.type === 'textarea') && <p className="whitespace-pre-wrap text-foreground">{answer}</p>}
             {question.type === 'checkbox' && Array.isArray(answer) && (
                 <div className="flex flex-wrap gap-2">
                     {answer.map((a: string) => <Badge key={a} variant="secondary">{getOptionLabel(question, a)}</Badge>)}
@@ -86,7 +86,7 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
                     return (
                         <div key={sq.id} className="mt-4 rounded-md border bg-muted/50 p-4">
                             <p className="font-semibold text-sm text-foreground">{sq.text}</p>
-                            <p className="mt-1 text-sm whitespace-pre-wrap">{subAnswer}</p>
+                            <p className="mt-1 text-sm whitespace-pre-wrap text-foreground">{subAnswer}</p>
                         </div>
                     )
                 }
@@ -134,9 +134,18 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
       
       <div className="space-y-6">
         {sections.map(section => {
-            // Only render sections that have answers
-            const hasAnswers = section.questions.some(qId => answers[qId] !== undefined && answers[qId] !== null && answers[qId] !== '');
-            if (!hasAnswers) return null;
+            const sectionHasContent = section.questions.some(qId => {
+                const question = getQuestionById(allQuestions, qId);
+                const answer = answers[qId];
+                if (answer !== undefined && answer !== null && answer !== '' && (!Array.isArray(answer) || answer.length > 0)) return true;
+
+                return question?.subQuestions?.some(sq => {
+                    const subAnswer = answers[sq.id];
+                    return subAnswer !== undefined && subAnswer !== null && subAnswer !== '';
+                }) || false;
+            });
+            
+            if (!sectionHasContent) return null;
 
             return (
                 <Card key={section.title}>
@@ -146,18 +155,13 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
                     <CardContent className="space-y-6">
                         {section.questions.map((questionId, qIndex) => {
                             const question = getQuestionById(allQuestions, questionId);
-                            const answer = answers[questionId];
-                            
-                            // Only render questions that have an answer
-                            if (answer === undefined || answer === null || answer === '' || (Array.isArray(answer) && answer.length === 0)) {
-                                return null;
-                            }
+                            if (!question) return null; // Should not happen if allQuestions is complete
 
                             return (
                                 <div key={questionId}>
                                     {qIndex > 0 && <Separator className="mb-6" />}
-                                    <p className="font-semibold text-base">{question?.text}</p>
-                                    {renderAnswer(questionId, answer)}
+                                    <p className="font-semibold text-base">{question.text}</p>
+                                    {renderAnswer(questionId, answers[questionId])}
                                 </div>
                             );
                         })}
