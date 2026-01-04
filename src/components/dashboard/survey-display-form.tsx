@@ -163,9 +163,7 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
     switch (question.type) {
       case "scale":
         return (
-          <RadioGroup
-            className="flex flex-col space-y-1"
-          >
+          <>
             <div className="flex justify-between px-1 text-xs text-muted-foreground">
               <span>{question.scale?.minLabel ?? 'Low'}</span>
               <span>{question.scale?.maxLabel ?? 'High'}</span>
@@ -183,11 +181,11 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
                 </FormItem>
               ))}
             </div>
-          </RadioGroup>
+          </>
         );
       case "radio":
         return (
-            <RadioGroup className="flex flex-col space-y-1">
+            <>
                 {question.options?.map(option => (
                     <FormItem key={option.value} className="flex items-center space-x-3 space-y-0">
                         <FormControl>
@@ -196,7 +194,7 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
                         <FormLabel className="font-normal">{option.label}</FormLabel>
                     </FormItem>
                 ))}
-            </RadioGroup>
+            </>
         )
       case "textarea":
         return <Textarea placeholder="Your response..." />;
@@ -332,8 +330,7 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
                         <FormLabel className="text-base">{q.text}</FormLabel>
                         <FormControl>
                             <RadioGroup
-                                onValueChange={field.onChange}
-                                defaultValue={field.value}
+                                {...field}
                                 className="flex flex-col space-y-1"
                             >
                                 {renderQuestion(q)}
@@ -365,8 +362,7 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
                         <FormControl>
                             {q.type === 'scale' || q.type === 'radio' ? (
                                 <RadioGroup
-                                    onValueChange={field.onChange}
-                                    defaultValue={field.value}
+                                    {...field}
                                     className="flex flex-col space-y-1"
                                 >
                                     {renderQuestion(q)}
