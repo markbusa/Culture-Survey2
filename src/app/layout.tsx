@@ -3,7 +3,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { cn } from '@/lib/utils';
-import { Inter, Space_Grotesk } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { AuthProvider } from '@/components/auth/auth-provider';
 
 const inter = Inter({
@@ -11,13 +11,6 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
 });
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-space-grotesk',
-  display: 'swap',
-});
-
 
 export const metadata: Metadata = {
   title: 'Culture Compass',
@@ -31,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn("font-body antialiased", "min-h-screen bg-background font-sans", inter.variable, spaceGrotesk.variable)} suppressHydrationWarning>
+      <body className={cn("font-body antialiased", "min-h-screen bg-background font-sans", inter.variable)} suppressHydrationWarning>
         <AuthProvider>
             {children}
             <Toaster />
