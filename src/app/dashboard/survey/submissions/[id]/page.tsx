@@ -97,10 +97,10 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
   }
 
   const sections = [
-    { title: "Interviewee Information", questions: intervieweeInfoQuestions.map(q => q.id) },
-    { title: "Demographics", questions: demographicQuestions.map(q => q.id) },
-    ...template.pillars.map(p => ({ title: p.title, questions: p.questions.map(q => q.id) })),
-    { title: "Interviewer's Comment", questions: [interviewerCommentQuestion.id] }
+    { title: "Interviewee Information", questions: intervieweeInfoQuestions },
+    { title: "Demographics", questions: demographicQuestions },
+    ...template.pillars.map(p => ({ title: p.title, questions: p.questions })),
+    { title: "Interviewer's Comment", questions: [interviewerCommentQuestion] }
   ];
 
 
@@ -133,42 +133,24 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
       </Card>
       
       <div className="space-y-6">
-        {sections.map(section => {
-            const sectionHasContent = section.questions.some(qId => {
-                const question = getQuestionById(allQuestions, qId);
-                const answer = answers[qId];
-                if (answer !== undefined && answer !== null && answer !== '' && (!Array.isArray(answer) || answer.length > 0)) return true;
-
-                return question?.subQuestions?.some(sq => {
-                    const subAnswer = answers[sq.id];
-                    return subAnswer !== undefined && subAnswer !== null && subAnswer !== '';
-                }) || false;
-            });
-            
-            if (!sectionHasContent) return null;
-
-            return (
-                <Card key={section.title}>
-                    <CardHeader>
-                        <CardTitle className="font-headline">{section.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        {section.questions.map((questionId, qIndex) => {
-                            const question = getQuestionById(allQuestions, questionId);
-                            if (!question) return null; // Should not happen if allQuestions is complete
-
-                            return (
-                                <div key={questionId}>
-                                    {qIndex > 0 && <Separator className="mb-6" />}
-                                    <p className="font-semibold text-base">{question.text}</p>
-                                    {renderAnswer(questionId, answers[questionId])}
-                                </div>
-                            );
-                        })}
-                    </CardContent>
-                </Card>
-            )
-        })}
+        {sections.map(section => (
+            <Card key={section.title}>
+                <CardHeader>
+                    <CardTitle className="font-headline">{section.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    {section.questions.map((question, qIndex) => {
+                        return (
+                            <div key={question.id}>
+                                {qIndex > 0 && <Separator className="mb-6" />}
+                                <p className="font-semibold text-base">{question.text}</p>
+                                {renderAnswer(question.id, answers[question.id])}
+                            </div>
+                        );
+                    })}
+                </CardContent>
+            </Card>
+        ))}
       </div>
     </div>
   );
