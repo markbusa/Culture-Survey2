@@ -82,7 +82,8 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
             
             {question.subQuestions?.map(sq => {
                 const subAnswer = answers[sq.id];
-                if (subAnswer) {
+                const shouldRenderSub = sq.triggerValues.includes(answer);
+                if (subAnswer && shouldRenderSub) {
                     return (
                         <div key={sq.id} className="mt-4 rounded-md border bg-muted/50 p-4">
                             <p className="font-semibold text-sm text-foreground">{sq.text}</p>
