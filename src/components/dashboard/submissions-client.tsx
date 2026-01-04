@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -52,13 +53,11 @@ type SubmissionsClientProps = {
 export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
   const [filters, setFilters] = useState({
     name: "",
-    department: "all",
-    location: "all",
     surveyName: "all",
   });
 
   const handleFilterChange = (
-    type: "name" | "department" | "location" | "surveyName",
+    type: "name" | "surveyName",
     value: string
   ) => {
     setFilters((prev) => ({ ...prev, [type]: value }));
@@ -69,25 +68,12 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
       const nameMatch = submission.intervieweeName
         .toLowerCase()
         .includes(filters.name.toLowerCase());
-      const departmentMatch =
-        filters.department === "all" ||
-        submission.department === filters.department;
-      const locationMatch =
-        filters.location === "all" || submission.location === filters.location;
        const surveyNameMatch =
         filters.surveyName === "all" || submission.templateName === filters.surveyName;
-      return nameMatch && departmentMatch && locationMatch && surveyNameMatch;
+      return nameMatch && surveyNameMatch;
     });
   }, [submissions, filters]);
 
-  const departments = useMemo(
-    () => [...new Set(submissions.map((s) => s.department).filter(Boolean))],
-    [submissions]
-  );
-  const locations = useMemo(
-    () => [...new Set(submissions.map((s) => s.location).filter(Boolean))],
-    [submissions]
-  );
   const surveyNames = useMemo(
     () => [...new Set(submissions.map((s) => s.templateName).filter(Boolean))],
     [submissions]
@@ -124,38 +110,6 @@ export function SubmissionsClient({ submissions }: SubmissionsClientProps) {
               {surveyNames.map((name) => (
                 <SelectItem key={name} value={name}>
                   {name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            onValueChange={(value) => handleFilterChange("department", value)}
-            defaultValue="all"
-          >
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Department" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Departments</SelectItem>
-              {departments.map((dept) => (
-                <SelectItem key={dept} value={dept}>
-                  {dept}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            onValueChange={(value) => handleFilterChange("location", value)}
-            defaultValue="all"
-          >
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Location" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Locations</SelectItem>
-              {locations.map((loc) => (
-                <SelectItem key={loc} value={loc}>
-                  {loc}
                 </SelectItem>
               ))}
             </SelectContent>

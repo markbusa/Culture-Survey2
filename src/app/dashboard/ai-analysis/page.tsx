@@ -47,8 +47,6 @@ export default function AiAnalysisPage() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [filters, setFilters] = useState({
     name: "",
-    department: "all",
-    location: "all",
     surveyName: "all",
   });
   const [prompt, setPrompt] = useState('Summarize the key themes and overall sentiment.');
@@ -67,7 +65,7 @@ export default function AiAnalysisPage() {
   }, []);
 
   const handleFilterChange = (
-    type: "name" | "department" | "location" | "surveyName",
+    type: "name" | "surveyName",
     value: string
   ) => {
     setFilters((prev) => ({ ...prev, [type]: value }));
@@ -79,25 +77,12 @@ export default function AiAnalysisPage() {
       const nameMatch = submission.intervieweeName
         .toLowerCase()
         .includes(filters.name.toLowerCase());
-      const departmentMatch =
-        filters.department === "all" ||
-        submission.department === filters.department;
-      const locationMatch =
-        filters.location === "all" || submission.location === filters.location;
        const surveyNameMatch =
         filters.surveyName === "all" || submission.templateName === filters.surveyName;
-      return nameMatch && departmentMatch && locationMatch && surveyNameMatch;
+      return nameMatch && surveyNameMatch;
     });
   }, [submissions, filters, isLoading]);
   
-  const departments = useMemo(
-    () => [...new Set(submissions.map((s) => s.department).filter(Boolean))],
-    [submissions]
-  );
-  const locations = useMemo(
-    () => [...new Set(submissions.map((s) => s.location).filter(Boolean))],
-    [submissions]
-  );
   const surveyNames = useMemo(
     () => [...new Set(submissions.map((s) => s.templateName).filter(Boolean))],
     [submissions]
@@ -153,40 +138,6 @@ export default function AiAnalysisPage() {
                   ))}
                 </SelectContent>
               </Select>
-              <Select
-                onValueChange={(value) => handleFilterChange("department", value)}
-                defaultValue="all"
-                disabled={isLoading}
-              >
-                <SelectTrigger className="w-full sm:w-[180px]">
-                  <SelectValue placeholder="Department" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Departments</SelectItem>
-                  {departments.map((dept) => (
-                    <SelectItem key={dept} value={dept}>
-                      {dept}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select
-                onValueChange={(value) => handleFilterChange("location", value)}
-                defaultValue="all"
-                disabled={isLoading}
-              >
-                <SelectTrigger className="w-full sm:w-[180px]">
-                  <SelectValue placeholder="Location" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Locations</SelectItem>
-                  {locations.map((loc) => (
-                    <SelectItem key={loc} value={loc}>
-                      {loc}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
 
             <form action={formAction} className="space-y-6">
@@ -228,7 +179,7 @@ export default function AiAnalysisPage() {
         </Alert>
       )}
       
-      {state?.data && !isPending && <AnalysisResults data={state.data} rawSubmissions={JSON.stringify(filteredSubmissions)} prompt={prompt} filters={filters}/>}
+      {state?.data && !isPending && <AnalysisResults data={state.data} rawSubmissions={JSON.stringify(filteredSubmissions)} prompt={prompt} filters={{name: filters.name, surveyName: filters.surveyName, department: 'all', location: 'all'}}/>}
 
       {!isPending && !state?.data && !state?.error && filteredSubmissions.length === 0 && (
           <Card>
