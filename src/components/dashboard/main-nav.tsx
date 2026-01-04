@@ -30,7 +30,7 @@ export function MainNav() {
   const surveyLink = role === 'super-admin' ? "/dashboard/survey/new" : "/dashboard/survey/surveys";
 
   const menuItems = [
-    { href: "/dashboard/overview", label: "Dashboard", icon: LayoutGrid },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
     { href: surveyLink, label: "Survey", icon: ClipboardList },
     { href: "/dashboard/ai-analysis", label: "AI Analysis", icon: Bot },
     { href: "/dashboard/reports", label: "Reports", icon: FileDown },
@@ -52,8 +52,9 @@ export function MainNav() {
               <SidebarMenuButton
                 asChild
                 isActive={
-                    pathname.startsWith('/dashboard/survey') ? item.href.startsWith('/dashboard/survey') :
-                    pathname === item.href || (item.href === '/dashboard/overview' && pathname === '/dashboard')
+                  pathname.startsWith('/dashboard/survey') 
+                    ? item.href.startsWith('/dashboard/survey') 
+                    : pathname === item.href || (item.href === '/dashboard' && pathname === '/dashboard/overview')
                 }
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
