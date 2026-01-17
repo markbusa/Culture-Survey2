@@ -70,25 +70,25 @@ const PillarAnalysisChartSchema = z.object({
 });
 
 const PillarAnalysisSchema = z.object({
-  pillar: z.string(),
-  diagnosis: z.string(),
-  dysfunction_drivers: z.array(z.string()),
-  bright_spots: z.array(z.string()),
-  risk_level: z.enum(['Low', 'Medium', 'High']),
-  score: z.number(),
+  pillar: z.string().describe("The name of the pillar being analyzed (e.g., 'Perception')."),
+  diagnosis: z.string().describe("A detailed text diagnosis of the findings for this specific pillar."),
+  dysfunction_drivers: z.array(z.string()).describe("A bulleted list of factors driving any dysfunction in this pillar."),
+  bright_spots: z.array(z.string()).describe("A bulleted list of positive aspects or strengths within this pillar."),
+  risk_level: z.enum(['Low', 'Medium', 'High']).describe("The overall risk level associated with this pillar's findings."),
+  score: z.number().describe("The calculated score for this pillar."),
   chart: PillarAnalysisChartSchema,
 });
 
 const OverallDiagnosisSchema = z.object({
-  average_score: z.number(),
-  percentile: z.string(),
-  commentary: z.string(),
+  average_score: z.number().describe("The average score across all pillars."),
+  percentile: z.string().describe("The organisation's culture percentile ranking."),
+  commentary: z.string().describe("A summary commentary on the overall diagnosis."),
 });
 
 const RecommendationsSchema = z.object({
-  short_term: z.array(z.string()),
-  mid_term: z.array(z.string()),
-  long_term: z.array(z.string()),
+  short_term: z.array(z.string()).describe("Actionable recommendations for the next 0-3 months."),
+  mid_term: z.array(z.string()).describe("Actionable recommendations for the next 3-6 months."),
+  long_term: z.array(z.string()).describe("Actionable recommendations for the next 6-12 months."),
 });
 
 const ImplementationRoadmapPhaseSchema = z.object({
@@ -102,18 +102,18 @@ const ImplementationRoadmapSchema = z.object({
 });
 
 const SectionsSchema = z.object({
-  objective: z.string(),
-  executive_summary: z.string(),
-  areas_of_dysfunction: z.array(z.string()),
-  bright_spots: z.array(z.string()),
-  transformation_roadblocks: z.array(z.string()),
+  objective: z.string().describe("A one-sentence summary of the report's main objective, derived from the user's prompt."),
+  executive_summary: z.string().describe("A concise, high-level summary of the most critical findings and recommendations from the entire report."),
+  areas_of_dysfunction: z.array(z.string()).describe("A bulleted list of the top 3-5 recurring negative themes or issues identified in the data."),
+  bright_spots: z.array(z.string()).describe("A bulleted list of the top 3-5 positive themes or strengths identified in the data."),
+  transformation_roadblocks: z.array(z.string()).describe("A bulleted list of the top 3-5 potential obstacles or challenges that could prevent successful culture change, based on the data."),
   department_dependability: DepartmentDependabilitySchema,
   culture_assessment: CultureAssessmentSchema,
   pillar_analysis: z.array(PillarAnalysisSchema),
   overall_diagnosis: OverallDiagnosisSchema,
   recommendations: RecommendationsSchema,
   implementation_roadmap: ImplementationRoadmapSchema,
-  conclusion: z.string(),
+  conclusion: z.string().describe("A concluding paragraph that summarizes the report's key takeaways and offers a final encouraging thought for the path forward."),
 });
 
 const AnalyzeCommentsOutputSchema = z.object({
