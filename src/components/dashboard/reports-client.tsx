@@ -19,8 +19,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
-import { useState, useTransition } from "react";
-import { downloadReportAction, generateReportAction } from "@/lib/actions";
+import { useState } from "react";
+import { generateReportAction } from "@/lib/actions";
 
 type Report = {
   id: string;
@@ -36,6 +36,15 @@ export function ReportsClient({ reports }: { reports: Report[] }) {
   const [isDownloading, setIsDownloading] = useState<string | null>(null);
 
   const handleDownloadClick = async (report: Report) => {
+    if (report.type !== 'Dashboard Export') {
+        toast({
+            title: "Download Not Available",
+            description: "DOCX export for AI-generated reports is being updated to support the new report format. Please check back later.",
+            variant: "default",
+        });
+        return;
+    }
+      
     setIsDownloading(report.id);
     toast({
       title: "Download In Progress",
@@ -45,18 +54,17 @@ export function ReportsClient({ reports }: { reports: Report[] }) {
     let result;
     if (report.type === 'Dashboard Export') {
         result = await generateReportAction({ reportData: report.reportData, format: 'docx' });
-    } else {
-        result = await downloadReportAction({ reportData: report.reportData, format: 'docx' });
     }
+    // AI Report download logic would go here once re-implemented
 
 
-    if (result.error) {
+    if (result && result.error) {
       toast({
         title: "Download Failed",
         description: result.error,
         variant: "destructive",
       });
-    } else if (result.data) {
+    } else if (result && result.data) {
       const mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       const b64toBlob = (b64Data: string, contentType = '', sliceSize = 512) => {
         const byteCharacters = atob(b64Data);
@@ -124,8 +132,8 @@ export function ReportsClient({ reports }: { reports: Report[] }) {
                       variant="ghost" 
                       size="icon" 
                       onClick={() => handleDownloadClick(report)}
-                      disabled={isDownloading === report.id}
-                      title={'Download Report'}
+                      disabled={isDownloading === report.id || report.type === 'AI Full Report'}
+                      title={report.type === 'AI Full Report' ? 'Download for AI Reports is temporarily disabled' : 'Download Report'}
                     >
                       {isDownloading === report.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Download className="h-4 w-4" />}
                        <span className="sr-only">Download</span>
@@ -146,5 +154,3 @@ export function ReportsClient({ reports }: { reports: Report[] }) {
       </Card>
   );
 }
-
-    

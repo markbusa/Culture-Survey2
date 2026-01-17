@@ -2,95 +2,153 @@
 'use server';
 
 /**
- * @fileOverview An AI agent for analyzing survey submissions to generate a comprehensive culture audit report.
+ * @fileOverview A senior organisational development and management consulting AI for generating a professional Culture Audit & Transformation Report.
  */
 
-import { ai } from '@/ai/genkit'; // Ensure this path matches your project structure
-import { googleAI } from '@genkit-ai/googleai';
+import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-// Input Schema
+// #################################################################################
+// INPUT SCHEMA
+// #################################################################################
 const AnalyzeCommentsInputSchema = z.object({
   submissions: z
     .string()
     .describe('A JSON string of all survey submissions to be analyzed.'),
   prompt: z.string().describe('The core objective or question for the analysis.'),
 });
-
 export type AnalyzeCommentsInput = z.infer<typeof AnalyzeCommentsInputSchema>;
 
-// Output Schema
-const AnalyzeCommentsOutputSchema = z.object({
-  executiveSummary: z
-    .string()
-    .describe('A high-level executive summary synthesizing critical findings, root causes, and transformation recommendations.'),
-  
-  keyAreasOfDysfunction: z.array(z.object({
-    title: z.string().describe('A clear, descriptive title for the area of dysfunction.'),
-    keyStatistic: z.string().describe('The specific percentage of employees who highlighted this issue.'),
-    summaryParagraph: z.string().describe('A detailed paragraph explaining the problem, incorporating anonymized quotes.'),
-    transformationRecommendations: z.array(z.string()).describe('A bulleted list of actionable recommendations.'),
-  })).describe('A list of the top 8-12 recurring negative themes from the employee feedback.'),
 
-  rootCauseAnalysis: z.object({
-      historicalContext: z.string().describe("Explanation of how history and growth contributed to the culture."),
-      leadershipContext: z.string().describe("Description of how leadership styles shaped the environment."),
-  }).describe("A narrative on the underlying causes of the identified dysfunctions."),
-
-  departmentSpecificAnalysis: z.array(z.object({
-      departmentName: z.string().describe('The name of the department being analyzed.'),
-      summaryOfFindings: z.string().describe('Explanation of challenges, perceptions, and conflicts for the department.'),
-      transformationRecommendations: z.array(z.string()).describe('Targeted recommendations for improvement.'),
-  })).describe('A detailed breakdown of issues within key departments.'),
-
-  positiveFindings: z.array(z.object({
-      strength: z.string().describe("A key strength or area of employee satisfaction."),
-      statistic: z.string().describe("The relevant statistic associated with this bright spot."),
-      summary: z.string().describe("A brief summary explaining the positive finding."),
-  })).describe('A list of 3-5 key strengths or bright spots.'),
-
-  transformationRoadblocks: z.array(z.string()).describe('A categorized list of primary obstacles (e.g., "Executive Inaction").'),
-
-  summaryOfEmployeeWishes: z.array(z.object({
-      category: z.string().describe('The category of the wish or suggestion.'),
-      frequency: z.string().describe('The frequency of this category as a percentage.'),
-      feedbackAndSuggestions: z.string().describe('A summary of the feedback and suggestions.'),
-  })).describe('A categorized summary of frequent suggestions.'),
-
-  keyInfluencers: z.array(z.string()).describe("A list of individuals or roles cited as potential change agents.")
+// #################################################################################
+// OUTPUT SCHEMAS (as per user specification)
+// #################################################################################
+const MetadataSchema = z.object({
+  organisation_name: z.string(),
+  report_title: z.string(),
+  date: z.string(),
 });
 
+const LayoutSchema = z.object({
+  section: z.string(),
+  components: z.array(z.string()),
+});
+
+const DepartmentDependabilityRowSchema = z.tuple([
+    z.string(), // Department
+    z.string(), // Performance
+    z.string(), // Responsiveness
+    z.string(), // Dependability
+    z.string(), // Metric
+]);
+
+const DepartmentDependabilitySchema = z.object({
+  columns: z.array(z.string()),
+  rows: z.array(DepartmentDependabilityRowSchema),
+});
+
+const CultureAssessmentPillarSchema = z.object({
+  name: z.string(),
+  score: z.number(),
+  risk: z.enum(['Low', 'Medium', 'High']),
+});
+
+const CultureAssessmentSchema = z.object({
+  framework: z.string().describe("Explanation text for the framework."),
+  pillars: z.array(CultureAssessmentPillarSchema),
+});
+
+const PillarAnalysisChartDataSchema = z.object({
+  label: z.string(),
+  value: z.number(),
+});
+
+const PillarAnalysisChartSchema = z.object({
+  type: z.literal('donut'),
+  title: z.string(),
+  data: z.array(PillarAnalysisChartDataSchema),
+});
+
+const PillarAnalysisSchema = z.object({
+  pillar: z.string(),
+  diagnosis: z.string(),
+  dysfunction_drivers: z.array(z.string()),
+  bright_spots: z.array(z.string()),
+  risk_level: z.enum(['Low', 'Medium', 'High']),
+  score: z.number(),
+  chart: PillarAnalysisChartSchema,
+});
+
+const OverallDiagnosisSchema = z.object({
+  average_score: z.number(),
+  percentile: z.string(),
+  commentary: z.string(),
+});
+
+const RecommendationsSchema = z.object({
+  short_term: z.array(z.string()),
+  mid_term: z.array(z.string()),
+  long_term: z.array(z.string()),
+});
+
+const ImplementationRoadmapPhaseSchema = z.object({
+  phase: z.string(),
+  focus: z.string(),
+});
+
+const ImplementationRoadmapSchema = z.object({
+  type: z.literal('process_flow'),
+  phases: z.array(ImplementationRoadmapPhaseSchema),
+});
+
+const SectionsSchema = z.object({
+  objective: z.string(),
+  executive_summary: z.string(),
+  areas_of_dysfunction: z.array(z.string()),
+  bright_spots: z.array(z.string()),
+  transformation_roadblocks: z.array(z.string()),
+  department_dependability: DepartmentDependabilitySchema,
+  culture_assessment: CultureAssessmentSchema,
+  pillar_analysis: z.array(PillarAnalysisSchema),
+  overall_diagnosis: OverallDiagnosisSchema,
+  recommendations: RecommendationsSchema,
+  implementation_roadmap: ImplementationRoadmapSchema,
+  conclusion: z.string(),
+});
+
+const AnalyzeCommentsOutputSchema = z.object({
+  metadata: MetadataSchema,
+  layout: z.array(LayoutSchema),
+  sections: SectionsSchema,
+});
 export type AnalyzeCommentsOutput = z.infer<typeof AnalyzeCommentsOutputSchema>;
 
-// Define Prompt
+
+// #################################################################################
+// PROMPT & FLOW DEFINITION
+// #################################################################################
 const analyzeCommentsPrompt = ai.definePrompt({
   name: 'analyzeCommentsPrompt',
   input: { schema: AnalyzeCommentsInputSchema },
   output: { schema: AnalyzeCommentsOutputSchema },
-  prompt: `Objective:
-Analyze the provided data entries to generate a comprehensive and in-depth culture audit report. 
+  prompt: `You are a senior organisational development and management consulting AI.
 
-User's Core Objective: {{prompt}}
+Your role is to analyse filtered employee culture data and generate a professional Culture Audit & Transformation Report for executive leadership.
+
+You must:
+- Be analytical, objective, and evidence-based.
+- Never invent numbers or insights.
+- Use only the supplied data.
+- Write in formal consulting language.
+- Output structured content for digital rendering and print-ready export.
+
+Analyse the provided employee survey and feedback data and return a complete Culture Audit & Transformation Report. The report must follow the EXACT JSON structure defined in the output schema.
+
+Core Objective: {{prompt}}
 Submissions Data: {{{submissions}}}
-
-Report Structure:
-1. Executive Summary
-2. Key Areas of Dysfunction (Thematic Analysis)
-3. Root Cause Analysis (Historical & Leadership)
-4. Department-Specific Analysis
-5. Cultural Bright Spots (Positive Findings)
-6. Transformation Roadblocks
-7. Summary of Employee Wishes
-8. Key Influencers
-
-Instructions for Tone and Style:
-- Maintain a professional, objective, and analytical tone.
-- Weave direct, anonymized employee quotes into the analysis to add authenticity.
-- Ensure all recommendations are phrased as concrete, actionable steps.
 `,
 });
 
-// Define Flow
 export const analyzeComments = ai.defineFlow(
   {
     name: 'analyzeCommentsFlow',

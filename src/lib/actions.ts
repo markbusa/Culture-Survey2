@@ -3,8 +3,6 @@
 
 import { analyzeComments, AnalyzeCommentsInput } from '@/ai/flows/analyze-comments'
 import { generateReport, GenerateReportInput } from '@/ai/flows/generate-report'
-import { generateFullReport, GenerateFullReportOutput } from '@/ai/flows/generate-full-report';
-import { generateDocumentReport, GenerateDocumentReportInput } from '@/ai/flows/generate-document-report';
 import { z } from 'zod'
 import { db } from './firebase';
 import { collection, addDoc, serverTimestamp, setDoc, doc, deleteDoc, updateDoc } from 'firebase/firestore';
@@ -30,7 +28,21 @@ export async function analyzeCommentsAction(prevState: any, formData: FormData) 
   }
 
   try {
-    const result = await analyzeComments(parsed.data as AnalyzeCommentsInput)
+    const result = await analyzeComments(parsed.data as AnalyzeCommentsInput);
+
+    // Save the full report to Firestore
+    if (result.metadata?.organisation_name) {
+       await addDoc(collection(db, "generated_reports"), {
+            name: `AI Report: ${result.metadata.organisation_name}`,
+            type: 'AI Full Report',
+            createdAt: serverTimestamp(),
+            reportData: result, // Save the entire report object
+            prompt: parsed.data.prompt,
+            source: 'ai-analysis',
+        });
+        revalidatePath('/dashboard/reports');
+    }
+
     return { data: result }
   } catch (e) {
     console.error(e)
@@ -40,55 +52,6 @@ export async function analyzeCommentsAction(prevState: any, formData: FormData) 
     }
   }
 }
-
-const fullReportActionSchema = z.object({
-    submissions: z.string(),
-    prompt: z.string(),
-    filters: z.object({
-        name: z.string(),
-        surveyName: z.string(),
-    }),
-});
-
-
-export async function generateFullReportAction(input: z.infer<typeof fullReportActionSchema>) {
-    const parsed = fullReportActionSchema.safeParse(input);
-
-    if (!parsed.success) {
-        return { error: 'Invalid input for generating full report.' };
-    }
-
-    try {
-        const { submissions, prompt, filters } = parsed.data;
-        const result = await generateFullReport({ submissions, prompt });
-
-        // Construct a dynamic report name
-        let reportName = `AI Report: ${filters.surveyName === 'all' ? 'All Surveys' : filters.surveyName}`;
-        
-        // Save the report to Firestore
-        await addDoc(collection(db, "generated_reports"), {
-            name: reportName,
-            type: 'full_ai_report',
-            createdAt: serverTimestamp(),
-            reportData: result,
-            prompt: prompt,
-            filters: filters,
-            source: 'ai-analysis',
-            // Storing the submissions that generated the report
-            sourceSubmissions: JSON.parse(submissions),
-        });
-
-        revalidatePath('/dashboard/reports');
-        return { data: result };
-    } catch (e) {
-        console.error(e);
-        const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred during full report generation.';
-        return {
-            error: errorMessage,
-        };
-    }
-}
-
 
 export async function submitSurveyAction(data: any) {
     // The schema is now generated on the client, so we trust the shape of the data.
@@ -109,6 +72,8 @@ export async function submitSurveyAction(data: any) {
             intervieweeName: answers.intervieweeName || 'N/A',
             location: answers.location || 'N/A',
             department: answers.department || 'N/A',
+            supervisor: answers.supervisor || 'N/A',
+            directReport: answers.directReport || 'N/A',
         });
         revalidatePath('/dashboard/survey/submissions');
         return { success: 'Survey submitted successfully!' }
@@ -245,7 +210,7 @@ export async function generateReportAction(
 
     await addDoc(collection(db, "generated_reports"), {
         name: `Dashboard Report`,
-        type: 'dashboard_export',
+        type: 'Dashboard Export',
         format: input.format,
         createdAt: serverTimestamp(),
         reportData: input.reportData, // Save the data that generated the report
@@ -263,18 +228,20 @@ export async function generateReportAction(
   }
 }
 
-export async function downloadReportAction(report: GenerateDocumentReportInput) {
-    try {
-        const result = await generateDocumentReport(report);
-        return { data: result };
-    } catch(e) {
-        console.error(e);
-        const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred during document generation.';
-        return {
-            error: errorMessage,
-        };
-    }
-}
+// This action is temporarily removed as the report structure has changed.
+// It can be re-added once a new DOCX generation flow for the new format is created.
+// export async function downloadReportAction(report: GenerateDocumentReportInput) {
+//     try {
+//         const result = await generateDocumentReport(report);
+//         return { data: result };
+//     } catch(e) {
+//         console.error(e);
+//         const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred during document generation.';
+//         return {
+//             error: errorMessage,
+//         };
+//     }
+// }
 
 
 const addAdminSchema = z.object({
