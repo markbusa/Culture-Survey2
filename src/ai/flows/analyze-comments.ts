@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -65,7 +64,7 @@ const FullReportSchema = z.object({
   executiveSummary: z.string().describe('A concise overview synthesizing the most critical findings, root causes, and crucial transformation recommendations.'),
   areasOfDysfunction: z.array(z.object({ title: z.string(), summary: z.string() })).describe('A list of the top 8-12 recurring negative themes, each with a title and a detailed summary paragraph.'),
   brightSpots: z.array(z.object({ title: z.string(), summary: z.string() })).describe('A list of the top positive themes, each with a title and a detailed summary paragraph.'),
-  transformationRoadblocks: zarray(z.string()).describe('A list of the primary obstacles that could prevent successful transformation.'),
+  transformationRoadblocks: z.array(z.string()).describe('A list of the primary obstacles that could prevent successful transformation.'),
   departmentDependability: z.object({
     columns: z.array(z.string()),
     rows: z.array(DepartmentDependabilityRowSchema),
