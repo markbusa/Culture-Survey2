@@ -1,154 +1,239 @@
+"use client";
 
-'use server';
+import React, { useState, useMemo, useActionState, useEffect } from 'react';
+import { getAllSurveySubmissions, getSurveyTemplates } from "@/lib/data";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from '@/components/ui/input';
+import { Search, Loader2, Info } from 'lucide-react';
+import { analyzeCommentsAction } from '@/lib/actions';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Bot } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AnalysisResults } from '@/components/ai/ai-analysis-results';
+import { sampleAnalysisData } from '@/lib/sample-analysis-data';
 
-/**
- * @fileOverview An AI agent for generating a comprehensive, in-depth culture audit report.
- */
+type Submission = {
+  id: string;
+  intervieweeName: string;
+  role: string;
+  department: string;
+  location: string;
+  submittedAt: string | null;
+  rawSubmittedAt: Date | null;
+  templateName: string;
+  templateId: string;
+  answers?: any; // For sample data
+};
 
-import { ai } from '@/ai/genkit'; // Ensure this path matches your project structure
-import { googleAI } from '@genkit-ai/googleai';
-import { z } from 'genkit';
+type Template = {
+    id: string;
+    name: string;
+    createdAt: Date | null;
+    pillarCount: number;
+    questionCount: number;
+}
 
-// Input Schema
-const GenerateFullReportInputSchema = z.object({
-  submissions: z
-    .string()
-    .describe('A JSON string of all survey submissions to be analyzed.'),
-  prompt: z.string().describe('The core objective or question for the analysis.'),
-});
-
-export type GenerateFullReportInput = z.infer<typeof GenerateFullReportInputSchema>;
-
-// Sub-schemas for clarity and reusability
-const FindingRecommendationSchema = z.object({
-  finding: z.string().describe("A specific finding or issue identified within the pillar."),
-  recommendation: z.string().describe("A corresponding actionable recommendation to address the finding."),
-});
-
-const PillarAnalysisSchema = z.object({
-  pillarTitle: z.string().describe("The title of the pillar (e.g., '1.0 PERCEPTION')."),
-  keyQuestionAndData: z.string().describe("The key survey question and its top-level quantitative results."),
-  employeeCommentsSummary: z.string().describe("A comprehensive narrative summarizing qualitative feedback for this pillar, including anonymized quotes."),
-  dataAnalysis: z.string().describe("A concise analysis of what the combined quantitative and qualitative data reveals for this pillar."),
-  hrEvaluation: z.array(FindingRecommendationSchema).describe("A table of findings and recommendations for this pillar."),
-});
-
-const DepartmentalRatingSchema = z.object({
-  department: z.string(),
-  score: z.string(),
-  diagnosis: z.string().describe("e.g., 'Weak', 'Mediocre', 'Strong'"),
-});
-
-const ImplementationTaskSchema = z.object({
-  task: z.string().describe("The recommended action or task."),
-  timeline: z.string().describe("The suggested timeline for the task (e.g., 'Q3', 'June 2nd - July 11th')."),
-});
-
-// Output Schema
-const GenerateFullReportOutputSchema = z.object({
-  introductionAndContext: z.object({
-    objective: z.string().describe("A statement of the report's objective."),
-    preAuditContext: z.string().describe("A summary of any pre-audit findings, challenges, or methodological considerations."),
-  }).describe("Part I: High-Level Findings - Introduction."),
-
-  executiveSummary: z.string().describe("A concise overview synthesizing the most critical findings, root causes, and crucial transformation recommendations."),
-
-  thematicAreasOfDysfunction: z.array(z.object({
-    title: z.string().describe('A clear, descriptive title for the area of dysfunction.'),
-    keyStatistic: z.string().describe('The specific percentage of employees who highlighted this issue.'),
-    summaryParagraph: z.string().describe('A concise paragraph detailing the problem, supported by direct evidence and common themes.'),
-    transformationRecommendations: z.array(z.string()).describe('A bulleted list of clear, actionable recommendations.'),
-  })).describe('Part II: Detailed Analysis - Top 8-12 recurring negative themes.'),
-  
-  areasOfDysfunctionByDepartment: z.array(z.object({
-      departmentName: z.string().describe('The name of the department being analyzed.'),
-      summaryOfFindings: z.string().describe('A detailed paragraph explaining the unique challenges and conflicts for that department, using direct quotes.'),
-      transformationRecommendations: z.array(z.string()).describe('A bulleted list of targeted recommendations.'),
-  })).describe('A detailed breakdown of issues within key departments.'),
-  
-  detailedPillarBasedAnalysis: z.array(PillarAnalysisSchema).describe("The core of the detailed report, analyzing the culture across 10 pillars."),
-
-  tracingTheRootsOfDysfunction: z.object({
-      historicalContext: z.string().describe("An explanation of how the company's history, growth, and initial hiring practices contributed to the current culture."),
-      leadershipContext: z.string().describe("A description of how executive and middle-management leadership styles have shaped the current environment."),
-  }).describe("Part III: Strategic Context - A narrative on the underlying causes of the identified dysfunctions."),
-  
-  comparativeAnalysis: z.object({
-      selfRatings: z.array(DepartmentalRatingSchema).describe("A table of departmental self-ratings, scores, and diagnoses."),
-      otherTeamRatings: z.array(DepartmentalRatingSchema).describe("A table of ratings of other teams, scores, and diagnoses."),
-      concludingAnalysis: z.string().describe("A brief interpretation of the data from the tables, highlighting key discrepancies."),
-  }).describe("A comprehensive comparative analysis of departmental performance."),
-  
-  culturalBrightSpotsAndRoadblocks: z.object({
-      brightSpots: z.array(z.string()).describe("A list of key positive aspects of the culture identified in the data."),
-      roadblocks: z.array(z.string()).describe("A list of primary obstacles that could prevent successful transformation."),
-  }).describe("A summary of positive findings and potential obstacles."),
-
-  implementationPlan: z.array(ImplementationTaskSchema).describe("Part III: A time-based implementation plan presented as a table of tasks and timelines."),
-  
-  summaryOfEmployeeWishes: z.array(z.object({
-      category: z.string().describe('The category of the wish or suggestion.'),
-      frequency: z.string().describe('The frequency of this category as a percentage.'),
-      feedbackAndSuggestions: z.string().describe('A summary of the feedback and suggestions for this category.'),
-  })).describe('Part IV: Appendices - A categorized summary of the most frequent suggestions and desires expressed by employees.'),
-  
-  keyInfluencers: z.array(z.string()).describe("A list of individuals or roles frequently cited by employees as potential change agents."),
-});
-
-export type GenerateFullReportOutput = z.infer<typeof GenerateFullReportOutputSchema>;
-
-// Define Prompt
-const generateFullReportPrompt = ai.definePrompt({
-  name: 'generateFullReportPrompt',
-  input: { schema: GenerateFullReportInputSchema },
-  output: { schema: GenerateFullReportOutputSchema },
-  prompt: `Objective:
-Analyze the provided data entries to generate a comprehensive, in-depth, and actionable culture audit report. The final output must be a strategic document, transforming raw data into a clear narrative with actionable insights.
-
-User's Core Objective: {{prompt}}
-Submissions Data: {{{submissions}}}
-
---- REPORT STRUCTURE ---
-
-Part I: High-Level Findings
-1. Introduction & Pre-Audit Context
-2. Executive Summary
-
-Part II: Detailed Analysis
-3. Thematic Areas of Dysfunction (8-12 themes)
-4. Areas of Dysfunction by Department
-5. Detailed Pillar-Based Cultural Analysis (Core Section)
-
-Part III: Strategic Context & Forward Planning
-6. Tracing the Roots of Dysfunction (Historical & Leadership)
-7. Comparative Analysis (Departmental Ratings)
-8. Cultural Bright Spots & Transformation Roadblocks
-9. Implementation Plan & Next Steps
-
-Part IV: Appendices
-10. Summary of Employee Wishes & Key Influencers
-
-Instructions:
-- Maintain a professional, objective, and analytical tone.
-- Weave direct, anonymized employee quotes into the analysis.
-- Ensure recommendations are concrete and actionable.
-`,
-});
-
-// Define Flow
-export const generateFullReport = ai.defineFlow(
-  {
-    name: 'generateFullReportFlow',
-    inputSchema: GenerateFullReportInputSchema,
-    outputSchema: GenerateFullReportOutputSchema,
-  },
-  async (input) => {
-    const { output } = await generateFullReportPrompt(input);
-    
-    if (!output) {
-      throw new Error('Failed to generate report: No output received from model.');
-    }
-    
-    return output;
-  }
+const LoadingSkeleton = () => (
+    <div className="space-y-6">
+        <Card>
+            <CardContent className="p-6">
+                <Skeleton className="h-24 w-full" />
+            </CardContent>
+        </Card>
+        <Card>
+            <CardContent className="p-6">
+                <Skeleton className="h-64 w-full" />
+            </CardContent>
+        </Card>
+    </div>
 );
+
+export default function AiAnalysisPage() {
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [filters, setFilters] = useState({
+    name: "",
+    surveyName: "sample",
+  });
+  const [prompt, setPrompt] = useState('Summarize the key themes and overall sentiment.');
+  const [isLoading, setIsLoading] = useState(true);
+
+  const [state, formAction, isPending] = useActionState(analyzeCommentsAction, {});
+
+  useEffect(() => {
+    const fetchData = async () => {
+        setIsLoading(true);
+        const [fetchedSubmissions, fetchedTemplates] = await Promise.all([
+            getAllSurveySubmissions(true),
+            getSurveyTemplates()
+        ]);
+        
+        setSubmissions(fetchedSubmissions as Submission[]);
+        setTemplates(fetchedTemplates);
+        setIsLoading(false);
+    }
+    fetchData();
+  }, []);
+
+  const handleFilterChange = (
+    type: "name" | "surveyName",
+    value: string
+  ) => {
+    setFilters((prev) => ({ ...prev, [type]: value }));
+  };
+  
+  const usingSampleData = filters.surveyName === 'sample';
+
+  const filteredSubmissions = useMemo(() => {
+    if (isLoading || usingSampleData) return [];
+    return submissions.filter((submission) => {
+      const nameMatch = submission.intervieweeName
+        .toLowerCase()
+        .includes(filters.name.toLowerCase());
+       const surveyNameMatch =
+        filters.surveyName === "all" || submission.templateName === filters.surveyName;
+      return nameMatch && surveyNameMatch;
+    });
+  }, [submissions, filters, isLoading, usingSampleData]);
+  
+  const surveyNames = useMemo(
+    () => {
+        const submissionTemplateIds = new Set(submissions.map(s => s.templateId));
+        const names = templates
+            .filter(t => submissionTemplateIds.has(t.id))
+            .map(t => t.name)
+            .filter(Boolean);
+        return [...new Set(names)];
+    },
+    [submissions, templates]
+  );
+  
+  const submissionsToAnalyze = usingSampleData ? sampleAnalysisData : filteredSubmissions;
+  const analysisTargetDescription = usingSampleData 
+    ? "the provided sample data set."
+    : `${filteredSubmissions.length} of ${submissions.length} total submissions.`;
+
+  if (isLoading) {
+    return (
+         <div className="flex h-full w-full items-center justify-center p-8">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="ml-2 text-muted-foreground">Loading submissions...</p>
+        </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h2 className="font-headline text-3xl font-semibold tracking-tight">
+          AI Submission Analysis
+        </h2>
+        <p className="text-muted-foreground">
+          Use AI to uncover themes, sentiment, and insights from submitted survey data.
+        </p>
+      </div>
+
+       {usingSampleData && (
+          <Alert>
+              <Info className="h-4 w-4" />
+              <AlertTitle>Using Sample Data</AlertTitle>
+              <AlertDescription>
+                  You are analyzing the sample data set. Change the survey filter to use your own submissions.
+              </AlertDescription>
+          </Alert>
+       )}
+
+       <Card>
+        <CardContent className="p-6">
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center flex-wrap">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Filter by name..."
+                  className="pl-10"
+                  value={filters.name}
+                  onChange={(e) => handleFilterChange("name", e.target.value)}
+                  disabled={isLoading || usingSampleData}
+                />
+              </div>
+              <Select
+                onValueChange={(value) => handleFilterChange("surveyName", value)}
+                defaultValue="sample"
+                disabled={isLoading}
+              >
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectValue placeholder="Survey Name" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sample">Sample Data</SelectItem>
+                  <SelectItem value="all">All Surveys</SelectItem>
+                  {surveyNames.map((name) => (
+                    <SelectItem key={name} value={name}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <form action={formAction} className="space-y-6">
+                <input type="hidden" name="submissions" value={JSON.stringify(submissionsToAnalyze)} />
+                <input type="hidden" name="isSample" value={usingSampleData.toString()} />
+                <input type="hidden" name="surveyName" value={filters.surveyName} />
+                <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                        <label htmlFor="prompt" className="font-medium">
+                            Analysis Prompt
+                        </label>
+                        <p className="text-sm text-muted-foreground">
+                            Analyzing {analysisTargetDescription}
+                        </p>
+                    </div>
+                    <Input
+                        id="prompt"
+                        name="prompt"
+                        placeholder="e.g., 'What are the main concerns about work-life balance?'"
+                        required
+                        value={prompt}
+                        onChange={(e) => setPrompt(e.target.value)}
+                    />
+                </div>
+                <div className="flex justify-end">
+                    <Button type="submit" variant="accent" disabled={isPending || isLoading || (!usingSampleData && filteredSubmissions.length === 0)}>
+                        {isPending ? 'Analyzing...' : 'Run Analysis'}
+                        {isPending && <Bot className="ml-2 h-4 w-4 animate-spin" />}
+                    </Button>
+                </div>
+            </form>
+        </CardContent>
+      </Card>
+      
+      {isPending && <LoadingSkeleton />}
+
+      {state?.error && !isPending && (
+        <Alert variant="destructive">
+          <AlertTitle>Analysis Failed</AlertTitle>
+          <AlertDescription>{state.error}</AlertDescription>
+        </Alert>
+      )}
+      
+      {state?.data && !isPending && <AnalysisResults data={state.data} reportTitle={state.data.reportTitle} orgName={state.data.orgName} date={state.data.date} />}
+
+      {!isPending && !state?.data && !state?.error && !usingSampleData && filteredSubmissions.length === 0 && (
+          <Card>
+              <CardContent className="p-6 text-center text-muted-foreground">
+                  No survey submissions match your current filters. Select a survey and other criteria to begin.
+              </CardContent>
+          </Card>
+      )}
+    </div>
+  );
+}

@@ -16,31 +16,6 @@ const analyzeActionSchema = z.object({
   surveyName: z.string(),
 })
 
-const staticLayout = [
-    {"section":"Objective","components":["text"]},
-    {"section":"Executive Summary","components":["text"]},
-    {"section":"Areas of Dysfunction","components":["bullets"]},
-    {"section":"Bright Spots","components":["bullets"]},
-    {"section":"Transformation Roadblocks","components":["bullets"]},
-    {"section":"Department Dependability","components":["table"]},
-    {"section":"Culture Assessment","components":["framework","scorecards"]},
-    {"section":"Perception","components":["text","donut_chart"]},
-    {"section":"Trust","components":["text","donut_chart"]},
-    {"section":"Alignment","components":["text","donut_chart"]},
-    {"section":"Ownership & Initiative","components":["text","donut_chart"]},
-    {"section":"Performance","components":["text","donut_chart"]},
-    {"section":"Synergy","components":["text","donut_chart"]},
-    {"section":"Client Focus","components":["text","donut_chart"]},
-    {"section":"Employee Experience","components":["text","donut_chart"]},
-    {"section":"Leadership","components":["text","donut_chart"]},
-    {"section":"Sustainability","components":["text","donut_chart"]},
-    {"section":"Overall Diagnosis","components":["text","scorecard"]},
-    {"section":"Recommendations","components":["infographic","bullets"]},
-    {"section":"Implementation Roadmap","components":["infographic"]},
-    {"section":"Conclusion","components":["text"]}
-  ];
-
-
 export async function analyzeCommentsAction(prevState: any, formData: FormData) {
   const inputData = {
     submissions: formData.get('submissions'),
@@ -58,35 +33,29 @@ export async function analyzeCommentsAction(prevState: any, formData: FormData) 
   }
 
   try {
-    const aiResultSections = await analyzeComments(parsed.data as AnalyzeCommentsInput);
+    const aiResult = await analyzeComments(parsed.data as AnalyzeCommentsInput);
 
     const orgName = parsed.data.isSample ? sampleAnalysisData.organisation : parsed.data.surveyName;
-
-    const fullReport = {
-        metadata: {
-            organisation_name: orgName,
-            report_title: "Culture Audit Report & Transformation Recommendations",
-            date: new Date().toISOString(),
-        },
-        layout: staticLayout,
-        sections: aiResultSections,
-    };
-
-
-    // Save the full report to Firestore
-    if (fullReport.metadata?.organisation_name) {
-       await addDoc(collection(db, "generated_reports"), {
-            name: `AI Report: ${fullReport.metadata.organisation_name}`,
-            type: 'AI Full Report',
-            createdAt: serverTimestamp(),
-            reportData: fullReport, // Save the entire report object
-            prompt: parsed.data.prompt,
-            source: 'ai-analysis',
-        });
-        revalidatePath('/dashboard/reports');
+    
+    const reportDataWithMetadata = {
+        ...aiResult,
+        reportTitle: "Culture Audit & Transformation Report",
+        orgName: orgName,
+        date: new Date().toISOString(),
     }
 
-    return { data: fullReport }
+    // Save the full report to Firestore
+    await addDoc(collection(db, "generated_reports"), {
+        name: `AI Report: ${reportDataWithMetadata.orgName}`,
+        type: 'AI Full Report',
+        createdAt: serverTimestamp(),
+        reportData: reportDataWithMetadata, // Save the entire report object
+        prompt: parsed.data.prompt,
+        source: 'ai-analysis',
+    });
+    revalidatePath('/dashboard/reports');
+
+    return { data: reportDataWithMetadata }
   } catch (e) {
     console.error(e)
     const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred during analysis.';
@@ -270,22 +239,6 @@ export async function generateReportAction(
     return { error: `Failed to generate report: ${errorMessage}` };
   }
 }
-
-// This action is temporarily removed as the report structure has changed.
-// It can be re-added once a new DOCX generation flow for the new format is created.
-// export async function downloadReportAction(report: GenerateDocumentReportInput) {
-//     try {
-//         const result = await generateDocumentReport(report);
-//         return { data: result };
-//     } catch(e) {
-//         console.error(e);
-//         const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred during document generation.';
-//         return {
-//             error: errorMessage,
-//         };
-//     }
-// }
-
 
 const addAdminSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),

@@ -49,6 +49,11 @@ const LoadingSkeleton = () => (
                 <Skeleton className="h-24 w-full" />
             </CardContent>
         </Card>
+        <Card>
+            <CardContent className="p-6">
+                <Skeleton className="h-64 w-full" />
+            </CardContent>
+        </Card>
     </div>
 );
 
@@ -221,7 +226,7 @@ export default function AiAnalysisPage() {
         </Alert>
       )}
       
-      {state?.data && !isPending && <AnalysisResults data={state.data} rawSubmissions={JSON.stringify(submissionsToAnalyze)} prompt={prompt} filters={{name: filters.name, surveyName: filters.surveyName, department: 'all', location: 'all'}}/>}
+      {state?.data && !isPending && <AnalysisResults data={state.data} reportTitle={state.data.reportTitle} orgName={state.data.orgName} date={state.data.date} />}
 
       {!isPending && !state?.data && !state?.error && !usingSampleData && filteredSubmissions.length === 0 && (
           <Card>

@@ -1,155 +1,239 @@
 "use client";
 
+import React, { useState, useMemo, useActionState, useEffect } from 'react';
+import { getAllSurveySubmissions, getSurveyTemplates } from "@/lib/data";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { FileText, Download, Loader2 } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
-import { generateReportAction } from "@/lib/actions";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from '@/components/ui/input';
+import { Search, Loader2, Info } from 'lucide-react';
+import { analyzeCommentsAction } from '@/lib/actions';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Bot } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AnalysisResults } from '@/components/ai/ai-analysis-results';
+import { sampleAnalysisData } from '@/lib/sample-analysis-data';
 
-type Report = {
+type Submission = {
   id: string;
-  name: string;
-  createdAt: string;
-  type: string;
-  reportData: any;
-  format?: 'docx' | 'pdf';
+  intervieweeName: string;
+  role: string;
+  department: string;
+  location: string;
+  submittedAt: string | null;
+  rawSubmittedAt: Date | null;
+  templateName: string;
+  templateId: string;
+  answers?: any; // For sample data
 };
 
-export function ReportsClient({ reports }: { reports: Report[] }) {
-  const { toast } = useToast();
-  const [isDownloading, setIsDownloading] = useState<string | null>(null);
+type Template = {
+    id: string;
+    name: string;
+    createdAt: Date | null;
+    pillarCount: number;
+    questionCount: number;
+}
 
-  const handleDownloadClick = async (report: Report) => {
-    if (report.type !== 'Dashboard Export') {
-        toast({
-            title: "Download Not Available",
-            description: "DOCX export for AI-generated reports is being updated to support the new report format. Please check back later.",
-            variant: "default",
-        });
-        return;
+const LoadingSkeleton = () => (
+    <div className="space-y-6">
+        <Card>
+            <CardContent className="p-6">
+                <Skeleton className="h-24 w-full" />
+            </CardContent>
+        </Card>
+        <Card>
+            <CardContent className="p-6">
+                <Skeleton className="h-64 w-full" />
+            </CardContent>
+        </Card>
+    </div>
+);
+
+export default function AiAnalysisPage() {
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [filters, setFilters] = useState({
+    name: "",
+    surveyName: "sample",
+  });
+  const [prompt, setPrompt] = useState('Summarize the key themes and overall sentiment.');
+  const [isLoading, setIsLoading] = useState(true);
+
+  const [state, formAction, isPending] = useActionState(analyzeCommentsAction, {});
+
+  useEffect(() => {
+    const fetchData = async () => {
+        setIsLoading(true);
+        const [fetchedSubmissions, fetchedTemplates] = await Promise.all([
+            getAllSurveySubmissions(true),
+            getSurveyTemplates()
+        ]);
+        
+        setSubmissions(fetchedSubmissions as Submission[]);
+        setTemplates(fetchedTemplates);
+        setIsLoading(false);
     }
-      
-    setIsDownloading(report.id);
-    toast({
-      title: "Download In Progress",
-      description: `Generating and downloading "${report.name}"... This may take a moment.`,
-    });
+    fetchData();
+  }, []);
 
-    let result;
-    if (report.type === 'Dashboard Export') {
-        result = await generateReportAction({ reportData: report.reportData, format: 'docx' });
-    }
-    // AI Report download logic would go here once re-implemented
-
-
-    if (result && result.error) {
-      toast({
-        title: "Download Failed",
-        description: result.error,
-        variant: "destructive",
-      });
-    } else if (result && result.data) {
-      const mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-      const b64toBlob = (b64Data: string, contentType = '', sliceSize = 512) => {
-        const byteCharacters = atob(b64Data);
-        const byteArrays = [];
-        for (let offset = 0; offset < byteCharacters.length; offset += sliceSize) {
-          const slice = byteCharacters.slice(offset, offset + sliceSize);
-          const byteNumbers = new Array(slice.length);
-          for (let i = 0; i < slice.length; i++) {
-            byteNumbers[i] = slice.charCodeAt(i);
-          }
-          const byteArray = new Uint8Array(byteNumbers);
-          byteArrays.push(byteArray);
-        }
-        return new Blob(byteArrays, { type: contentType });
-      };
-
-      const blob = b64toBlob(result.data, mimeType);
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      const fileName = `${report.name.replace(/ /g, '_')}.docx`;
-      link.setAttribute("download", fileName);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-
-      toast({
-        title: "Report Downloaded",
-        description: `Your report has been successfully downloaded as ${fileName}.`,
-      });
-    }
-
-    setIsDownloading(null);
+  const handleFilterChange = (
+    type: "name" | "surveyName",
+    value: string
+  ) => {
+    setFilters((prev) => ({ ...prev, [type]: value }));
   };
+  
+  const usingSampleData = filters.surveyName === 'sample';
+
+  const filteredSubmissions = useMemo(() => {
+    if (isLoading || usingSampleData) return [];
+    return submissions.filter((submission) => {
+      const nameMatch = submission.intervieweeName
+        .toLowerCase()
+        .includes(filters.name.toLowerCase());
+       const surveyNameMatch =
+        filters.surveyName === "all" || submission.templateName === filters.surveyName;
+      return nameMatch && surveyNameMatch;
+    });
+  }, [submissions, filters, isLoading, usingSampleData]);
+  
+  const surveyNames = useMemo(
+    () => {
+        const submissionTemplateIds = new Set(submissions.map(s => s.templateId));
+        const names = templates
+            .filter(t => submissionTemplateIds.has(t.id))
+            .map(t => t.name)
+            .filter(Boolean);
+        return [...new Set(names)];
+    },
+    [submissions, templates]
+  );
+  
+  const submissionsToAnalyze = usingSampleData ? sampleAnalysisData : filteredSubmissions;
+  const analysisTargetDescription = usingSampleData 
+    ? "the provided sample data set."
+    : `${filteredSubmissions.length} of ${submissions.length} total submissions.`;
+
+  if (isLoading) {
+    return (
+         <div className="flex h-full w-full items-center justify-center p-8">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="ml-2 text-muted-foreground">Loading submissions...</p>
+        </div>
+    )
+  }
 
   return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Generated Reports</CardTitle>
-          <CardDescription>
-            Find all your previously generated culture reports here.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Report Name</TableHead>
-                <TableHead>Date Generated</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {reports.map((report) => (
-                <TableRow key={report.id}>
-                  <TableCell className="font-medium flex items-center gap-2">
-                     <FileText className="h-4 w-4 text-muted-foreground"/> {report.name}
-                  </TableCell>
-                  <TableCell>{report.createdAt}</TableCell>
-                  <TableCell>{report.type}</TableCell>
-                  <TableCell className="text-right">
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      onClick={() => handleDownloadClick(report)}
-                      disabled={isDownloading === report.id || report.type === 'AI Full Report'}
-                      title={report.type === 'AI Full Report' ? 'Download for AI Reports is temporarily disabled' : 'Download Report'}
-                    >
-                      {isDownloading === report.id ? <Loader2 className="h-4 w-4 animate-spin"/> : <Download className="h-4 w-4" />}
-                       <span className="sr-only">Download</span>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h2 className="font-headline text-3xl font-semibold tracking-tight">
+          AI Submission Analysis
+        </h2>
+        <p className="text-muted-foreground">
+          Use AI to uncover themes, sentiment, and insights from submitted survey data.
+        </p>
+      </div>
+
+       {usingSampleData && (
+          <Alert>
+              <Info className="h-4 w-4" />
+              <AlertTitle>Using Sample Data</AlertTitle>
+              <AlertDescription>
+                  You are analyzing the sample data set. Change the survey filter to use your own submissions.
+              </AlertDescription>
+          </Alert>
+       )}
+
+       <Card>
+        <CardContent className="p-6">
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center flex-wrap">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Filter by name..."
+                  className="pl-10"
+                  value={filters.name}
+                  onChange={(e) => handleFilterChange("name", e.target.value)}
+                  disabled={isLoading || usingSampleData}
+                />
+              </div>
+              <Select
+                onValueChange={(value) => handleFilterChange("surveyName", value)}
+                defaultValue="sample"
+                disabled={isLoading}
+              >
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectValue placeholder="Survey Name" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sample">Sample Data</SelectItem>
+                  <SelectItem value="all">All Surveys</SelectItem>
+                  {surveyNames.map((name) => (
+                    <SelectItem key={name} value={name}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <form action={formAction} className="space-y-6">
+                <input type="hidden" name="submissions" value={JSON.stringify(submissionsToAnalyze)} />
+                <input type="hidden" name="isSample" value={usingSampleData.toString()} />
+                <input type="hidden" name="surveyName" value={filters.surveyName} />
+                <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                        <label htmlFor="prompt" className="font-medium">
+                            Analysis Prompt
+                        </label>
+                        <p className="text-sm text-muted-foreground">
+                            Analyzing {analysisTargetDescription}
+                        </p>
+                    </div>
+                    <Input
+                        id="prompt"
+                        name="prompt"
+                        placeholder="e.g., 'What are the main concerns about work-life balance?'"
+                        required
+                        value={prompt}
+                        onChange={(e) => setPrompt(e.target.value)}
+                    />
+                </div>
+                <div className="flex justify-end">
+                    <Button type="submit" variant="accent" disabled={isPending || isLoading || (!usingSampleData && filteredSubmissions.length === 0)}>
+                        {isPending ? 'Analyzing...' : 'Run Analysis'}
+                        {isPending && <Bot className="ml-2 h-4 w-4 animate-spin" />}
                     </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {reports.length === 0 && (
-                <TableRow>
-                    <TableCell colSpan={4} className="py-10 text-center text-muted-foreground">
-                        No reports have been generated yet.
-                    </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                </div>
+            </form>
         </CardContent>
       </Card>
+      
+      {isPending && <LoadingSkeleton />}
+
+      {state?.error && !isPending && (
+        <Alert variant="destructive">
+          <AlertTitle>Analysis Failed</AlertTitle>
+          <AlertDescription>{state.error}</AlertDescription>
+        </Alert>
+      )}
+      
+      {state?.data && !isPending && <AnalysisResults data={state.data} reportTitle={state.data.reportTitle} orgName={state.data.orgName} date={state.data.date} />}
+
+      {!isPending && !state?.data && !state?.error && !usingSampleData && filteredSubmissions.length === 0 && (
+          <Card>
+              <CardContent className="p-6 text-center text-muted-foreground">
+                  No survey submissions match your current filters. Select a survey and other criteria to begin.
+              </CardContent>
+          </Card>
+      )}
+    </div>
   );
 }
