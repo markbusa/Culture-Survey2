@@ -31,7 +31,7 @@ const BulletsComponent = ({ data, title }: { data: string[], title?: string }) =
     <div>
         {title && <h3 className="font-semibold mb-2">{title}</h3>}
         <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
-            {data.map((item, index) => <li key={index}>{item}</li>)}
+            {Array.isArray(data) && data.map((item, index) => <li key={index}>{item}</li>)}
         </ul>
     </div>
 );
@@ -46,7 +46,7 @@ const TableComponent = ({ data }: { data: { columns: string[], rows: Record<stri
         <TableBody>
             {data.rows.map((row, i) => (
                 <TableRow key={i}>
-                    {data.columns.map((col, j) => <TableCell key={j}>{String(row[col] ?? '')}</TableCell>)}
+                    {data.columns.map((col, j) => <TableCell key={j}>{String(row[data.columns[j]] ?? '')}</TableCell>)}
                 </TableRow>
             ))}
         </TableBody>
@@ -268,10 +268,9 @@ export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput; rawSubm
 
                             // Determine what data to pass to the component
                             let componentData;
-                            switch (componentName) {
+                            switch(componentName) {
                                 case 'text':
-                                    // Handles simple text sections, pillar text, and overall diagnosis commentary
-                                    componentData = sectionData.text || sectionData.commentary || sectionData;
+                                    componentData = sectionData?.diagnosis || sectionData?.commentary || sectionData;
                                     break;
                                 case 'donut_chart':
                                     componentData = sectionData.chart;
@@ -279,8 +278,22 @@ export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput; rawSubm
                                 case 'framework':
                                     componentData = sectionData.framework;
                                     break;
+                                case 'scorecards':
+                                    componentData = sectionData;
+                                    break;
+                                case 'bullets':
+                                     componentData = sectionData;
+                                     break;
+                                case 'table':
+                                    componentData = sectionData;
+                                    break;
+                                case 'scorecard':
+                                    componentData = sectionData;
+                                    break;
+                                case 'infographic':
+                                    componentData = sectionData;
+                                    break;
                                 default:
-                                    // Components like 'scorecard(s)', 'table', 'bullets', 'infographic' get the whole section object
                                     componentData = sectionData;
                                     break;
                             }
