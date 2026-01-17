@@ -29,7 +29,6 @@ export type MetadataField = {
 
 export const defaultMetadataFields: MetadataField[] = [
     { id: 'supervisor', label: 'Supervisor', options: [] },
-    { id: 'directReport', label: 'Direct Report', options: [] },
     { id: 'department', label: 'Department', options: [] },
     { id: 'location', label: 'Location', options: [] },
 ]
@@ -955,5 +954,6 @@ export const surveyPillars: SurveyPillar[] = [
     ]
   }
 ];
+
 
 
