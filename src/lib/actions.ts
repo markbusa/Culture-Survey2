@@ -125,7 +125,7 @@ export async function submitSurveyAction(data: any) {
 const questionSchema = z.object({
   id: z.string(),
   text: z.string().min(1, "Question text cannot be empty"),
-  type: z.enum(["scale", "text", "textarea", "radio", "checkbox"]),
+  type: z.enum(["scale", "text", "textarea", "radio", "checkbox", "multi-text"]),
 }).passthrough(); 
 
 const pillarSchema = z.object({

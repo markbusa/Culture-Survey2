@@ -24,7 +24,7 @@ import { Badge } from "../ui/badge";
 
 
 // Types
-type QuestionType = "scale" | "text" | "textarea" | "radio" | "checkbox";
+type QuestionType = "scale" | "text" | "textarea" | "radio" | "checkbox" | "multi-text";
 
 interface Question {
   id: string;
@@ -71,6 +71,7 @@ const QuestionEditor = ({ question, onSave, onCancel }: { question: Question; on
                     <SelectItem value="textarea">Text (Multi-line)</SelectItem>
                     <SelectItem value="radio">Radio (Single Choice)</SelectItem>
                     <SelectItem value="checkbox">Checkbox (Multiple Choice)</SelectItem>
+                    <SelectItem value="multi-text">Multi-Text (3 inputs)</SelectItem>
                 </SelectContent>
             </Select>
             <div className="flex justify-end gap-2">
