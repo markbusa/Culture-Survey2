@@ -34,11 +34,17 @@ const LayoutSchema = z.object({
   components: z.array(z.string()),
 });
 
-const DepartmentDependabilityRowSchema = z.array(z.string());
+const DepartmentDependabilityRowSchema = z.object({
+  Department: z.string(),
+  Performance: z.string(),
+  Responsiveness: z.string(),
+  Dependability: z.string(),
+  Metric: z.string(),
+});
 
 const DepartmentDependabilitySchema = z.object({
   columns: z.array(z.string()),
-  rows: z.array(DepartmentDependabilityRowSchema).describe('An array of rows, where each row is an array of strings corresponding to the columns: [Department, Performance, Responsiveness, Dependability, Metric]'),
+  rows: z.array(DepartmentDependabilityRowSchema).describe('An array of objects, where each object represents a row with department dependability metrics.'),
 });
 
 const CultureAssessmentPillarSchema = z.object({

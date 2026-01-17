@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { AnalyzeCommentsOutput } from '@/ai/flows/analyze-comments';
@@ -34,7 +35,7 @@ const BulletsComponent = ({ data, title }: { data: string[], title?: string }) =
     </div>
 );
 
-const TableComponent = ({ data }: { data: { columns: string[], rows: (string|number)[][] } }) => (
+const TableComponent = ({ data }: { data: { columns: string[], rows: Record<string, string | number>[] } }) => (
     <Table>
         <TableHeader>
             <TableRow>
@@ -44,7 +45,7 @@ const TableComponent = ({ data }: { data: { columns: string[], rows: (string|num
         <TableBody>
             {data.rows.map((row, i) => (
                 <TableRow key={i}>
-                    {row.map((cell, j) => <TableCell key={j}>{cell}</TableCell>)}
+                    {data.columns.map((col, j) => <TableCell key={j}>{String(row[col] ?? '')}</TableCell>)}
                 </TableRow>
             ))}
         </TableBody>
@@ -197,7 +198,7 @@ const sectionKeyMap: { [key: string]: string } = {
     'Perception': 'pillar_analysis',
     'Trust': 'pillar_analysis',
     'Alignment': 'pillar_analysis',
-    'Ownership & Initiative': 'ownership_and_initiative', // This needs a key in the schema
+    'Ownership & Initiative': 'pillar_analysis',
     'Performance': 'pillar_analysis',
     'Synergy': 'pillar_analysis',
     'Client Focus': 'pillar_analysis',
@@ -240,16 +241,11 @@ export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput; rawSubm
                 const sectionTitle = layoutItem.section;
                 let sectionData: any;
 
-                if(sectionTitle === 'Ownership & Initiative') {
-                    // special handling for key mismatch
-                    sectionData = findPillarData('Ownership');
+                const key = sectionKeyMap[sectionTitle] || '';
+                if (key === 'pillar_analysis') {
+                    sectionData = findPillarData(sectionTitle);
                 } else {
-                     const key = sectionKeyMap[sectionTitle] || '';
-                    if (key === 'pillar_analysis') {
-                        sectionData = findPillarData(sectionTitle);
-                    } else {
-                        sectionData = (sections as any)[key];
-                    }
+                    sectionData = (sections as any)[key];
                 }
                 
                 if (!sectionData) {
