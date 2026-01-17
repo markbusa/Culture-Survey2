@@ -37,14 +37,9 @@ const CultureAssessmentPillarSchema = z.object({
   risk: z.string(),
 });
 
-const PillarQuestionAnalysisSchema = z.object({
-    questionText: z.string().describe('The full text of the survey question being analyzed.'),
-    analysisOfComments: z.string().describe('A narrative summary and analysis of the employee comments for this specific question.'),
-});
-
 const DetailedPillarAnalysisSchema = z.object({
     introduction: z.string().describe("A brief introduction to the pillar and its importance."),
-    questions: z.array(PillarQuestionAnalysisSchema).describe('An array of analyses for each question within the pillar.'),
+    consolidatedAnalysis: z.string().describe("A consolidated narrative summary and analysis of all employee comments for this entire pillar."),
     dataAnalysis: z.string().describe("A concise summary of what the combined quantitative and qualitative data reveals for this pillar."),
     diagnosis: z.string().describe("The final diagnosis for the pillar, e.g., 'Dysfunctionally Mediocre'."),
     averageScore: z.number().describe("The average score for the pillar as a percentage."),
@@ -123,7 +118,7 @@ For all sections, synthesize the provided data into a professional, formal repor
 - **Transformation Roadblocks**: Identify the primary obstacles that could prevent successful transformation, drawing from management bottlenecks, trust issues, and resistance to change mentioned in the feedback.
 - **Department Dependability**: Create a table. The 'columns' array should be ["Department", "Performance", "Responsiveness", "Dependability"]. The 'rows' should be an array of objects, each corresponding to a department in the input data. Add a 'totalAverage' object for the final row, with the 'Department' field as "Total (Average)" and calculated averages for the other fields.
 - **Culture Assessment**: Provide an introduction, the category percentile table as a formatted string, and a table of scores for each of the 10 pillars.
-- **Detailed Pillar Analysis**: For EACH of the 10 pillars ('1.0 PERCEPTION' through '10.0 SUSTAINABILITY & LEGACY'), provide a detailed, multi-paragraph analysis. This should include an introduction to the pillar, an analysis of employee comments for each relevant question, a 'Data Analysis' section summarizing quantitative findings, a 'Diagnosis' (e.g., 'Dysfunctionally Mediocre'), and the 'Average Score' as a percentage.
+- **Detailed Pillar Analysis**: For EACH of the 10 pillars ('1.0 PERCEPTION' through '10.0 SUSTAINABILITY & LEGACY'), provide a detailed, multi-paragraph analysis. This should include an introduction to the pillar, a consolidated analysis of all employee comments for the entire pillar, a 'Data Analysis' section summarizing quantitative findings, a 'Diagnosis' (e.g., 'Dysfunctionally Mediocre'), and the 'Average Score' as a percentage.
 - **Culture Transformation Recommendations**: Generate a comprehensive list of high-level, actionable recommendations for cultural transformation.
 - **HR Audit**: Based on the submission data, conduct a thorough HR audit covering 'Human Resource & Compliance', 'Talent Acquisition, Onboarding & Retention', 'Learning & Development', 'Performance Management', and 'Compensation and Benefits'. For each area, list the audit resources reviewed, provide detailed findings, and list specific recommendations.
 

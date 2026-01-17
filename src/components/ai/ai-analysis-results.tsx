@@ -134,15 +134,13 @@ export function AnalysisResults({ data, reportTitle, orgName, date }: { data: An
             {Object.entries(detailedPillarAnalysis).map(([pillarTitle, pillarData]) => (
                 <SectionCard key={pillarTitle} title={pillarTitle}>
                     <p>{pillarData.introduction}</p>
-                    {pillarData.questions.map((q, qIndex) => (
-                        <div key={qIndex} className="mt-4">
-                            <h4 className="font-bold text-foreground">{q.questionText}</h4>
-                            <p className="mt-1">{q.analysisOfComments}</p>
-                        </div>
-                    ))}
+                    <div className="mt-4">
+                        <h4 className="font-bold text-foreground">Analysis of Employee Comments</h4>
+                        <p className="whitespace-pre-wrap">{pillarData.consolidatedAnalysis}</p>
+                    </div>
                     <div className="mt-6">
                         <h4 className="font-bold text-foreground">Data Analysis</h4>
-                        <p>{pillarData.dataAnalysis}</p>
+                        <p className="whitespace-pre-wrap">{pillarData.dataAnalysis}</p>
                     </div>
                      <div className="mt-6 flex gap-4 rounded-lg border bg-background p-4">
                          <div>
