@@ -61,7 +61,6 @@ export default function AiAnalysisPage() {
   });
   const [prompt, setPrompt] = useState('Summarize the key themes and overall sentiment.');
   const [isLoading, setIsLoading] = useState(true);
-  const [usingSampleData, setUsingSampleData] = useState(false);
 
   const [state, formAction, isPending] = useActionState(analyzeCommentsAction, {});
 
@@ -73,13 +72,7 @@ export default function AiAnalysisPage() {
             getSurveyTemplates()
         ]);
         
-        if (fetchedSubmissions.length === 0) {
-            setUsingSampleData(true);
-        } else {
-            setSubmissions(fetchedSubmissions as Submission[]);
-            setUsingSampleData(false);
-        }
-        
+        setSubmissions(fetchedSubmissions as Submission[]);
         setTemplates(fetchedTemplates);
         setIsLoading(false);
     }
@@ -92,9 +85,11 @@ export default function AiAnalysisPage() {
   ) => {
     setFilters((prev) => ({ ...prev, [type]: value }));
   };
+  
+  const usingSampleData = filters.surveyName === 'sample';
 
   const filteredSubmissions = useMemo(() => {
-    if (usingSampleData || isLoading) return [];
+    if (isLoading || usingSampleData) return [];
     return submissions.filter((submission) => {
       const nameMatch = submission.intervieweeName
         .toLowerCase()
@@ -107,7 +102,6 @@ export default function AiAnalysisPage() {
   
   const surveyNames = useMemo(
     () => {
-        if (usingSampleData) return [];
         const submissionTemplateIds = new Set(submissions.map(s => s.templateId));
         const names = templates
             .filter(t => submissionTemplateIds.has(t.id))
@@ -115,7 +109,7 @@ export default function AiAnalysisPage() {
             .filter(Boolean);
         return [...new Set(names)];
     },
-    [submissions, templates, usingSampleData]
+    [submissions, templates]
   );
   
   const submissionsToAnalyze = usingSampleData ? sampleAnalysisData : filteredSubmissions;
@@ -148,44 +142,43 @@ export default function AiAnalysisPage() {
               <Info className="h-4 w-4" />
               <AlertTitle>Using Sample Data</AlertTitle>
               <AlertDescription>
-                  No survey submissions were found in your database. Using a sample data summary for analysis.
+                  You are analyzing the sample data set. Change the survey filter to use your own submissions.
               </AlertDescription>
           </Alert>
        )}
 
        <Card>
         <CardContent className="p-6">
-            {!usingSampleData && (
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center flex-wrap">
-                  <div className="relative flex-1 min-w-[200px]">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      placeholder="Filter by name..."
-                      className="pl-10"
-                      value={filters.name}
-                      onChange={(e) => handleFilterChange("name", e.target.value)}
-                      disabled={isLoading}
-                    />
-                  </div>
-                  <Select
-                    onValueChange={(value) => handleFilterChange("surveyName", value)}
-                    defaultValue="all"
-                    disabled={isLoading}
-                  >
-                    <SelectTrigger className="w-full sm:w-[180px]">
-                      <SelectValue placeholder="Survey Name" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Surveys</SelectItem>
-                      {surveyNames.map((name) => (
-                        <SelectItem key={name} value={name}>
-                          {name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-            )}
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center flex-wrap">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Filter by name..."
+                  className="pl-10"
+                  value={filters.name}
+                  onChange={(e) => handleFilterChange("name", e.target.value)}
+                  disabled={isLoading || usingSampleData}
+                />
+              </div>
+              <Select
+                onValueChange={(value) => handleFilterChange("surveyName", value)}
+                defaultValue="all"
+                disabled={isLoading}
+              >
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectValue placeholder="Survey Name" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sample">Sample Data</SelectItem>
+                  <SelectItem value="all">All Surveys</SelectItem>
+                  {surveyNames.map((name) => (
+                    <SelectItem key={name} value={name}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
             <form action={formAction} className="space-y-6">
                 <input type="hidden" name="submissions" value={JSON.stringify(submissionsToAnalyze)} />
