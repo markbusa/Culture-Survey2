@@ -34,17 +34,11 @@ const LayoutSchema = z.object({
   components: z.array(z.string()),
 });
 
-const DepartmentDependabilityRowSchema = z.tuple([
-    z.string(), // Department
-    z.string(), // Performance
-    z.string(), // Responsiveness
-    z.string(), // Dependability
-    z.string(), // Metric
-]);
+const DepartmentDependabilityRowSchema = z.array(z.string());
 
 const DepartmentDependabilitySchema = z.object({
   columns: z.array(z.string()),
-  rows: z.array(DepartmentDependabilityRowSchema),
+  rows: z.array(DepartmentDependabilityRowSchema).describe('An array of rows, where each row is an array of strings corresponding to the columns: [Department, Performance, Responsiveness, Dependability, Metric]'),
 });
 
 const CultureAssessmentPillarSchema = z.object({
@@ -64,7 +58,7 @@ const PillarAnalysisChartDataSchema = z.object({
 });
 
 const PillarAnalysisChartSchema = z.object({
-  type: z.literal('donut'),
+  type: z.enum(['donut']),
   title: z.string(),
   data: z.array(PillarAnalysisChartDataSchema),
 });
@@ -97,7 +91,7 @@ const ImplementationRoadmapPhaseSchema = z.object({
 });
 
 const ImplementationRoadmapSchema = z.object({
-  type: z.literal('process_flow'),
+  type: z.enum(['process_flow']),
   phases: z.array(ImplementationRoadmapPhaseSchema),
 });
 
