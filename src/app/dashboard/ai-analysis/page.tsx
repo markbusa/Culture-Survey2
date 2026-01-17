@@ -183,6 +183,7 @@ export default function AiAnalysisPage() {
             <form action={formAction} className="space-y-6">
                 <input type="hidden" name="submissions" value={JSON.stringify(submissionsToAnalyze)} />
                 <input type="hidden" name="isSample" value={usingSampleData.toString()} />
+                <input type="hidden" name="surveyName" value={filters.surveyName} />
                 <div className="space-y-2">
                     <div className="flex justify-between items-center">
                         <label htmlFor="prompt" className="font-medium">

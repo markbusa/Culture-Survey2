@@ -24,17 +24,6 @@ export type AnalyzeCommentsInput = z.infer<typeof AnalyzeCommentsInputSchema>;
 // #################################################################################
 // OUTPUT SCHEMAS (as per user specification)
 // #################################################################################
-const MetadataSchema = z.object({
-  organisation_name: z.string().describe("The name of the organisation being analyzed."),
-  report_title: z.string().describe("The main title of the report."),
-  date: z.string().describe("The date the report was generated."),
-});
-
-const LayoutSchema = z.object({
-  section: z.string(),
-  components: z.array(z.string()),
-});
-
 const DepartmentDependabilityRowSchema = z.object({
   Department: z.string(),
   Performance: z.string(),
@@ -117,12 +106,8 @@ const SectionsSchema = z.object({
   conclusion: z.string().describe("A concluding paragraph that summarizes the report's key takeaways and offers a final encouraging thought for the path forward."),
 });
 
-const AnalyzeCommentsOutputSchema = z.object({
-  metadata: MetadataSchema,
-  layout: z.array(LayoutSchema),
-  sections: SectionsSchema,
-});
-export type AnalyzeCommentsOutput = z.infer<typeof AnalyzeCommentsOutputSchema>;
+// The AI is only responsible for generating the 'sections' object.
+export type AnalyzeCommentsOutput = z.infer<typeof SectionsSchema>;
 
 
 // #################################################################################
@@ -131,10 +116,11 @@ export type AnalyzeCommentsOutput = z.infer<typeof AnalyzeCommentsOutputSchema>;
 const analyzeCommentsPrompt = ai.definePrompt({
   name: 'analyzeCommentsPrompt',
   input: { schema: AnalyzeCommentsInputSchema },
-  output: { schema: AnalyzeCommentsOutputSchema },
-  prompt: `You are a senior organisational development and management consulting AI. Your task is to analyse employee survey data and generate a professional Culture Audit & Transformation Report.
+  // The output is just the sections, not the full report structure.
+  output: { schema: SectionsSchema },
+  prompt: `You are a senior organisational development and management consulting AI. Your task is to analyse employee survey data and generate the content for a professional Culture Audit & Transformation Report.
 
-You must be analytical, objective, and evidence-based. Use only the supplied data. Write in formal consulting language. The output MUST be a single JSON object that strictly follows the output schema.
+You must be analytical, objective, and evidence-based. Use only the supplied data. Write in formal consulting language. The output MUST be a single JSON object that strictly follows the output schema, representing the 'sections' of the report.
 
 Core Objective: {{prompt}}
 
@@ -143,7 +129,7 @@ Submissions Data Summary: {{{submissions}}}
 
 --- REPORT GENERATION INSTRUCTIONS (from Summary) ---
 
-Based on the summary data provided, generate the content for each key in the 'sections' object of the output JSON.
+Based on the summary data provided, generate the content for each key in the 'sections' JSON object.
 
 1.  **objective**: A one-sentence summary of the report's main objective, derived from the user's prompt.
 2.  **executive_summary**: Synthesize the key findings from the qualitative feedback and department scores into a high-level summary.
@@ -174,7 +160,7 @@ Submissions Data: {{{submissions}}}
 
 --- REPORT GENERATION INSTRUCTIONS (from Raw Data) ---
 
-Based on the raw submission data, generate the content for each key in the 'sections' object of the output JSON.
+Based on the raw submission data, generate the content for each key in the 'sections' JSON object.
 
 1.  **objective**: A one-sentence summary of the report's main objective, derived from the user's prompt.
 2.  **executive_summary**: A concise, high-level summary of the most critical findings and recommendations from your analysis.
@@ -201,14 +187,14 @@ Based on the raw submission data, generate the content for each key in the 'sect
 12. **conclusion**: A concluding paragraph summarizing key takeaways and offering encouragement.
 {{/if}}
 
-Now, generate the complete JSON output.`,
+Now, generate the complete JSON object for the 'sections' part of the report.`,
 });
 
 export const analyzeComments = ai.defineFlow(
   {
     name: 'analyzeCommentsFlow',
     inputSchema: AnalyzeCommentsInputSchema,
-    outputSchema: AnalyzeCommentsOutputSchema,
+    outputSchema: SectionsSchema,
   },
   async (input) => {
     const { output } = await analyzeCommentsPrompt(input);
