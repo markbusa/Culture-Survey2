@@ -1,4 +1,5 @@
 
+
 import { getSubmissionById, getSurveyTemplateById } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,9 +45,7 @@ export default async function SubmissionDetailPage({ params }: { params: { id: s
   const { answers, ...info } = submission;
   const infoDetails = [
     { label: "Interviewee", value: info.intervieweeName },
-    { label: "Organisation", value: info.organisationName },
     { label: "Supervisor", value: info.supervisor },
-    { label: "Tenure", value: info.tenure },
     { label: "Direct Report", value: info.directReport },
     { label: "Location", value: info.location },
     { label: "Department", value: info.department || 'N/A' },

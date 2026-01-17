@@ -1,9 +1,9 @@
 
+
 export const sampleSubmissions = [
   {
     "id": "sub_001",
     "intervieweeName": "John Doe",
-    "organisationName": "Innovate Inc.",
     "role": "Software Engineer",
     "department": "Engineering",
     "location": "New York",
@@ -42,7 +42,6 @@ export const sampleSubmissions = [
   {
     "id": "sub_002",
     "intervieweeName": "Jane Smith",
-    "organisationName": "Innovate Inc.",
     "role": "Product Manager",
     "department": "Product",
     "location": "San Francisco",
@@ -76,7 +75,6 @@ export const sampleSubmissions = [
   {
     "id": "sub_003",
     "intervieweeName": "Peter Jones",
-    "organisationName": "Innovate Inc.",
     "role": "Sales Executive",
     "department": "Sales",
     "location": "New York",
@@ -115,7 +113,6 @@ export const sampleSubmissions = [
   {
     "id": "sub_004",
     "intervieweeName": "Mary Williams",
-    "organisationName": "Innovate Inc.",
     "role": "HR Business Partner",
     "department": "HR",
     "location": "San Francisco",
@@ -150,7 +147,6 @@ export const sampleSubmissions = [
   {
     "id": "sub_005",
     "intervieweeName": "David Brown",
-    "organisationName": "Innovate Inc.",
     "role": "Senior Engineer",
     "department": "Engineering",
     "location": "Remote",

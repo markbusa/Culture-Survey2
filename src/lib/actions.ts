@@ -107,7 +107,6 @@ export async function submitSurveyAction(data: any) {
             answers,
             submittedAt: serverTimestamp(),
             intervieweeName: answers.intervieweeName || 'N/A',
-            organisationName: answers.organisationName || 'N/A',
             location: answers.location || 'N/A',
             department: answers.department || 'N/A',
         });

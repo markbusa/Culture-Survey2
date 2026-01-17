@@ -28,9 +28,7 @@ export type MetadataField = {
 };
 
 export const defaultMetadataFields: MetadataField[] = [
-    { id: 'organisationName', label: 'Organisation Name', options: [] },
     { id: 'supervisor', label: 'Supervisor', options: [] },
-    { id: 'tenure', label: 'Tenure', options: [] },
     { id: 'directReport', label: 'Direct Report', options: [] },
     { id: 'department', label: 'Department', options: [] },
     { id: 'location', label: 'Location', options: [] },
@@ -43,18 +41,8 @@ export const intervieweeInfoQuestions: SurveyQuestion[] = [
     type: 'text',
   },
   {
-    id: 'organisationName',
-    text: 'Organisation Name',
-    type: 'text',
-  },
-  {
     id: 'supervisor',
     text: 'Supervisor',
-    type: 'text',
-  },
-  {
-    id: 'tenure',
-    text: 'Tenure',
     type: 'text',
   },
   {
@@ -967,4 +955,5 @@ export const surveyPillars: SurveyPillar[] = [
     ]
   }
 ];
+
 

@@ -228,9 +228,7 @@ export async function getAllSurveySubmissions(includeAnswers = false) {
         const submission: any = {
             id: doc.id,
             intervieweeName: data.intervieweeName || 'N/A',
-            organisationName: data.organisationName || 'N/A',
             supervisor: data.answers?.supervisor || 'N/A',
-            tenure: data.answers?.tenure || 'N/A',
             directReport: data.answers?.directReport || 'N/A',
             department: data.answers?.department || 'N/A',
             location: data.answers?.location || 'N/A',
@@ -261,9 +259,7 @@ export async function getSubmissionById(id: string) {
     const submission = {
         id: submissionDoc.id,
         intervieweeName: data.intervieweeName || 'N/A',
-        organisationName: data.organisationName || 'N/A',
         supervisor: data.answers?.supervisor || 'N/A',
-        tenure: data.answers?.tenure || 'N/A',
         directReport: data.answers?.directReport || 'N/A',
         department: data.answers?.department || 'N/A',
         location: data.answers?.location || 'N/A',

@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo, useTransition } from "react";
@@ -51,7 +52,6 @@ import { useToast } from "@/hooks/use-toast";
 type Submission = {
   id: string;
   intervieweeName: string;
-  organisationName: string;
   role: string;
   department: string;
   location: string;
