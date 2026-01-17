@@ -37,10 +37,15 @@ const CultureAssessmentPillarSchema = z.object({
   risk: z.string(),
 });
 
+const QuestionAnalysisSchema = z.object({
+    question: z.string().describe("The full text or a summary of the question being analyzed."),
+    analysis: z.string().describe("A detailed, multi-paragraph analysis of the responses to this question. It must include patterns, contradictions, and direct quotes from the provided comments as evidence."),
+});
+
 const DetailedPillarAnalysisSchema = z.object({
     introduction: z.string().describe("A brief introduction to the pillar and its importance."),
-    consolidatedAnalysis: z.string().describe("A consolidated narrative summary and analysis of all employee comments for this entire pillar."),
-    dataAnalysis: z.string().describe("A concise summary of what the combined quantitative and qualitative data reveals for this pillar."),
+    questionByQuestionAnalysis: z.array(QuestionAnalysisSchema).describe("An array containing a detailed analysis for each individual question within this pillar."),
+    dataAnalysis: z.string().describe("A concise summary of what the combined quantitative and qualitative data reveals for this pillar, including chart data in a structured format if applicable."),
     diagnosis: z.string().describe("The final diagnosis for the pillar, e.g., 'Dysfunctionally Mediocre'."),
     averageScore: z.number().describe("The average score for the pillar as a percentage."),
 });
@@ -69,16 +74,16 @@ const FullReportSchema = z.object({
     pillars: z.array(CultureAssessmentPillarSchema),
   }),
   detailedPillarAnalysis: z.object({
-    "1.0 PERCEPTION": DetailedPillarAnalysisSchema,
-    "2.0 TRUST": DetailedPillarAnalysisSchema,
-    "3.0 ALIGNMENT": DetailedPillarAnalysisSchema,
-    "4.0 OWNERSHIP": DetailedPillarAnalysisSchema,
-    "5.0 PERFORMANCE": DetailedPillarAnalysisSchema,
-    "6.0 SYNERGY": DetailedPillarAnalysisSchema,
-    "7.0 CLIENT FOCUS": DetailedPillarAnalysisSchema,
-    "8.0 EMPLOYEE EXPERIENCE": DetailedPillarAnalysisSchema,
-    "9.0 LEADERSHIP": DetailedPillarAnalysisSchema,
-    "10.0 SUSTAINABILITY & LEGACY": DetailedPillarAnalysisSchema,
+    "PERCEPTION": DetailedPillarAnalysisSchema,
+    "TRUST": DetailedPillarAnalysisSchema,
+    "ALIGNMENT": DetailedPillarAnalysisSchema,
+    "OWNERSHIP": DetailedPillarAnalysisSchema,
+    "PERFORMANCE": DetailedPillarAnalysisSchema,
+    "SYNERGY": DetailedPillarAnalysisSchema,
+    "CLIENT FOCUS": DetailedPillarAnalysisSchema,
+    "EMPLOYEE EXPERIENCE": DetailedPillarAnalysisSchema,
+    "LEADERSHIP": DetailedPillarAnalysisSchema,
+    "SUSTAINABILITY & LEGACY": DetailedPillarAnalysisSchema,
   }).describe("Detailed analysis for each of the 10 pillars."),
   cultureTransformationRecommendations: z.array(z.string()).describe('A comprehensive list of high-level culture transformation recommendations.'),
   hrAudit: z.array(HrAuditSectionSchema),
@@ -98,11 +103,31 @@ const analyzeCommentsPrompt = ai.definePrompt({
 
 You must be analytical, objective, and evidence-based. Use only the supplied data. Write in formal, detailed, and insightful consulting language. The output MUST be a single JSON object that strictly follows the output schema.
 
+You must:
+- Analyse EVERY survey question.
+- Map responses to the correct culture pillar.
+- Quantify distributions where possible.
+- Extract patterns and contradictions.
+- Support every conclusion with evidence.
+- Never generalise without data.
+- Never skip a pillar.
+- Never collapse multiple questions into one conclusion.
+
+IMPORTANT RULES:
+1. Treat each survey question independently.
+2. For each question:
+   - Identify the dominant response pattern.
+   - Identify minority risk signals.
+   - Note contradictions.
+3. Map insights to the correct culture pillar.
+4. Compute realistic scores and health distributions.
+5. Do not infer without data.
+
 Core Objective: {{prompt}}
 
 {{#if isSample}}
 Submissions Data Summary: {{{submissions}}}
---- 
+---
 GENERATE THE FULL, DETAILED REPORT based on the summary data. Your analysis must be as thorough and comprehensive as the provided sample report. Populate every field in the JSON schema.
 {{else}}
 Submissions Data: {{{submissions}}}
@@ -110,17 +135,14 @@ Submissions Data: {{{submissions}}}
 GENERATE THE FULL, DETAILED REPORT based on the raw submission data. Your analysis must be as thorough and comprehensive as the provided sample report. Analyze the comments and quantitative data for each question to build your report. Populate every field in the JSON schema.
 {{/if}}
 
-For all sections, synthesize the provided data into a professional, formal report. Follow these detailed instructions:
-
-- **Objective**: Use the following text: "The objective of this report is to: Assess the functionality of the current culture, Define the most suitable culture required, Highlight the gaps between the current culture and an optimal culture, Outline recommendations to close the gaps, optimise & transform the culture"
-- **Executive Summary**: Provide a high-level overview synthesizing the most critical findings and recommendations from the entire report.
-- **Areas of Dysfunction & Bright Spots**: Based on the qualitative feedback, identify 8-12 recurring negative themes for 'Areas of Dysfunction' and top positive themes for 'Bright Spots'. For each theme, provide a title and a detailed summary paragraph including anonymized quotes from the feedback.
-- **Transformation Roadblocks**: Identify the primary obstacles that could prevent successful transformation, drawing from management bottlenecks, trust issues, and resistance to change mentioned in the feedback.
-- **Department Dependability**: Create a table. The 'columns' array should be ["Department", "Performance", "Responsiveness", "Dependability"]. The 'rows' should be an array of objects, each corresponding to a department in the input data. Add a 'totalAverage' object for the final row, with the 'Department' field as "Total (Average)" and calculated averages for the other fields.
-- **Culture Assessment**: Provide an introduction, the category percentile table as a formatted string, and a table of scores for each of the 10 pillars.
-- **Detailed Pillar Analysis**: For EACH of the 10 pillars ('1.0 PERCEPTION' through '10.0 SUSTAINABILITY & LEGACY'), provide a detailed, multi-paragraph analysis. This should include an introduction to the pillar, a consolidated analysis of all employee comments for the entire pillar, a 'Data Analysis' section summarizing quantitative findings, a 'Diagnosis' (e.g., 'Dysfunctionally Mediocre'), and the 'Average Score' as a percentage.
-- **Culture Transformation Recommendations**: Generate a comprehensive list of high-level, actionable recommendations for cultural transformation.
-- **HR Audit**: Based on the submission data, conduct a thorough HR audit covering 'Human Resource & Compliance', 'Talent Acquisition, Onboarding & Retention', 'Learning & Development', 'Performance Management', and 'Compensation and Benefits'. For each area, list the audit resources reviewed, provide detailed findings, and list specific recommendations.
+ADDITIONAL REQUIREMENTS:
+- Every pillar must include insights from multiple questions.
+- Scores must align mathematically with the chart distribution.
+- Risk Level must be evidence-based.
+- The 'Department Dependability' table MUST include a 'Total (Average)' row at the end that calculates the average for each numeric column.
+- Recommendations must directly address diagnosed dysfunctions.
+- The 'Objective' section must use the following text: "The objective of this report is to: Assess the functionality of the current culture, Define the most suitable culture required, Highlight the gaps between the current culture and an optimal culture, Outline recommendations to close the gaps, optimise & transform the culture"
+- The HR Audit section must be detailed and structured as in the sample report.
 
 Now, generate the complete JSON object for the full report.`,
 });

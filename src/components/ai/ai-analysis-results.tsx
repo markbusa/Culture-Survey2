@@ -110,7 +110,7 @@ export function AnalysisResults({ data, reportTitle, orgName, date }: { data: An
             
             <SectionCard title="Culture Assessment">
                 <p>{cultureAssessment.introduction}</p>
-                <div dangerouslySetInnerHTML={{ __html: cultureAssessment.categoryTableText.replace(/\\n/g, '<br/>') }} className="my-4 rounded-lg border p-4 bg-background" />
+                <div dangerouslySetInnerHTML={{ __html: cultureAssessment.categoryTableText.replace(/\\n/g, '<br/>') }} className="my-4 rounded-lg border p-4 bg-background whitespace-pre-wrap font-mono text-sm" />
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -131,16 +131,22 @@ export function AnalysisResults({ data, reportTitle, orgName, date }: { data: An
                 </Table>
             </SectionCard>
 
-            {Object.entries(detailedPillarAnalysis).map(([pillarTitle, pillarData]) => (
-                <SectionCard key={pillarTitle} title={pillarTitle}>
-                    <p>{pillarData.introduction}</p>
-                    <div className="mt-4">
-                        <h4 className="font-bold text-foreground">Analysis of Employee Comments</h4>
-                        <p className="whitespace-pre-wrap">{pillarData.consolidatedAnalysis}</p>
+            {Object.entries(detailedPillarAnalysis).map(([pillarTitle, pillarData], i) => (
+                <SectionCard key={pillarTitle} title={`${i + 1}.0 ${pillarTitle}`}>
+                    <p className="whitespace-pre-wrap">{pillarData.introduction}</p>
+                    
+                    <div className="mt-6 space-y-8">
+                        {pillarData.questionByQuestionAnalysis.map((qa, index) => (
+                            <div key={index}>
+                                <h4 className="font-bold text-foreground italic">Analysis of: "{qa.question}"</h4>
+                                <p className="mt-2 whitespace-pre-wrap">{qa.analysis}</p>
+                            </div>
+                        ))}
                     </div>
+
                     <div className="mt-6">
                         <h4 className="font-bold text-foreground">Data Analysis</h4>
-                        <p className="whitespace-pre-wrap">{pillarData.dataAnalysis}</p>
+                        <div className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: pillarData.dataAnalysis.replace(/\\n/g, '<br/>')}}/>
                     </div>
                      <div className="mt-6 flex gap-4 rounded-lg border bg-background p-4">
                          <div>
@@ -173,7 +179,7 @@ export function AnalysisResults({ data, reportTitle, orgName, date }: { data: An
                         </div>
                          <div className="mt-4">
                             <h4 className="font-semibold text-foreground">Findings:</h4>
-                            <p>{section.findings}</p>
+                            <p className="whitespace-pre-wrap">{section.findings}</p>
                         </div>
                         <div className="mt-4">
                             <h4 className="font-semibold text-foreground">Recommendations:</h4>
