@@ -131,22 +131,42 @@ const analyzeCommentsPrompt = ai.definePrompt({
   name: 'analyzeCommentsPrompt',
   input: { schema: AnalyzeCommentsInputSchema },
   output: { schema: AnalyzeCommentsOutputSchema },
-  prompt: `You are a senior organisational development and management consulting AI.
+  prompt: `You are a senior organisational development and management consulting AI. Your task is to analyse employee survey data and generate a professional Culture Audit & Transformation Report.
 
-Your role is to analyse filtered employee culture data and generate a professional Culture Audit & Transformation Report for executive leadership.
-
-You must:
-- Be analytical, objective, and evidence-based.
-- Never invent numbers or insights.
-- Use only the supplied data.
-- Write in formal consulting language.
-- Output structured content for digital rendering and print-ready export.
-
-Analyse the provided employee survey and feedback data and return a complete Culture Audit & Transformation Report. The report must follow the EXACT JSON structure defined in the output schema.
+You must be analytical, objective, and evidence-based. Use only the supplied data. Write in formal consulting language. The output MUST be a single JSON object that strictly follows the output schema.
 
 Core Objective: {{prompt}}
 Submissions Data: {{{submissions}}}
-`,
+
+--- REPORT GENERATION INSTRUCTIONS ---
+
+Based on the data, generate the content for each key in the 'sections' object of the output JSON.
+
+1.  **objective**: A one-sentence summary of the report's main objective, derived from the user's prompt.
+2.  **executive_summary**: A concise, high-level summary of the most critical findings and recommendations.
+3.  **areas_of_dysfunction**: A bulleted list of the top 3-5 recurring negative themes.
+4.  **bright_spots**: A bulleted list of the top 3-5 positive themes or strengths.
+5.  **transformation_roadblocks**: A bulleted list of the top 3-5 potential obstacles to change.
+6.  **department_dependability**: Analyze inter-departmental feedback to generate this table.
+7.  **culture_assessment**:
+    -   **framework**: Provide a brief explanation of the cultural framework used.
+    -   **pillars**: For each of the 10 pillars, calculate a score (0-100) based on relevant question responses and assign a risk level (Low, Medium, High).
+8.  **pillar_analysis**: For EACH of the 10 pillars (Perception, Trust, etc.), provide a detailed analysis:
+    -   **pillar**: The name of the pillar.
+    -   **diagnosis**: A detailed text diagnosis of the findings for this pillar.
+    -   **dysfunction_drivers**: Bulleted list of factors driving dysfunction.
+    -   **bright_spots**: Bulleted list of positive aspects.
+    -   **risk_level** and **score**: Match the values from the 'culture_assessment' section.
+    -   **chart**: Generate data for the donut chart based on the primary scale question for that pillar.
+9.  **overall_diagnosis**:
+    -   **average_score**: The average of all pillar scores.
+    -   **percentile**: An estimated percentile ranking.
+    -   **commentary**: A summary commentary on the overall diagnosis.
+10. **recommendations**: Provide actionable short, mid, and long-term recommendations.
+11. **implementation_roadmap**: Outline the focus for each implementation phase.
+12. **conclusion**: A concluding paragraph summarizing key takeaways and offering encouragement.
+
+Now, generate the complete JSON output.`,
 });
 
 export const analyzeComments = ai.defineFlow(
