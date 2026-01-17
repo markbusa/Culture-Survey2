@@ -1,6 +1,7 @@
 
 'use client';
 
+import React from 'react';
 import type { AnalyzeCommentsOutput } from '@/ai/flows/analyze-comments';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
@@ -266,13 +267,30 @@ export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput; rawSubm
                             }
 
                             // Determine what data to pass to the component
-                            let componentData = sectionData;
-                            if (componentName === 'text' && sectionData.text) {
-                                componentData = sectionData.text;
-                            } else if (componentName === 'donut_chart' && sectionData.chart) {
-                                componentData = sectionData.chart;
+                            let componentData;
+                            switch (componentName) {
+                                case 'text':
+                                    // Handles simple text sections, pillar text, and overall diagnosis commentary
+                                    componentData = sectionData.text || sectionData.commentary || sectionData;
+                                    break;
+                                case 'donut_chart':
+                                    componentData = sectionData.chart;
+                                    break;
+                                case 'framework':
+                                    componentData = sectionData.framework;
+                                    break;
+                                default:
+                                    // Components like 'scorecard(s)', 'table', 'bullets', 'infographic' get the whole section object
+                                    componentData = sectionData;
+                                    break;
                             }
                             
+                            // Prevent trying to render an object as a React child
+                            if (typeof componentData === 'object' && !React.isValidElement(componentData) && componentName === 'text') {
+                                console.warn(`Text component received an object for section: ${sectionTitle}. Rendering nothing.`);
+                                return null;
+                            }
+
                             return <Component key={componentName} data={componentData} layout={layoutItem} />;
                         })}
                         </div>
