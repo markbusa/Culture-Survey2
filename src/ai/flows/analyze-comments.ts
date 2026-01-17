@@ -29,7 +29,6 @@ const DepartmentDependabilityRowSchema = z.object({
   Performance: z.string(),
   Responsiveness: z.string(),
   Dependability: z.string(),
-  Metric: z.string(),
 });
 
 const CultureAssessmentPillarSchema = z.object({
@@ -67,7 +66,7 @@ const FullReportSchema = z.object({
   departmentDependability: z.object({
     columns: z.array(z.string()),
     rows: z.array(DepartmentDependabilityRowSchema),
-    totalAverage: DepartmentDependabilityRowSchema.optional().describe('A final row in the table showing the average of the numeric columns.'),
+    totalAverage: DepartmentDependabilityRowSchema.optional().describe('A final row in the table showing the average of the numeric columns. The Department should be "Total (Average)".'),
   }),
   cultureAssessment: z.object({
     introduction: z.string().describe('An introductory text explaining the cultural assessment framework.'),
@@ -116,13 +115,17 @@ Submissions Data: {{{submissions}}}
 GENERATE THE FULL, DETAILED REPORT based on the raw submission data. Your analysis must be as thorough and comprehensive as the provided sample report. Analyze the comments and quantitative data for each question to build your report. Populate every field in the JSON schema.
 {{/if}}
 
-For all sections, synthesize the provided data into a professional, formal report. Use the provided sample report as a strict guide for tone, detail, and structure.
+For all sections, synthesize the provided data into a professional, formal report. Follow these detailed instructions:
 
-- **Objective**: Use the provided standard objective text.
-- **Areas of Dysfunction & Bright Spots**: Identify recurring themes from the qualitative feedback. For each theme, provide a title and a detailed summary paragraph with anonymized quotes.
-- **Pillar Analysis**: For EACH of the 10 pillars, provide a detailed, multi-paragraph analysis for EACH question, synthesizing qualitative and quantitative data.
-- **HR Audit**: Based on the submission data, conduct a thorough HR audit covering Compliance, Talent Acquisition, L&D, Performance Management, Compensation, and Employee Engagement. Provide detailed findings and recommendations for each area.
-- **Recommendations**: Generate a comprehensive list of actionable recommendations.
+- **Objective**: Use the following text: "The objective of this report is to: Assess the functionality of the current culture, Define the most suitable culture required, Highlight the gaps between the current culture and an optimal culture, Outline recommendations to close the gaps, optimise & transform the culture"
+- **Executive Summary**: Provide a high-level overview synthesizing the most critical findings and recommendations from the entire report.
+- **Areas of Dysfunction & Bright Spots**: Based on the qualitative feedback, identify 8-12 recurring negative themes for 'Areas of Dysfunction' and top positive themes for 'Bright Spots'. For each theme, provide a title and a detailed summary paragraph including anonymized quotes from the feedback.
+- **Transformation Roadblocks**: Identify the primary obstacles that could prevent successful transformation, drawing from management bottlenecks, trust issues, and resistance to change mentioned in the feedback.
+- **Department Dependability**: Create a table. The 'columns' array should be ["Department", "Performance", "Responsiveness", "Dependability"]. The 'rows' should be an array of objects, each corresponding to a department in the input data. Add a 'totalAverage' object for the final row, with the 'Department' field as "Total (Average)" and calculated averages for the other fields.
+- **Culture Assessment**: Provide an introduction, the category percentile table as a formatted string, and a table of scores for each of the 10 pillars.
+- **Detailed Pillar Analysis**: For EACH of the 10 pillars ('1.0 PERCEPTION' through '10.0 SUSTAINABILITY & LEGACY'), provide a detailed, multi-paragraph analysis. This should include an introduction to the pillar, an analysis of employee comments for each relevant question, a 'Data Analysis' section summarizing quantitative findings, a 'Diagnosis' (e.g., 'Dysfunctionally Mediocre'), and the 'Average Score' as a percentage.
+- **Culture Transformation Recommendations**: Generate a comprehensive list of high-level, actionable recommendations for cultural transformation.
+- **HR Audit**: Based on the submission data, conduct a thorough HR audit covering 'Human Resource & Compliance', 'Talent Acquisition, Onboarding & Retention', 'Learning & Development', 'Performance Management', and 'Compensation and Benefits'. For each area, list the audit resources reviewed, provide detailed findings, and list specific recommendations.
 
 Now, generate the complete JSON object for the full report.`,
 });
