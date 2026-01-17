@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from '@/components/ui/input';
-import { Search, Loader2 } from 'lucide-react';
+import { Search, Loader2, Info } from 'lucide-react';
 import { analyzeCommentsAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -19,11 +19,11 @@ import { Bot } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AnalysisResults } from '@/components/ai/ai-analysis-results';
+import { sampleSubmissions as rawSampleSubmissions } from '@/lib/sample-submissions';
 
 type Submission = {
   id: string;
   intervieweeName: string;
-  organisationName: string;
   role: string;
   department: string;
   location: string;
@@ -31,6 +31,7 @@ type Submission = {
   rawSubmittedAt: Date | null;
   templateName: string;
   templateId: string;
+  answers?: any; // For sample data
 };
 
 type Template = {
@@ -60,6 +61,7 @@ export default function AiAnalysisPage() {
   });
   const [prompt, setPrompt] = useState('Summarize the key themes and overall sentiment.');
   const [isLoading, setIsLoading] = useState(true);
+  const [usingSampleData, setUsingSampleData] = useState(false);
 
   const [state, formAction, isPending] = useActionState(analyzeCommentsAction, {});
 
@@ -71,7 +73,18 @@ export default function AiAnalysisPage() {
             getSurveyTemplates()
         ]);
         
-        setSubmissions(fetchedSubmissions as Submission[]);
+        if (fetchedSubmissions.length === 0) {
+            const formattedSampleSubmissions = rawSampleSubmissions.map(s => ({
+                ...s,
+                submittedAt: s.rawSubmittedAt ? s.rawSubmittedAt.toLocaleDateString() : null,
+            }));
+            setSubmissions(formattedSampleSubmissions as Submission[]);
+            setUsingSampleData(true);
+        } else {
+            setSubmissions(fetchedSubmissions as Submission[]);
+            setUsingSampleData(false);
+        }
+        
         setTemplates(fetchedTemplates);
         setIsLoading(false);
     }
@@ -100,12 +113,17 @@ export default function AiAnalysisPage() {
   const surveyNames = useMemo(
     () => {
         const submissionTemplateIds = new Set(submissions.map(s => s.templateId));
-        return templates
+        const names = templates
             .filter(t => submissionTemplateIds.has(t.id))
             .map(t => t.name)
             .filter(Boolean);
+        // Add sample data template name if not present
+        if (usingSampleData && !names.includes('Default Culture Audit')) {
+            names.push('Default Culture Audit');
+        }
+        return [...new Set(names)];
     },
-    [submissions, templates]
+    [submissions, templates, usingSampleData]
   );
 
   if (isLoading) {
@@ -127,6 +145,16 @@ export default function AiAnalysisPage() {
           Use AI to uncover themes, sentiment, and insights from submitted survey data.
         </p>
       </div>
+
+       {usingSampleData && (
+          <Alert>
+              <Info className="h-4 w-4" />
+              <AlertTitle>Using Sample Data</AlertTitle>
+              <AlertDescription>
+                  No survey submissions were found in your database. Using sample data for demonstration purposes.
+              </AlertDescription>
+          </Alert>
+       )}
 
        <Card>
         <CardContent className="p-6">
