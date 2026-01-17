@@ -225,7 +225,7 @@ const MetadataEditor = ({ metadataFields, onUpdate }: { metadataFields: Metadata
 
 export function SurveyBuilder({ initialData }: { initialData?: Survey }) {
     const [survey, setSurvey] = useState<Survey>(initialData || {
-        name: "New Culture Audit",
+        name: "",
         pillars: [],
         metadataFields: JSON.parse(JSON.stringify(defaultMetadataFields)), // Deep copy
     });
@@ -345,7 +345,7 @@ export function SurveyBuilder({ initialData }: { initialData?: Survey }) {
                 </CardHeader>
                 <CardContent>
                     <Input 
-                        placeholder="Enter survey name" 
+                        placeholder="Enter Organisation Name"
                         value={survey.name}
                         onChange={(e) => setSurvey(prev => ({ ...prev, name: e.target.value }))}
                         className="text-2xl font-bold font-headline h-12"
