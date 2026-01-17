@@ -221,10 +221,10 @@ export function AnalysisResults({ data }: { data: AnalyzeCommentsOutput; rawSubm
     const { metadata, layout, sections } = data;
 
     const findPillarData = (pillarName: string) => {
-        const pillar = sections.pillar_analysis.find(p => p.pillar === pillarName);
+        const pillar = (sections.pillar_analysis as any)[pillarName];
         if (!pillar) return null;
         return {
-            text: pillar.diagnosis,
+            diagnosis: pillar.diagnosis,
             chart: pillar.chart,
         };
     };

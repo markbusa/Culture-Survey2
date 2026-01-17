@@ -60,7 +60,6 @@ const PillarAnalysisChartSchema = z.object({
 });
 
 const PillarAnalysisSchema = z.object({
-  pillar: z.string().describe("The name of the pillar being analyzed (e.g., 'Perception')."),
   diagnosis: z.string().describe("A detailed text diagnosis of the findings for this specific pillar."),
   dysfunction_drivers: z.array(z.string()).describe("A bulleted list of factors driving any dysfunction in this pillar."),
   bright_spots: z.array(z.string()).describe("A bulleted list of positive aspects or strengths within this pillar."),
@@ -99,7 +98,18 @@ const SectionsSchema = z.object({
   transformation_roadblocks: z.array(z.string()).describe("A bulleted list of the top 3-5 potential obstacles or challenges that could prevent successful culture change, based on the data."),
   department_dependability: DepartmentDependabilitySchema,
   culture_assessment: CultureAssessmentSchema,
-  pillar_analysis: z.array(PillarAnalysisSchema),
+  pillar_analysis: z.object({
+    Perception: PillarAnalysisSchema,
+    Trust: PillarAnalysisSchema,
+    Alignment: PillarAnalysisSchema,
+    'Ownership & Initiative': PillarAnalysisSchema,
+    Performance: PillarAnalysisSchema,
+    Synergy: PillarAnalysisSchema,
+    'Client Focus': PillarAnalysisSchema,
+    'Employee Experience': PillarAnalysisSchema,
+    Leadership: PillarAnalysisSchema,
+    Sustainability: PillarAnalysisSchema,
+  }).describe("An object containing detailed analysis for each of the 10 cultural pillars. Each key is a pillar name."),
   overall_diagnosis: OverallDiagnosisSchema,
   recommendations: RecommendationsSchema,
   implementation_roadmap: ImplementationRoadmapSchema,
@@ -140,8 +150,7 @@ Based on the summary data provided, generate the content for each key in the 'se
 7.  **culture_assessment**:
     -   **framework**: Provide a brief, generic explanation of a cultural framework.
     -   **pillars**: Based on the qualitative feedback, provide an estimated score (0-100) and risk level (Low, Medium, High) for each of the 10 pillars. You will need to thematically group the feedback to do this.
-8.  **pillar_analysis**: For EACH of the 10 pillars (Perception, Trust, etc.), provide a detailed analysis based on the 'qualitative_feedback'.
-    -   **pillar**: The name of the pillar.
+8.  **pillar_analysis**: Populate the 'pillar_analysis' object with an analysis for each of the 10 pillars as defined in the schema. For each pillar, provide:
     -   **diagnosis**: A detailed text diagnosis based on relevant qualitative comments.
     -   **dysfunction_drivers**: Bulleted list of factors driving dysfunction, derived from the feedback.
     -   **bright_spots**: Bulleted list of positive aspects, derived from the feedback.
@@ -171,8 +180,7 @@ Based on the raw submission data, generate the content for each key in the 'sect
 7.  **culture_assessment**:
     -   **framework**: Provide a brief explanation of the cultural framework used (e.g., "This assessment is based on 10 key pillars of organizational culture...").
     -   **pillars**: For each of the 10 pillars, calculate an average score (0-100) based on the relevant scale-based question responses and assign a risk level (Low, Medium, High).
-8.  **pillar_analysis**: For EACH of the 10 pillars, provide a detailed analysis:
-    -   **pillar**: The name of the pillar.
+8.  **pillar_analysis**: Populate the 'pillar_analysis' object with an analysis for each of the 10 pillars as defined in the schema. For each pillar, provide:
     -   **diagnosis**: A detailed text diagnosis combining quantitative (scale questions) and qualitative (open-ended questions) findings for this pillar.
     -   **dysfunction_drivers**: Bulleted list of factors driving dysfunction, derived from open-ended answers.
     -   **bright_spots**: Bulleted list of positive aspects, derived from open-ended answers.
