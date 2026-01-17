@@ -97,7 +97,7 @@ export type AnalyzeCommentsOutput = z.infer<typeof FullReportSchema>;
 // #################################################################################
 const analyzeCommentsPrompt = ai.definePrompt({
   name: 'analyzeCommentsPrompt',
-  model: 'googleai/gemini-1.5-pro',
+  model: 'googleai/gemini-2.5-pro',
   input: { schema: AnalyzeCommentsInputSchema },
   output: { schema: FullReportSchema },
   prompt: `You are a senior organisational development and management consulting AI. Your role is to analyse filtered employee culture data and generate a professional Culture Audit & Transformation Report for executive leadership.
