@@ -39,7 +39,7 @@ const CultureAssessmentPillarSchema = z.object({
 
 const QuestionAnalysisSchema = z.object({
     question: z.string().describe("The full text or a summary of the question being analyzed."),
-    analysis: z.string().describe("A detailed, multi-paragraph analysis of the responses to this question. It must include patterns, contradictions, and direct quotes from the provided comments as evidence."),
+    analysis: z.string().describe("A detailed analysis of the responses to this question. It must include patterns, contradictions, and direct quotes from the provided comments as evidence."),
 });
 
 const DetailedPillarAnalysisSchema = z.object({
@@ -97,7 +97,7 @@ export type AnalyzeCommentsOutput = z.infer<typeof FullReportSchema>;
 // #################################################################################
 const analyzeCommentsPrompt = ai.definePrompt({
   name: 'analyzeCommentsPrompt',
-  model: 'googleai/gemini-2.5-pro',
+  model: 'googleai/gemini-1.5-pro',
   input: { schema: AnalyzeCommentsInputSchema },
   output: { schema: FullReportSchema },
   prompt: `You are a senior organisational development and management consulting AI. Your role is to analyse filtered employee culture data and generate a professional Culture Audit & Transformation Report for executive leadership.
