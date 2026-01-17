@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Plus, GripVertical, Trash2, Edit, Check, X, BookPlus, Tags, UserRoundCog } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, GripVertical, Trash2, Edit, Check, X, UserRoundCog, ListCollapse } from "lucide-react";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "../ui/textarea";
 import { saveSurveyTemplateAction, updateSurveyTemplateAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
@@ -19,9 +19,6 @@ import {
     MetadataField,
     defaultMetadataFields
 } from "@/lib/survey-questions";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
-import { ScrollArea } from "../ui/scroll-area";
-import { Checkbox } from "../ui/checkbox";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Badge } from "../ui/badge";
 
@@ -84,82 +81,14 @@ const QuestionEditor = ({ question, onSave, onCancel }: { question: Question; on
     );
 };
 
-const QuestionBankDialog = ({ onAddQuestions }: { onAddQuestions: (questions: Question[]) => void }) => {
-    const [selectedQuestions, setSelectedQuestions] = useState<Question[]>([]);
-
-    const handleSelectQuestion = (question: DefaultQuestion, isSelected: boolean) => {
-        const questionToAdd: Question = {
-            id: question.id,
-            text: question.text,
-            type: question.type,
-        };
-        if (isSelected) {
-            setSelectedQuestions(prev => [...prev, questionToAdd]);
-        } else {
-            setSelectedQuestions(prev => prev.filter(q => q.id !== questionToAdd.id));
-        }
-    };
-
-    const handleAdd = () => {
-        onAddQuestions(selectedQuestions);
-        setSelectedQuestions([]);
-    };
-
-    return (
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button variant="outline">
-                    <BookPlus className="mr-2 h-4 w-4" /> Add from Question Bank
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-3xl">
-                <DialogHeader>
-                    <DialogTitle>Select Questions from Bank</DialogTitle>
-                </DialogHeader>
-                <ScrollArea className="h-[60vh] pr-6">
-                    <div className="space-y-6">
-                        {defaultPillars.map(pillar => (
-                            <div key={pillar.id}>
-                                <h3 className="mb-2 font-semibold text-lg font-headline">{pillar.title}</h3>
-                                <div className="space-y-2">
-                                    {pillar.questions.map(question => (
-                                        <div key={question.id} className="flex items-center space-x-2 rounded-md border p-3">
-                                            <Checkbox
-                                                id={`cb-${question.id}`}
-                                                onCheckedChange={(checked) => handleSelectQuestion(question, checked as boolean)}
-                                                checked={selectedQuestions.some(q => q.id === question.id)}
-                                            />
-                                            <label htmlFor={`cb-${question.id}`} className="flex-1 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                                                {question.text}
-                                            </label>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </ScrollArea>
-                <div className="flex justify-end">
-                    <Button onClick={handleAdd} disabled={selectedQuestions.length === 0}>
-                        Add {selectedQuestions.length} Question{selectedQuestions.length !== 1 && 's'}
-                    </Button>
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-};
 
 const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pillar; onUpdatePillar: (p: Pillar) => void; onRemovePillar: (id: string) => void; }) => {
     const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
 
     const handleAddCustomQuestion = () => {
-        const newQuestion: Question = { id: `q_${Date.now()}`, text: "", type: "text" };
+        const newQuestion: Question = { id: `q_${Date.now()}`, text: "", type: "textarea" };
         onUpdatePillar({ ...pillar, questions: [...pillar.questions, newQuestion] });
         setEditingQuestionId(newQuestion.id);
-    };
-
-    const handleAddFromBank = (questionsToAdd: Question[]) => {
-        onUpdatePillar({ ...pillar, questions: [...pillar.questions, ...questionsToAdd] });
     };
 
     const handleUpdateQuestion = (updatedQuestion: Question) => {
@@ -219,7 +148,6 @@ const PillarEditor = ({ pillar, onUpdatePillar, onRemovePillar }: { pillar: Pill
                     <Button variant="outline" onClick={handleAddCustomQuestion}>
                         <Plus className="mr-2 h-4 w-4" /> Add Custom Question
                     </Button>
-                    <QuestionBankDialog onAddQuestions={handleAddFromBank} />
                  </div>
             </AccordionContent>
         </AccordionItem>
@@ -312,6 +240,34 @@ export function SurveyBuilder({ initialData }: { initialData?: Survey }) {
         }
     }, [initialData]);
 
+    const handleLoadAllQuestions = () => {
+        setSurvey(prev => ({ ...prev, pillars: structuredClone(defaultPillars) }));
+        toast({
+            title: "All questions loaded!",
+            description: "All 10 pillars and their questions have been added to your survey.",
+        });
+    };
+
+    const handleSelectPillar = (pillarId: string) => {
+        if (!pillarId) return;
+        const pillarToAdd = defaultPillars.find(p => p.id === pillarId);
+        if (pillarToAdd) {
+            if (survey.pillars.some(p => p.id === pillarId)) {
+                toast({
+                    title: "Pillar already exists",
+                    description: `The "${pillarToAdd.title}" pillar is already in your survey.`,
+                    variant: "destructive"
+                });
+                return;
+            }
+            setSurvey(prev => ({ ...prev, pillars: [...prev.pillars, structuredClone(pillarToAdd)] }));
+            toast({
+                title: "Pillar Added",
+                description: `The "${pillarToAdd.title}" pillar and its questions have been added.`,
+            });
+        }
+    };
+
     const handleAddPillar = () => {
         const newPillar: Pillar = { id: `p_${Date.now()}`, title: "New Pillar", questions: [] };
         setSurvey(prev => ({ ...prev, pillars: [...prev.pillars, newPillar] }));
@@ -374,7 +330,6 @@ export function SurveyBuilder({ initialData }: { initialData?: Survey }) {
         }
     };
 
-    // Open the first pillar by default if it exists
     const defaultAccordionValue = survey.pillars.length > 0 ? [survey.pillars[0].id] : [];
 
 
@@ -394,6 +349,35 @@ export function SurveyBuilder({ initialData }: { initialData?: Survey }) {
                         onChange={(e) => setSurvey(prev => ({ ...prev, name: e.target.value }))}
                         className="text-2xl font-bold font-headline h-12"
                     />
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Start Building</CardTitle>
+                    <CardDescription>
+                        Quickly populate your survey by loading all questions, or add pillars one by one.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col sm:flex-row gap-4">
+                    <Button onClick={handleLoadAllQuestions}>
+                        <ListCollapse className="mr-2 h-4 w-4" /> Load All Questions
+                    </Button>
+                    <Select onValueChange={handleSelectPillar}>
+                        <SelectTrigger className="w-full sm:w-[280px]">
+                            <SelectValue placeholder="Or select a pillar to add..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectLabel>Pillars</SelectLabel>
+                                {defaultPillars.map(p => (
+                                    <SelectItem key={p.id} value={p.id}>
+                                        {p.title}
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
                 </CardContent>
             </Card>
 
@@ -419,7 +403,7 @@ export function SurveyBuilder({ initialData }: { initialData?: Survey }) {
             
             <div className="flex justify-between items-center">
                  <Button onClick={handleAddPillar} variant="outline">
-                    <Plus className="mr-2 h-4 w-4" /> Add Pillar
+                    <Plus className="mr-2 h-4 w-4" /> Add Custom Pillar
                 </Button>
                 <Button variant="accent" size="lg" onClick={handleSaveSurvey} disabled={isSaving}>
                     {isSaving ? 'Saving...' : (isEditMode ? 'Update Survey' : 'Save Survey')}
