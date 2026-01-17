@@ -3,13 +3,13 @@
 export type SurveyQuestion = {
   id: string;
   text: string;
-  type: "scale" | "text" | "textarea" | "radio" | "checkbox";
+  type: "scale" | "text" | "textarea" | "radio" | "checkbox" | "multi-text";
   options?: { label: string; value: string }[];
   scale?: { minLabel: string; maxLabel: string };
   subQuestions?: {
       id: string;
       text: string;
-      type: 'text' | 'textarea';
+      type: 'text' | 'textarea' | 'multi-text';
       triggerValues: string[];
   }[];
   triggerValues?: string[]; // For sub-questions
@@ -142,7 +142,7 @@ export const surveyPillars: SurveyPillar[] = [
         ],
         scale: { minLabel: "Very Unhealthy", maxLabel: "Very Healthy" },
         subQuestions: [
-            { id: 'perception_5', text: 'What are 3 things we can do to fix the culture?', type: 'textarea', triggerValues: ['1', '2', '3'] },
+            { id: 'perception_5', text: 'What are 3 things we can do to fix the culture?', type: 'multi-text', triggerValues: ['1', '2', '3'] },
         ]
       },
       {
@@ -168,7 +168,7 @@ export const surveyPillars: SurveyPillar[] = [
       {
         id: "perception_6",
         text: "What 3 things can prevent culture transformation in this organisation?",
-        type: "textarea",
+        type: "multi-text",
       },
     ],
   },
@@ -481,7 +481,7 @@ export const surveyPillars: SurveyPillar[] = [
         {
             id: "performance_12",
             text: "What are 3 things that will help you do your job better?",
-            type: "textarea",
+            type: "multi-text",
         },
         {
             id: "performance_13",
@@ -883,7 +883,7 @@ export const surveyPillars: SurveyPillar[] = [
         {
             id: "leadership_11",
             text: "Who are your top 3 people that have the influence to drive culture change?",
-            type: "textarea",
+            type: "multi-text",
         }
     ]
   },
@@ -967,3 +967,4 @@ export const surveyPillars: SurveyPillar[] = [
     ]
   }
 ];
+

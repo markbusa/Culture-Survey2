@@ -79,6 +79,9 @@ const generateSchema = (questions: SurveyQuestion[]) => {
       case "checkbox":
           shape[q.id] = z.array(z.string()).optional();
           break;
+      case "multi-text":
+        shape[q.id] = z.array(z.string()).optional();
+        break;
     }
     if(q.id === 'intervieweeName') {
         shape[q.id] = z.string().min(1, { message: "Interviewee name is required." });
@@ -111,7 +114,7 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
         templateName: template.name,
     };
     allQuestions.forEach(q => {
-        values[q.id] = q.type === 'checkbox' ? [] : '';
+        values[q.id] = q.type === 'checkbox' || q.type === 'multi-text' ? [] : '';
     });
     return values;
   }, [template.id, template.name, allQuestions]);
@@ -240,7 +243,7 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
 
   const renderSubQuestion = (subQuestion: SurveyQuestion, parentId: string) => {
     const parentValue = form.watch(parentId as any);
-    if (!subQuestion.triggerValues?.includes(parentValue)) return null;
+    if (!subQuestion.triggerValues.includes(parentValue)) return null;
 
      return (
         <FormField
@@ -251,7 +254,25 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
                 <FormItem className="mt-4 rounded-md border bg-muted/50 p-4">
                     <FormLabel>{subQuestion.text}</FormLabel>
                     <FormControl>
-                       <Textarea {...field} placeholder="Please explain..." />
+                       {subQuestion.type === 'multi-text' ? (
+                            <div className="space-y-2">
+                                {Array.from({ length: 3 }).map((_, index) => (
+                                    <Input
+                                        key={index}
+                                        placeholder={`Response ${index + 1}`}
+                                        className="bg-background"
+                                        value={(field.value && field.value[index]) || ''}
+                                        onChange={e => {
+                                            const newValues = Array.from({ length: 3 }, (_, i) => (field.value?.[i] || ''));
+                                            newValues[index] = e.target.value;
+                                            field.onChange(newValues);
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                       ) : (
+                           <Textarea {...field} placeholder="Please explain..." />
+                       )}
                     </FormControl>
                     <FormMessage />
                 </FormItem>
@@ -331,7 +352,7 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
                         <FormControl>
                             <RadioGroup
                                 onValueChange={field.onChange}
-                                defaultValue={field.value}
+                                value={field.value}
                                 className="flex flex-col space-y-1"
                             >
                                 {renderQuestion(q)}
@@ -361,17 +382,32 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
                       <FormItem>
                         <FormLabel className="text-base">{q.text}</FormLabel>
                         <FormControl>
-                            {q.type === 'scale' || q.type === 'radio' ? (
+                            {q.type === 'multi-text' ? (
+                                <div className="p-1 space-y-2">
+                                    {Array.from({ length: 3 }).map((_, index) => (
+                                        <Input
+                                            key={index}
+                                            placeholder={`Response ${index + 1}`}
+                                            value={(field.value && field.value[index]) || ''}
+                                            onChange={e => {
+                                                const newValues = Array.from({ length: 3 }, (_, i) => (field.value?.[i] || ''));
+                                                newValues[index] = e.target.value;
+                                                field.onChange(newValues);
+                                            }}
+                                        />
+                                    ))}
+                                </div>
+                            ) : q.type === 'scale' || q.type === 'radio' ? (
                                 <RadioGroup
                                     onValueChange={field.onChange}
-                                    defaultValue={field.value}
+                                    value={field.value}
                                     className="flex flex-col space-y-1"
                                 >
                                     {renderQuestion(q)}
                                 </RadioGroup>
                             ) : (
                                 <div className="p-1">
-                                    {React.cloneElement(renderQuestion(q) as React.ReactElement, { ...field })}
+                                    {renderQuestion(q) && React.cloneElement(renderQuestion(q) as React.ReactElement, { ...field })}
                                 </div>
                             )}
                         </FormControl>
@@ -416,3 +452,4 @@ export function SurveyDisplayForm({ template }: { template: SurveyTemplate }) {
     </Form>
   );
 }
+
