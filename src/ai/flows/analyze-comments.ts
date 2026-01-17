@@ -6,7 +6,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 
 // #################################################################################
 // INPUT SCHEMA
@@ -16,6 +16,7 @@ const AnalyzeCommentsInputSchema = z.object({
     .string()
     .describe('A JSON string of all survey submissions to be analyzed.'),
   prompt: z.string().describe('The core objective or question for the analysis.'),
+  isSample: z.boolean().describe('Indicates if the data is a pre-computed sample summary.'),
 });
 export type AnalyzeCommentsInput = z.infer<typeof AnalyzeCommentsInputSchema>;
 
@@ -24,9 +25,9 @@ export type AnalyzeCommentsInput = z.infer<typeof AnalyzeCommentsInputSchema>;
 // OUTPUT SCHEMAS (as per user specification)
 // #################################################################################
 const MetadataSchema = z.object({
-  organisation_name: z.string(),
-  report_title: z.string(),
-  date: z.string(),
+  organisation_name: z.string().describe("The name of the organisation being analyzed."),
+  report_title: z.string().describe("The main title of the report."),
+  date: z.string().describe("The date the report was generated."),
 });
 
 const LayoutSchema = z.object({
@@ -43,7 +44,7 @@ const DepartmentDependabilityRowSchema = z.object({
 });
 
 const DepartmentDependabilitySchema = z.object({
-  columns: z.array(z.string()),
+  columns: z.array(z.string()).describe("The column headers for the table."),
   rows: z.array(DepartmentDependabilityRowSchema).describe('An array of objects, where each object represents a row with department dependability metrics.'),
 });
 
@@ -54,7 +55,7 @@ const CultureAssessmentPillarSchema = z.object({
 });
 
 const CultureAssessmentSchema = z.object({
-  framework: z.string().describe("Explanation text for the framework."),
+  framework: z.string().describe("A brief explanation of the cultural framework used in the assessment."),
   pillars: z.array(CultureAssessmentPillarSchema),
 });
 
@@ -81,7 +82,7 @@ const PillarAnalysisSchema = z.object({
 
 const OverallDiagnosisSchema = z.object({
   average_score: z.number().describe("The average score across all pillars."),
-  percentile: z.string().describe("The organisation's culture percentile ranking."),
+  percentile: z.string().describe("The organisation's estimated culture percentile ranking."),
   commentary: z.string().describe("A summary commentary on the overall diagnosis."),
 });
 
@@ -136,35 +137,69 @@ const analyzeCommentsPrompt = ai.definePrompt({
 You must be analytical, objective, and evidence-based. Use only the supplied data. Write in formal consulting language. The output MUST be a single JSON object that strictly follows the output schema.
 
 Core Objective: {{prompt}}
-Submissions Data: {{{submissions}}}
 
---- REPORT GENERATION INSTRUCTIONS ---
+{{#if isSample}}
+Submissions Data Summary: {{{submissions}}}
 
-Based on the data, generate the content for each key in the 'sections' object of the output JSON.
+--- REPORT GENERATION INSTRUCTIONS (from Summary) ---
+
+Based on the summary data provided, generate the content for each key in the 'sections' object of the output JSON.
 
 1.  **objective**: A one-sentence summary of the report's main objective, derived from the user's prompt.
-2.  **executive_summary**: A concise, high-level summary of the most critical findings and recommendations.
-3.  **areas_of_dysfunction**: A bulleted list of the top 3-5 recurring negative themes.
-4.  **bright_spots**: A bulleted list of the top 3-5 positive themes or strengths.
-5.  **transformation_roadblocks**: A bulleted list of the top 3-5 potential obstacles to change.
-6.  **department_dependability**: Analyze inter-departmental feedback to generate this table.
+2.  **executive_summary**: Synthesize the key findings from the qualitative feedback and department scores into a high-level summary.
+3.  **areas_of_dysfunction**: Extract the top 3-5 recurring negative themes from the 'qualitative_feedback'.
+4.  **bright_spots**: Extract the top 3-5 positive themes from the 'qualitative_feedback'.
+5.  **transformation_roadblocks**: Infer potential obstacles to change based on the negative feedback.
+6.  **department_dependability**: Use the 'department_scores' from the input data to populate this table. The 'Metric' column can be a calculated average or a qualitative summary.
 7.  **culture_assessment**:
-    -   **framework**: Provide a brief explanation of the cultural framework used.
-    -   **pillars**: For each of the 10 pillars, calculate a score (0-100) based on relevant question responses and assign a risk level (Low, Medium, High).
-8.  **pillar_analysis**: For EACH of the 10 pillars (Perception, Trust, etc.), provide a detailed analysis:
+    -   **framework**: Provide a brief, generic explanation of a cultural framework.
+    -   **pillars**: Based on the qualitative feedback, provide an estimated score (0-100) and risk level (Low, Medium, High) for each of the 10 pillars. You will need to thematically group the feedback to do this.
+8.  **pillar_analysis**: For EACH of the 10 pillars (Perception, Trust, etc.), provide a detailed analysis based on the 'qualitative_feedback'.
     -   **pillar**: The name of the pillar.
-    -   **diagnosis**: A detailed text diagnosis of the findings for this pillar.
-    -   **dysfunction_drivers**: Bulleted list of factors driving dysfunction.
-    -   **bright_spots**: Bulleted list of positive aspects.
-    -   **risk_level** and **score**: Match the values from the 'culture_assessment' section.
-    -   **chart**: Generate data for the donut chart based on the primary scale question for that pillar.
+    -   **diagnosis**: A detailed text diagnosis based on relevant qualitative comments.
+    -   **dysfunction_drivers**: Bulleted list of factors driving dysfunction, derived from the feedback.
+    -   **bright_spots**: Bulleted list of positive aspects, derived from the feedback.
+    -   **risk_level** and **score**: Match the values from your 'culture_assessment' section.
+    -   **chart**: For the 'Perception' pillar, use the 'culture_health' data from the 'survey_summary'. For other pillars, estimate the distribution based on the qualitative feedback you've analyzed.
 9.  **overall_diagnosis**:
-    -   **average_score**: The average of all pillar scores.
-    -   **percentile**: An estimated percentile ranking.
+    -   **average_score**: The average of all pillar scores you estimated.
+    -   **percentile**: Provide a qualitative percentile, e.g., "Top 50th percentile".
     -   **commentary**: A summary commentary on the overall diagnosis.
-10. **recommendations**: Provide actionable short, mid, and long-term recommendations.
-11. **implementation_roadmap**: Outline the focus for each implementation phase.
+10. **recommendations**: Provide actionable short, mid, and long-term recommendations based on the 'areas_of_dysfunction' and 'transformation_roadblocks'.
+11. **implementation_roadmap**: Outline the focus for each implementation phase based on the recommendations.
 12. **conclusion**: A concluding paragraph summarizing key takeaways and offering encouragement.
+
+{{else}}
+Submissions Data: {{{submissions}}}
+
+--- REPORT GENERATION INSTRUCTIONS (from Raw Data) ---
+
+Based on the raw submission data, generate the content for each key in the 'sections' object of the output JSON.
+
+1.  **objective**: A one-sentence summary of the report's main objective, derived from the user's prompt.
+2.  **executive_summary**: A concise, high-level summary of the most critical findings and recommendations from your analysis.
+3.  **areas_of_dysfunction**: A bulleted list of the top 3-5 recurring negative themes found in the open-ended answers.
+4.  **bright_spots**: A bulleted list of the top 3-5 positive themes or strengths found in the open-ended answers.
+5.  **transformation_roadblocks**: A bulleted list of the top 3-5 potential obstacles to change, inferred from the data.
+6.  **department_dependability**: Analyze inter-departmental feedback from the synergy pillar to generate this table. You will need to aggregate how different departments rate each other.
+7.  **culture_assessment**:
+    -   **framework**: Provide a brief explanation of the cultural framework used (e.g., "This assessment is based on 10 key pillars of organizational culture...").
+    -   **pillars**: For each of the 10 pillars, calculate an average score (0-100) based on the relevant scale-based question responses and assign a risk level (Low, Medium, High).
+8.  **pillar_analysis**: For EACH of the 10 pillars, provide a detailed analysis:
+    -   **pillar**: The name of the pillar.
+    -   **diagnosis**: A detailed text diagnosis combining quantitative (scale questions) and qualitative (open-ended questions) findings for this pillar.
+    -   **dysfunction_drivers**: Bulleted list of factors driving dysfunction, derived from open-ended answers.
+    -   **bright_spots**: Bulleted list of positive aspects, derived from open-ended answers.
+    -   **risk_level** and **score**: Match the values from the 'culture_assessment' section.
+    -   **chart**: Generate data for the donut chart. For the 'Perception' pillar, use question 'perception_1'. For other pillars, use their primary scale-based question. Aggregate the counts for each option (1-5).
+9.  **overall_diagnosis**:
+    -   **average_score**: The average of all your calculated pillar scores.
+    -   **percentile**: An estimated percentile ranking based on your analysis (e.g., "Top 70th percentile compared to typical benchmarks.").
+    -   **commentary**: A summary commentary on the overall diagnosis.
+10. **recommendations**: Provide actionable short, mid, and long-term recommendations to address the identified dysfunctions.
+11. **implementation_roadmap**: Outline the focus for each implementation phase based on the recommendations.
+12. **conclusion**: A concluding paragraph summarizing key takeaways and offering encouragement.
+{{/if}}
 
 Now, generate the complete JSON output.`,
 });

@@ -11,12 +11,14 @@ import { revalidatePath } from 'next/cache';
 const analyzeActionSchema = z.object({
   submissions: z.string(),
   prompt: z.string(),
+  isSample: z.string().transform(val => val === 'true'),
 })
 
 export async function analyzeCommentsAction(prevState: any, formData: FormData) {
   const inputData = {
     submissions: formData.get('submissions'),
     prompt: formData.get('prompt'),
+    isSample: formData.get('isSample'),
   }
 
   const parsed = analyzeActionSchema.safeParse(inputData)
@@ -70,10 +72,10 @@ export async function submitSurveyAction(data: any) {
             answers,
             submittedAt: serverTimestamp(),
             intervieweeName: answers.intervieweeName || 'N/A',
-            location: answers.location || 'N/A',
-            department: answers.department || 'N/A',
             supervisor: answers.supervisor || 'N/A',
             directReport: answers.directReport || 'N/A',
+            department: answers.department || 'N/A',
+            location: answers.location || 'N/A',
         });
         revalidatePath('/dashboard/survey/submissions');
         return { success: 'Survey submitted successfully!' }

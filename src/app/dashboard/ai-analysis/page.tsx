@@ -57,7 +57,7 @@ export default function AiAnalysisPage() {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [filters, setFilters] = useState({
     name: "",
-    surveyName: "all",
+    surveyName: "sample",
   });
   const [prompt, setPrompt] = useState('Summarize the key themes and overall sentiment.');
   const [isLoading, setIsLoading] = useState(true);
@@ -162,7 +162,7 @@ export default function AiAnalysisPage() {
               </div>
               <Select
                 onValueChange={(value) => handleFilterChange("surveyName", value)}
-                defaultValue="all"
+                defaultValue="sample"
                 disabled={isLoading}
               >
                 <SelectTrigger className="w-full sm:w-[180px]">
@@ -182,6 +182,7 @@ export default function AiAnalysisPage() {
 
             <form action={formAction} className="space-y-6">
                 <input type="hidden" name="submissions" value={JSON.stringify(submissionsToAnalyze)} />
+                <input type="hidden" name="isSample" value={usingSampleData.toString()} />
                 <div className="space-y-2">
                     <div className="flex justify-between items-center">
                         <label htmlFor="prompt" className="font-medium">
