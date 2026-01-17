@@ -110,7 +110,7 @@ export function AnalysisResults({ data, reportTitle, orgName, date }: { data: An
             
             <SectionCard title="Culture Assessment">
                 <p>{cultureAssessment.introduction}</p>
-                <div dangerouslySetInnerHTML={{ __html: cultureAssessment.categoryTableText.replace(/\n/g, '<br/>') }} className="my-4 rounded-lg border p-4 bg-background" />
+                <div dangerouslySetInnerHTML={{ __html: cultureAssessment.categoryTableText.replace(/\\n/g, '<br/>') }} className="my-4 rounded-lg border p-4 bg-background" />
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -131,10 +131,10 @@ export function AnalysisResults({ data, reportTitle, orgName, date }: { data: An
                 </Table>
             </SectionCard>
 
-            {detailedPillarAnalysis.map((pillar, index) => (
-                <SectionCard key={index} title={pillar.pillarTitle}>
-                    <p>{pillar.introduction}</p>
-                    {pillar.questions.map((q, qIndex) => (
+            {Object.entries(detailedPillarAnalysis).map(([pillarTitle, pillarData]) => (
+                <SectionCard key={pillarTitle} title={pillarTitle}>
+                    <p>{pillarData.introduction}</p>
+                    {pillarData.questions.map((q, qIndex) => (
                         <div key={qIndex} className="mt-4">
                             <h4 className="font-bold text-foreground">{q.questionText}</h4>
                             <p className="mt-1">{q.analysisOfComments}</p>
@@ -142,16 +142,16 @@ export function AnalysisResults({ data, reportTitle, orgName, date }: { data: An
                     ))}
                     <div className="mt-6">
                         <h4 className="font-bold text-foreground">Data Analysis</h4>
-                        <p>{pillar.dataAnalysis}</p>
+                        <p>{pillarData.dataAnalysis}</p>
                     </div>
                      <div className="mt-6 flex gap-4 rounded-lg border bg-background p-4">
                          <div>
                             <p className="text-sm font-medium text-muted-foreground">Average Score</p>
-                            <p className="text-2xl font-bold">{pillar.averageScore}%</p>
+                            <p className="text-2xl font-bold">{pillarData.averageScore}%</p>
                         </div>
                         <div>
                             <p className="text-sm font-medium text-muted-foreground">Diagnosis</p>
-                            <p className="text-2xl font-bold">{pillar.diagnosis}</p>
+                            <p className="text-2xl font-bold">{pillarData.diagnosis}</p>
                         </div>
                     </div>
                 </SectionCard>

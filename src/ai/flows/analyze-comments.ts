@@ -44,7 +44,6 @@ const PillarQuestionAnalysisSchema = z.object({
 });
 
 const DetailedPillarAnalysisSchema = z.object({
-    pillarTitle: z.string().describe("The title of the pillar, including the section number (e.g., '1.0 PERCEPTION')."),
     introduction: z.string().describe("A brief introduction to the pillar and its importance."),
     questions: z.array(PillarQuestionAnalysisSchema).describe('An array of analyses for each question within the pillar.'),
     dataAnalysis: z.string().describe("A concise summary of what the combined quantitative and qualitative data reveals for this pillar."),
@@ -75,7 +74,18 @@ const FullReportSchema = z.object({
     categoryTableText: z.string().describe('A textual representation of the culture category percentile table.'),
     pillars: z.array(CultureAssessmentPillarSchema),
   }),
-  detailedPillarAnalysis: z.array(DetailedPillarAnalysisSchema),
+  detailedPillarAnalysis: z.object({
+    "1.0 PERCEPTION": DetailedPillarAnalysisSchema,
+    "2.0 TRUST": DetailedPillarAnalysisSchema,
+    "3.0 ALIGNMENT": DetailedPillarAnalysisSchema,
+    "4.0 OWNERSHIP": DetailedPillarAnalysisSchema,
+    "5.0 PERFORMANCE": DetailedPillarAnalysisSchema,
+    "6.0 SYNERGY": DetailedPillarAnalysisSchema,
+    "7.0 CLIENT FOCUS": DetailedPillarAnalysisSchema,
+    "8.0 EMPLOYEE EXPERIENCE": DetailedPillarAnalysisSchema,
+    "9.0 LEADERSHIP": DetailedPillarAnalysisSchema,
+    "10.0 SUSTAINABILITY & LEGACY": DetailedPillarAnalysisSchema,
+  }).describe("Detailed analysis for each of the 10 pillars."),
   cultureTransformationRecommendations: z.array(z.string()).describe('A comprehensive list of high-level culture transformation recommendations.'),
   hrAudit: z.array(HrAuditSectionSchema),
 });
